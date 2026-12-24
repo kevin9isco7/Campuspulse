@@ -6,6 +6,7 @@ from django.core.mail import send_mail
 from django import forms
 from django.db import DatabaseError
 from django.db import models
+from django.db.models import Count
 from datetime import timedelta
 import hashlib
 import hmac
@@ -22,7 +23,7 @@ from communications.models import ContactMessage
 from core.birthday_delivery import birthday_gift_message
 from core.birthday_emails import send_birthday_email
 from core.models import BirthdayCelebrant, BirthdayGift, ContentBlock, GameScore, MerchandiseItem, MerchandiseOrder, PulseItem, SiteSetting
-from devotions.models import Devotional
+from devotions.models import Devotional, DevotionalComment
 from events.models import Event, EventRegistration
 from gallery.models import GalleryItem
 from leadership.models import Leader
@@ -341,7 +342,23 @@ SECTIONS = {
     "devotions": {
         "title": "Daily Devotions",
         "model": Devotional,
-        "list_fields": ["title", "author", "publication_date", "status", "featured"],
+        "list_fields": [
+            "title",
+            "author",
+            "publication_date",
+            "scheduled_for",
+            "status",
+            "featured",
+            "like_count",
+            "comment_count",
+            "share_count",
+        ],
+    },
+    "devotion-comments": {
+        "title": "Devotion Comments",
+        "model": DevotionalComment,
+        "list_fields": ["devotional", "name", "body", "status", "created_at"],
+        "disable_create": True,
     },
     "prayer-requests": {
         "title": "Prayer Requests",
@@ -1155,6 +1172,14 @@ def overview(request):
             "red",
         ),
         attention_item(
+            "Devotion comments to review",
+            "Approve comments before they appear on devotion pages.",
+            DevotionalComment.objects.filter(status="pending"),
+            "devotion-comments",
+            "bi-chat-heart",
+            "blue",
+        ),
+        attention_item(
             "New store bookings",
             "Students booked shirts, jumpers, or other Campus Pulse merch.",
             MerchandiseOrder.objects.filter(status="new"),
@@ -1266,7 +1291,13 @@ def section_list(request, section):
         return redirect("dashboard:section_edit", section=section, pk=obj.pk)
 
     try:
-        objects = list(model.objects.all().order_by(*config.get("ordering", ["-pk"])))
+        queryset = model.objects.all()
+        if section == "devotions":
+            queryset = queryset.annotate(
+                like_count=Count("reactions", distinct=True),
+                comment_count=Count("comments", distinct=True),
+            )
+        objects = list(queryset.order_by(*config.get("ordering", ["-pk"])))
     except DatabaseError:
         messages.error(request, "This dashboard section is waiting for its database table. Run migrations, then refresh.")
         objects = []
