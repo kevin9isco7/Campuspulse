@@ -9,6 +9,7 @@ urlpatterns = [
     path("login/", views.DashboardLoginView.as_view(), name="login"),
     path("signup/", views.signup, name="signup"),
     path("logout/", views.DashboardLogoutView.as_view(), name="logout"),
+    path("maintenance/migrate/", views.apply_pending_migrations, name="apply_pending_migrations"),
     path("pages/<slug:page>/", views.page_editor, name="page_editor"),
     path("game-scores/<int:pk>/award/", views.game_score_award, name="game_score_award"),
     path("live-meetings/<int:pk>/go-live/", views.live_meeting_go_live, name="live_meeting_go_live"),
