@@ -339,7 +339,7 @@ SECTIONS = {
         "list_fields": ["ministry", "full_name", "email", "phone", "status"],
     },
     "devotions": {
-        "title": "Devotions",
+        "title": "Daily Devotions",
         "model": Devotional,
         "list_fields": ["title", "author", "publication_date", "status", "featured"],
     },
