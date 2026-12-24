@@ -677,3 +677,42 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+.daily-devotion-admin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 1.5rem 0 2rem;
+  border: 1px solid rgba(215, 181, 109, .25);
+  border-radius: var(--site-radius);
+  background: linear-gradient(120deg, #1d2928, #141c1c);
+  color: var(--text);
+}
+
+.daily-devotion-admin-card h3 {
+  margin: 0 0 .45rem;
+  color: var(--text);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  text-transform: none;
+}
+
+.daily-devotion-admin-card p:not(.eyebrow) {
+  max-width: 45rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.daily-devotion-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767.98px) {
+  .daily-devotion-admin-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
