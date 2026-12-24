@@ -991,7 +991,7 @@ def section_form_context(request, section, config, form, mode, obj=None):
     media_field_names = {
         field_name
         for field_name, field in form.fields.items()
-        if field.widget.input_type == "url"
+        if getattr(field.widget, "input_type", "") == "url"
         and any(term in field_name.lower() for term in ("image", "photo", "poster", "banner", "video", "thumbnail", "logo", "favicon"))
     }
     context = {
