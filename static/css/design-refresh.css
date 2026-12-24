@@ -54,6 +54,10 @@ body {
   object-fit: contain;
 }
 
+.navbar-brand span {
+  color: #f2cf67;
+}
+
 .nav-link {
   font-size: .69rem;
   font-weight: 700;
@@ -144,6 +148,12 @@ body {
   font-weight: 800;
   line-height: .88;
   letter-spacing: -.075em;
+}
+
+.hero-title > span,
+.hero-pulse-word,
+.hero-pulse-word .pulse-word-text {
+  color: #f2cf67;
 }
 
 .pulse-word-trace,
