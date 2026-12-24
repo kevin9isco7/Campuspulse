@@ -295,8 +295,12 @@ def home(request):
 
     pulse_items = PulseItem.objects.filter(is_active=True)[:4]
     dance_ministry = Ministry.objects.filter(is_active=True, name__icontains="dance").first()
-    events = (
-        Event.objects.filter(status__in=["upcoming", "registration_open"], event_type__in=["bonfire", "festival", "fellowship", "worship"])
+    events = list(
+        Event.objects.filter(
+            status__in=["upcoming", "registration_open"],
+            date__gte=timezone.localdate(),
+            event_type__in=["bonfire", "festival", "fellowship", "worship", "service", "outreach"],
+        )
         .order_by("date")[:3]
     )
     merch_items = MerchandiseItem.objects.filter(is_active=True)[:6]
@@ -307,16 +311,7 @@ def home(request):
     except DatabaseError:
         birthday_celebrants = []
         birthday_form = None
-    featured_event = (
-        Event.objects.filter(
-            status__in=["upcoming", "registration_open"],
-            event_type__in=["bonfire", "festival", "fellowship", "worship"],
-            featured_event=True,
-        )
-        .order_by("date")
-        .first()
-        or events.first()
-    )
+    featured_event = next((event for event in events if event.featured_event), None) or (events[0] if events else None)
     featured_devotional = Devotional.objects.filter(status="published", featured=True).first()
     featured_testimony = Testimony.objects.filter(approved=True, featured=True).first()
     return render(

@@ -7,14 +7,16 @@
 <section class="page-hero image-hero" style="background-image: url('{% static 'img/posters/campus-bonfire-night-2026.jpg' %}')">
   <div class="container-fluid px-lg-5">
     <p class="eyebrow">Up Next</p>
-    <h1>{% if hero_event %}{{ hero_event.title }}{% else %}Bonfire Night{% endif %}</h1>
-    <p>{% if hero_event %}{{ hero_event.short_description }}{% else %}Worship under the stars. Praise, Word, testimonies around the fire, live band, open mic, poetry, prayer, and kingdom family.{% endif %}</p>
-    <div class="event-meta-row event-countdown" data-countdown-target="{% if hero_event and hero_event.countdown_target_iso %}{{ hero_event.countdown_target_iso }}{% else %}2026-10-16T19:00:00+03:00{% endif %}" aria-label="Next event countdown">
-      <span><strong data-countdown-days>--</strong><small>Days</small></span>
-      <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
-      <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
-      <span><strong data-countdown-seconds>--</strong><small>Secs</small></span>
-    </div>
+    <h1>{% if hero_event %}{{ hero_event.title }}{% else %}Upcoming campus gatherings{% endif %}</h1>
+    <p>{% if hero_event %}{{ hero_event.short_description }}{% else %}New events will appear here as soon as dates are announced.{% endif %}</p>
+    {% if hero_event and hero_event.countdown_target_iso %}
+      <div class="event-meta-row event-countdown" data-countdown-target="{{ hero_event.countdown_target_iso }}" aria-label="Next event countdown">
+        <span><strong data-countdown-days>--</strong><small>Days</small></span>
+        <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
+        <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+        <span><strong data-countdown-seconds>--</strong><small>Secs</small></span>
+      </div>
+    {% endif %}
     <a class="btn btn-gold btn-lg" href="#events">I'm Coming</a>
   </div>
 </section>
@@ -56,9 +58,7 @@
           </article>
         </div>
       {% empty %}
-        <div class="col-md-6 col-xl-4"><article class="feature-card event-list-card"><a class="event-list-image" href="{% url 'events:detail' 'colour-festival' %}"><img src="{% static 'img/stitch/events-campus-pulse-2.png' %}" alt="Colour Fest"></a><div class="event-list-body"><span>Campus Wide</span><h3>Colour Fest</h3><p>A day of vibrant worship, games, and massive campus outreach. Wear white and expect joy.</p><small>Nov 12 - Sports Field</small><a href="{% url 'events:detail' 'colour-festival' %}">View Details <i class="bi bi-arrow-right"></i></a></div></article></div>
-        <div class="col-md-6 col-xl-4"><article class="feature-card event-list-card"><a class="event-list-image" href="{% url 'events:detail' 'christmas-carol' %}"><img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="Christmas Carol"></a><div class="event-list-body"><span>Worship</span><h3>Christmas Carol</h3><p>A worshipful celebration of Christ with music, scripture, and family.</p><small>Dec 18 - Main Auditorium</small><a href="{% url 'events:detail' 'christmas-carol' %}">View Schedule <i class="bi bi-arrow-right"></i></a></div></article></div>
-        <div class="col-md-6 col-xl-4"><article class="feature-card event-list-card"><a class="event-list-image" href="{% url 'core:pulse_blog_detail' 'mission-week-story' %}"><img src="{% static 'img/stitch/events-campus-pulse-3.png' %}" alt="Mission Week story"></a><div class="event-list-body"><span>Blog Story</span><h3>Mission Week Reflection</h3><p>Mission Week stories, photos, and ministry reflections now live under The Pulse blog.</p><small>The Pulse Blog</small><a href="{% url 'core:pulse_blog_detail' 'mission-week-story' %}">Read Story <i class="bi bi-arrow-right"></i></a></div></article></div>
+        <div class="col-12"><p class="muted-copy">There are no upcoming events right now. Please check back soon.</p></div>
       {% endfor %}
     </div>
     <div class="row align-items-end g-4 mt-5 mb-4">

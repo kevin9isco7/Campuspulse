@@ -69,38 +69,29 @@
       </div>
     </div>
     <div class="poster-board-grid">
-      <article class="poster-board-card poster-featured">
-        <a class="poster-board-image" href="{% static 'img/posters/freshers-picnic-2026.jpg' %}" target="_blank" rel="noopener">
-          <img src="{% static 'img/posters/freshers-picnic-2026.jpg' %}" alt="Freshers Picnic Hangout poster">
-        </a>
-        <div>
-          <span>Picnic</span>
-          <h3>Freshers Picnic Hangout</h3>
-          <p>Saturday 19th September 2026, 4:00 PM at Chapel Grounds.</p>
-          <div class="event-countdown poster-countdown" data-countdown-target="2026-09-19T16:00:00+03:00" aria-label="Freshers Picnic countdown">
-            <span><strong data-countdown-days>--</strong><small>Days</small></span>
-            <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
-            <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+      {% for event in events %}
+        <article class="poster-board-card {% if forloop.first %}poster-featured{% endif %}">
+          <a class="poster-board-image" href="{{ event.get_absolute_url }}">
+            {% if event.poster_src or event.banner_image_src %}
+              <img src="{% firstof event.poster_src event.banner_image_src %}" alt="{{ event.title }}">
+            {% else %}
+              <img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="{{ event.title }}">
+            {% endif %}
+          </a>
+          <div>
+            <span>{{ event.get_event_type_display }}</span>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.short_description }}</p>
+            <small>{{ event.public_date|date:"D, M j, Y" }}{% if event.public_start_time %} at {{ event.public_start_time|time:"g:i A" }}{% endif %} · {{ event.public_venue }}</small>
+            <a href="{{ event.get_absolute_url }}">View event <i class="bi bi-arrow-right"></i></a>
           </div>
-          <a href="{% url 'events:list' %}">Open events <i class="bi bi-arrow-right"></i></a>
+        </article>
+      {% empty %}
+        <div class="dashboard-panel poster-board-empty">
+          <h3>No upcoming events yet</h3>
+          <p>Check back soon for the next Campus Pulse gathering.</p>
         </div>
-      </article>
-      <article class="poster-board-card">
-        <a class="poster-board-image" href="{% static 'img/posters/campus-bonfire-night-2026.jpg' %}" target="_blank" rel="noopener">
-          <img src="{% static 'img/posters/campus-bonfire-night-2026.jpg' %}" alt="Campus Bonfire Night poster">
-        </a>
-        <div>
-          <span>Bonfire</span>
-          <h3>Campus Night Bonfire</h3>
-          <p>16th October 2026, 7:00 PM - 11:00 PM behind Chapel Grounds.</p>
-          <div class="event-countdown poster-countdown" data-countdown-target="2026-10-16T19:00:00+03:00" aria-label="Bonfire Night countdown">
-            <span><strong data-countdown-days>--</strong><small>Days</small></span>
-            <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
-            <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
-          </div>
-          <a href="{% url 'events:list' %}">View event <i class="bi bi-arrow-right"></i></a>
-        </div>
-      </article>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -216,8 +207,8 @@
       <div class="col-lg-7">
         <article class="featured-event image-backed" style="background-image: url('{% if featured_event and featured_event.banner_image_src %}{{ featured_event.banner_image_src }}{% elif featured_event and featured_event.poster_src %}{{ featured_event.poster_src }}{% else %}{% static 'img/stitch/events-campus-pulse-1.png' %}{% endif %}')">
           <span>{% content_block "home.events.featured_label" "Featured Event" %}</span>
-          <h3>{% if featured_event %}{{ featured_event.title }}{% else %}{% content_block "home.events.featured_title" "Bonfire Night" %}{% endif %}</h3>
-          <p>{% if featured_event %}{{ featured_event.short_description }}{% else %}{% content_block "home.events.featured_copy" "Praise, worship, testimonies around the fire, Word, prayer, live band, poetry, and family fellowship." %}{% endif %}</p>
+          <h3>{% if featured_event %}{{ featured_event.title }}{% else %}Next gathering coming soon{% endif %}</h3>
+          <p>{% if featured_event %}{{ featured_event.short_description }}{% else %}New Campus Pulse events will appear here when they are announced.{% endif %}</p>
           {% if featured_event and featured_event.countdown_target_iso %}
             <div class="event-countdown featured-countdown" data-countdown-target="{{ featured_event.countdown_target_iso }}" aria-label="{{ featured_event.title }} countdown">
               <span><strong data-countdown-days>--</strong><small>Days</small></span>
@@ -225,7 +216,7 @@
               <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
             </div>
           {% endif %}
-          <a href="{% if featured_event %}{{ featured_event.get_absolute_url }}{% else %}{% url 'events:list' %}{% endif %}">{% content_block "home.events.featured_button" "Register Interest" %} <i class="bi bi-arrow-right"></i></a>
+          {% if featured_event %}<a href="{{ featured_event.get_absolute_url }}">{% content_block "home.events.featured_button" "Register Interest" %} <i class="bi bi-arrow-right"></i></a>{% else %}<a href="{% url 'events:list' %}">View events <i class="bi bi-arrow-right"></i></a>{% endif %}
         </article>
       </div>
       <div class="col-lg-5">
@@ -236,9 +227,7 @@
               <small>{{ event.short_description|truncatewords:10 }}</small>
             </a>
           {% empty %}
-            <a href="{% url 'events:detail' 'colour-festival' %}"><span>Colour Festival</span><small>Creative worship and campus joy</small></a>
-            <a href="{% url 'core:pulse_blog_detail' 'mission-week-story' %}"><span>Mission Week Reflection</span><small>Faith in action beyond the walls</small></a>
-            <a href="{% url 'events:detail' 'christmas-carol' %}"><span>Christmas Carol</span><small>Room for encounter and surrender</small></a>
+            <span class="muted-copy">More dates will be announced soon.</span>
           {% endfor %}
         </div>
       </div>

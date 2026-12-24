@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from gallery.models import GalleryItem
 
@@ -20,7 +21,10 @@ EVENT_GALLERY_CATEGORIES = {
 
 
 def event_list(request):
-    upcoming = Event.objects.filter(status__in=["upcoming", "registration_open"]).exclude(event_type="mission").order_by("date")
+    upcoming = Event.objects.filter(
+        status__in=["upcoming", "registration_open"],
+        date__gte=timezone.localdate(),
+    ).exclude(event_type="mission").order_by("date")
     past = Event.objects.filter(status__in=["completed", "cancelled"]).order_by("-date")[:8]
     hero_event = upcoming.filter(event_type="bonfire").first() or upcoming.first()
     return render(request, "events/list.html", {"upcoming": upcoming, "past": past, "hero_event": hero_event})
