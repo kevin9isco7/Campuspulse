@@ -15,6 +15,12 @@
       <a class="btn btn-outline-dark" href="{% url 'dashboard:section_list' section.slug %}">Back</a>
     </div>
 
+    {% if section.slug == "devotions" %}
+      <div class="dashboard-info-note">
+        Fill in the title, scripture reference and text, full devotion, author, and publication date. Leave the slug blank to generate it from the title. Set Status to Published, then select Featured if this should appear in the homepage popup.
+      </div>
+    {% endif %}
+
     <form method="post" enctype="multipart/form-data" class="dashboard-form">
       {% csrf_token %}
       {% for field in form %}
