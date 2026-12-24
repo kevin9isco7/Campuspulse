@@ -33,12 +33,12 @@
           <p>Alumni names, photos, graduation year, former role, profession, testimony, and consent controls are managed separately from current leaders.</p>
         </div>
         <a class="btn btn-gold" href="{% url 'dashboard:section_list' 'alumni' %}">Edit Alumni Profiles</a>
+
       </div>
     {% endif %}
 
     {% if helper_links %}
       <div class="page-helper-grid">
-
         {% for helper in helper_links %}
           <div class="dashboard-panel page-helper-card">
             <div>
@@ -69,6 +69,7 @@
               <div class="media-upload-preview" data-upload-preview></div>
             </div>
             <small>Or paste a full hosted image or video URL here.</small>
+
           {% else %}
             <input id="block_{{ block.pk }}" name="block_{{ block.pk }}" type="text" value="{{ block.value }}">
           {% endif %}
@@ -79,7 +80,6 @@
         <div class="dashboard-panel empty-page-editor">
           <h3>No editable content yet</h3>
           <p>This page does not have content blocks yet. Run the seed data command or add blocks in Page Content.</p>
-
         </div>
       {% endfor %}
       {% if blocks %}
@@ -88,4 +88,8 @@
     </form>
   </div>
 </section>
+{% if media_upload_token %}
+  <script type="module" src="{% static 'js/dashboard-media-upload.js' %}"></script>
+{% endif %}
+{% endblock %}
 
