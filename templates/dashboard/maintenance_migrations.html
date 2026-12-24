@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Database updates - Dashboard{% endblock %}
+
+{% block content %}
+<main class="section-pad container" id="main">
+  <section class="dashboard-info-note" aria-labelledby="migration-title">
+    <p class="eyebrow">Dashboard maintenance</p>
+    <h1 id="migration-title">Apply database updates</h1>
+    <p>Apply pending database schema updates for the latest Campus Pulse deployment.</p>
+    <form method="post" action="{% url 'dashboard:apply_pending_migrations' %}">
+      {% csrf_token %}
+      <button class="btn btn-gold" type="submit">Apply database updates</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
+
