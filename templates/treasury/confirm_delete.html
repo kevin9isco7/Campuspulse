@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ object }} - Treasury{% endblock %}
+
+{% block content %}
+<section class="treasury-shell">
+  {% include "treasury/partials/sidebar.html" %}
+  <main class="treasury-main">
+    <div class="treasury-panel">
+      <h2>Delete record?</h2>
+      <p>This will remove <strong>{{ object }}</strong> from treasury records.</p>
+      <form method="post">
+        {% csrf_token %}
+        <button class="treasury-btn" type="submit">Yes, delete</button>
+        <a class="treasury-btn ghost" href="{% url 'treasury:section_list' section.slug %}">Cancel</a>
+      </form>
+    </div>
+  </main>
+</section>
+{% endblock %}

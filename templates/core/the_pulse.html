@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}The Pulse - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "pulse.hero.image" "" as pulse_hero_image %}
+<section class="page-hero image-hero" style="background-image: url('{% if pulse_hero_image %}{{ pulse_hero_image }}{% else %}{% static 'img/stitch/the-pulse-campus-pulse-1.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "pulse.hero.eyebrow" "The Hub" %}</p>
+    <h1>{% content_block "pulse.hero.title" "The Pulse" %}</h1>
+    <p>{% content_block "pulse.hero.copy" "The digital heartbeat of Campus Pulse: devotionals, testimonies, announcements, scripture, prayer focus, and movement updates." %}</p>
+    <div class="content-tabs">
+      <span>All Posts</span><span>Devotionals</span><span>Testimonies</span><span>Announcements</span>
+    </div>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    {% with featured_post=blog_posts.0 %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <a class="editorial-card tall image-backed pulse-feature-link" href="{% url 'core:pulse_blog_detail' featured_post.slug %}" style="background-image: url('{{ featured_post.image }}')">
+          <span>{{ featured_post.category }}</span>
+          <h2>{{ featured_post.title }}</h2>
+          <p>{{ featured_post.excerpt }}</p>
+          <small>By {{ featured_post.author }} · {{ featured_post.read_time }}</small>
+        </a>
+      </div>
+      <div class="col-lg-5">
+        <article class="quote-card">
+          <span>Blog Categories</span>
+          <blockquote>Events are for dates, venues, registration, and attendance. The Pulse is for stories, updates, devotion, ministry reflections, and family news.</blockquote>
+          <cite>Campus Pulse Content Desk</cite>
+        </article>
+        <article class="mini-pulse-card mt-4 image-backed small" style="background-image: url('{% static 'img/stitch/the-pulse-campus-pulse-6.png' %}')"><span>Devotional</span><h3>Hope in the Lord</h3></article>
+      </div>
+    </div>
+    {% endwith %}
+    <div class="section-heading mt-5">
+      <p class="eyebrow">Latest Blog Posts</p>
+      <h2 class="section-title">Fresh from the family.</h2>
+    </div>
+    <div class="story-list">
+      {% for post in blog_posts %}
+        <a class="story-list-link" href="{% url 'core:pulse_blog_detail' post.slug %}">
+          <img src="{{ post.image }}" alt="{{ post.title }}">
+          <div><span>{{ post.category }}</span><h3>{{ post.title }}</h3><p>{{ post.excerpt }}</p></div>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a class="btn btn-outline-light" href="{% url 'core:devotions' %}">Read Devotions <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

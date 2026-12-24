@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}{{ event.title }} - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero image-hero mission-hero" style="background-image: url('{% if event.banner_image_src %}{{ event.banner_image_src }}{% elif event.poster_src %}{{ event.poster_src }}{% else %}{% static 'img/stitch/events-campus-pulse-3.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{{ event.get_event_type_display }}</p>
+    <h1>{{ event.title }}</h1>
+    <p>{{ event.short_description }}</p>
+    <div class="event-meta-row">
+      <span>{{ event.public_date|date:"M j, Y" }}</span>
+      <span>{{ event.public_start_time|time:"g:i A" }}{% if event.public_end_time %} - {{ event.public_end_time|time:"g:i A" }}{% endif %}</span>
+      <span>{{ event.public_venue }}</span>
+    </div>
+    <a class="btn btn-gold btn-lg" href="#event-registration">Participate this semester <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+
+<section class="section-pad mission-intro-section">
+  <div class="container-fluid px-lg-5">
+    <div class="mission-intro-grid">
+      <div>
+        <p class="eyebrow">{% content_block "events.mission.about.eyebrow" "What Mission Week Means" %}</p>
+        <h2 class="section-title">{% content_block "events.mission.about.title" "Faith leaves the room and serves the campus." %}</h2>
+      </div>
+      <div class="mission-intro-copy">
+        <p class="lead muted-copy">{% content_block "events.mission.about.lead" "Mission Week is a semester rhythm where Campus Pulse steps out together to love, serve, pray, share the gospel, and make Christ visible across campus and beyond." %}</p>
+        <p class="muted-copy">{% content_block "events.mission.about.copy" "As a ministry, we take part fully because mission is not an extra activity; it is part of our identity. We prepare students to carry compassion, boldness, practical service, and the message of Jesus into real places where people can be seen, heard, and helped." %}</p>
+      </div>
+    </div>
+    <div class="mission-purpose-grid">
+      <article><span>01</span><h3>Reach</h3><p>We create moments for students to encounter Christ through conversations, prayer, creativity, and invitation.</p></article>
+      <article><span>02</span><h3>Serve</h3><p>We meet practical needs with humility, teamwork, and love that can be felt before it is explained.</p></article>
+      <article><span>03</span><h3>Grow</h3><p>We train Campus Pulse members to live missionally in everyday campus life, not only during one event.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Previous Semester</p>
+      <h2 class="section-title">What God has already done.</h2>
+      <p class="muted-copy">A look back at the last Mission Week: service, outreach, prayer, student connection, and moments that strengthened the whole ministry.</p>
+    </div>
+
+    {% if event_videos %}
+      <div class="event-video-grid mission-video-grid">
+        {% for video in event_videos %}
+          {% include "events/partials/event_video.html" with video_src=video.src video_title=video.title video_label=video.label thumbnail_src=video.thumbnail %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% content_block "events.mission.previous.photo_1.image" "" as mission_photo_1_image %}
+    {% content_block "events.mission.previous.photo_1.caption" "Campus outreach" as mission_photo_1_caption %}
+    {% content_block "events.mission.previous.photo_2.image" "" as mission_photo_2_image %}
+    {% content_block "events.mission.previous.photo_2.caption" "Prayer and fellowship" as mission_photo_2_caption %}
+    {% content_block "events.mission.previous.photo_3.image" "" as mission_photo_3_image %}
+    {% content_block "events.mission.previous.photo_3.caption" "Serving together" as mission_photo_3_caption %}
+    <div class="mission-photo-grid">
+      {% for item in mission_gallery_items %}
+        <figure>
+          <img src="{{ item.photo_src }}" alt="{{ item.caption }}">
+          <figcaption>{{ item.caption }}</figcaption>
+        </figure>
+      {% empty %}
+        <figure><img src="{% if mission_photo_1_image %}{{ mission_photo_1_image }}{% else %}{% static 'img/stitch/events-campus-pulse-3.png' %}{% endif %}" alt="{{ mission_photo_1_caption }}"><figcaption>{{ mission_photo_1_caption }}</figcaption></figure>
+        <figure><img src="{% if mission_photo_2_image %}{{ mission_photo_2_image }}{% else %}{% static 'img/stitch/events-campus-pulse-4.png' %}{% endif %}" alt="{{ mission_photo_2_caption }}"><figcaption>{{ mission_photo_2_caption }}</figcaption></figure>
+        <figure><img src="{% if mission_photo_3_image %}{{ mission_photo_3_image }}{% else %}{% static 'img/stitch/events-campus-pulse-5.png' %}{% endif %}" alt="{{ mission_photo_3_caption }}"><figcaption>{{ mission_photo_3_caption }}</figcaption></figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0 mission-current-section">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <article class="event-coming-card h-100">
+          <p class="eyebrow">This Semester</p>
+          <h2>{{ event.title }}</h2>
+          <p>{{ event.full_description|linebreaksbr }}</p>
+          <div class="event-detail-list">
+            <span><i class="bi bi-calendar-event"></i>{{ event.public_date|date:"M j, Y" }}</span>
+            <span><i class="bi bi-clock"></i>{{ event.public_start_time|time:"g:i A" }}{% if event.public_end_time %} - {{ event.public_end_time|time:"g:i A" }}{% endif %}</span>
+            <span><i class="bi bi-geo-alt"></i>{{ event.public_venue }}</span>
+            <span><i class="bi bi-ticket-perforated"></i>{{ event.get_status_display }}</span>
+          </div>
+          <p class="mission-welcome">Everyone is welcome to participate: members, friends, ministry teams, alumni, and students who simply want to serve. Come ready to pray, love people, and represent Christ well.</p>
+        </article>
+      </div>
+      <div class="col-lg-5">
+        <article class="mission-poster-card h-100">
+          <img src="{% if event.poster_src %}{{ event.poster_src }}{% else %}{% static 'img/stitch/events-campus-pulse-6.png' %}{% endif %}" alt="{{ event.title }} poster">
+          <div>
+            <span>Official Poster</span>
+            <strong>{{ event.title }}</strong>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="event-registration" class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="content-panel h-100">
+          <p class="eyebrow">Participate</p>
+          <h2 class="section-title fs-1">Join Mission Week.</h2>
+          <p class="muted-copy">Register your interest and the Campus Pulse team will follow up with preparation notes, team assignments, and reminders.</p>
+          {% if event.registration_deadline %}
+            <p class="text-gold fw-bold">Deadline: {{ event.registration_deadline }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="content-panel h-100">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in registration_form %}
+                <div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+            <button class="btn btn-gold mt-4" type="submit">Register to participate <i class="bi bi-arrow-right"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

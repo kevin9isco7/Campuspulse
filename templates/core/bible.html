@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Online Bible - Campus Pulse{% endblock %}
+{% block description %}Read scripture online with Campus Pulse. Search passages, open chapters, and keep the Word close on mobile or desktop.{% endblock %}
+
+{% block content %}
+<section class="page-hero bible-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "bible.hero.eyebrow" "The Word" %}</p>
+    <h1>{% content_block "bible.hero.title" "Read scripture online." %}</h1>
+    <p>{% content_block "bible.hero.copy" "Open a passage, move chapter by chapter, or search the verse you need for prayer, devotion, and study." %}</p>
+  </div>
+</section>
+
+<section class="section-pad bible-section">
+  <div class="container-fluid px-lg-5">
+    <div class="bible-reader" data-bible-reader>
+      <aside class="bible-controls" aria-label="Bible reader controls">
+        <form class="bible-search-form" data-bible-form>
+          <label for="bible-reference">Passage</label>
+          <div class="bible-search-row">
+            <input id="bible-reference" class="form-control" name="reference" type="search" value="John 3" placeholder="John 3, Psalm 23, Romans 8:28">
+            <button class="btn btn-gold" type="submit"><i class="bi bi-search"></i><span>Read</span></button>
+          </div>
+        </form>
+
+        <div class="bible-picker">
+          <div>
+            <label for="bible-book">Book</label>
+            <select id="bible-book" class="form-select" data-bible-book></select>
+          </div>
+          <div>
+            <label for="bible-chapter">Chapter</label>
+            <select id="bible-chapter" class="form-select" data-bible-chapter></select>
+          </div>
+          <div>
+            <label for="bible-translation">Version</label>
+            <select id="bible-translation" class="form-select" data-bible-translation>
+              <option value="kjv">KJV</option>
+              <option value="web">WEB</option>
+              <option value="asv">ASV</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bible-nav-actions">
+          <button class="btn btn-outline-light" type="button" data-bible-prev><i class="bi bi-chevron-left"></i><span>Previous</span></button>
+          <button class="btn btn-outline-light" type="button" data-bible-next><span>Next</span><i class="bi bi-chevron-right"></i></button>
+        </div>
+
+        <div class="quick-passages" aria-label="Quick passages">
+          <button type="button" data-reference="Psalm 23">Psalm 23</button>
+          <button type="button" data-reference="Romans 8">Romans 8</button>
+          <button type="button" data-reference="Matthew 5">Matthew 5</button>
+          <button type="button" data-reference="1 Timothy 4:12">1 Timothy 4:12</button>
+        </div>
+      </aside>
+
+      <article class="bible-panel" aria-live="polite">
+        <div class="bible-status" data-bible-status>Loading passage...</div>
+        <header class="bible-result-heading">
+          <span data-bible-version>KJV</span>
+          <h2 data-bible-title>John 3</h2>
+        </header>
+        <div class="bible-verses" data-bible-verses></div>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'js/bible.js' %}" defer></script>
+{% endblock %}

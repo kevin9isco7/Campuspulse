@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Pulse Live History - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero compact-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Pulse Live History</p>
+    <h1>Rooms We Have Gathered In.</h1>
+    <p>Past meetings, prayer themes, scriptures, and summaries visible to your role.</p>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="story-list">
+      {% for meeting in meetings %}
+        <article>
+          <div>
+            <span>{{ meeting.get_meeting_type_display }} • {{ meeting.start_datetime|date:"M j, Y" }}</span>
+            <h3>{{ meeting.title }}</h3>
+            {% if meeting.main_scripture %}<p><strong>Main Scripture:</strong> {{ meeting.main_scripture }}</p>{% endif %}
+            <p>{{ meeting.summary|default:meeting.short_description|default:"Summary will be added by the leaders." }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <article><div><span>Pulse Live</span><h3>The Pulse is quiet for now.</h3><p>Check back soon for past online gatherings.</p></div></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pulse Live - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero pulse-live-hero image-hero" style="background-image: url('{% static 'img/hero-worship.png' %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Potter's Time • 1 Timothy 4:12</p>
+    <h1>Pulse Live</h1>
+    <p>Pray • Worship • Connect — Wherever You Are</p>
+    <p class="pulse-live-intro">Join Campus Pulse prayer meetings, fellowships, Bible conversations, leadership sessions, mentorship gatherings, and special online ministry experiences directly from the Campus Pulse family platform.</p>
+    <div class="pulse-live-wave" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="section-pad pulse-live-state">
+  <div class="container-fluid px-lg-5">
+    {% if live_meeting %}
+      <article class="pulse-live-feature image-backed" style="background-image: url('{% if live_meeting.banner_src %}{{ live_meeting.banner_src }}{% else %}{% static 'img/stitch/events-campus-pulse-1.png' %}{% endif %}')">
+        <span class="live-pill"><i></i> We're Live</span>
+        <h2>{{ live_meeting.title }}</h2>
+        <p>{{ live_meeting.short_description }}</p>
+        <div class="live-meta-grid">
+          <span><strong>Type</strong>{{ live_meeting.get_meeting_type_display }}</span>
+          <span><strong>Host</strong>{{ live_meeting.host|default:"Campus Pulse" }}</span>
+          <span><strong>Start</strong>{{ live_meeting.start_datetime|date:"M j, Y • g:i A" }}</span>
+          <span><strong>Participants</strong>{{ live_meeting.attendance_records.count }}</span>
+        </div>
+        <a class="btn btn-gold" href="{{ live_meeting.get_absolute_url }}">Join Live <i class="bi bi-arrow-right"></i></a>
+      </article>
+    {% elif next_meeting %}
+      <article class="pulse-live-feature next-live-card">
+        <span class="eyebrow">Next Live Gathering</span>
+        <h2>{{ next_meeting.title }}</h2>
+        <p>{{ next_meeting.short_description|default:next_meeting.full_description|truncatewords:28 }}</p>
+        <div class="live-meta-grid">
+          <span><strong>Date</strong>{{ next_meeting.start_datetime|date:"M j, Y" }}</span>
+          <span><strong>Time</strong>{{ next_meeting.start_datetime|date:"g:i A" }} - {{ next_meeting.end_datetime|date:"g:i A" }}</span>
+          <span><strong>Host</strong>{{ next_meeting.host|default:"Campus Pulse" }}</span>
+          <span><strong>Category</strong>{{ next_meeting.get_meeting_type_display }}</span>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="meeting_id" value="{{ next_meeting.pk }}">
+          <button class="btn btn-gold" type="submit">Remind Me <i class="bi bi-bell"></i></button>
+        </form>
+      </article>
+    {% else %}
+      <article class="pulse-live-empty">
+        <span class="eyebrow">Pulse Live</span>
+        <h2>The Pulse is quiet for now.</h2>
+        <p>Nothing scheduled yet — but the family will gather again soon.</p>
+      </article>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Digital Ministry Rooms</p>
+      <h2 class="section-title">Gatherings built around prayer, scripture, and connection.</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-xl-3"><article class="feature-card pulse-live-type-card"><i class="bi bi-heart-pulse"></i><h3>Prayer Meeting</h3><p>Prayer points, raised hands, and host-guided moments of intercession.</p></article></div>
+      <div class="col-md-6 col-xl-3"><article class="feature-card pulse-live-type-card"><i class="bi bi-book"></i><h3>Bible Study</h3><p>Shared scripture panel, discussion flow, and private personal notes.</p></article></div>
+      <div class="col-md-6 col-xl-3"><article class="feature-card pulse-live-type-card"><i class="bi bi-people"></i><h3>Leadership</h3><p>Members-only rooms with attendance, permissions, and meeting summaries.</p></article></div>
+      <div class="col-md-6 col-xl-3"><article class="feature-card pulse-live-type-card"><i class="bi bi-music-note-beamed"></i><h3>Worship Session</h3><p>Campus Pulse worship and fellowship without leaving the family platform.</p></article></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Recent Rooms</p>
+      <h2 class="section-title">Meeting history.</h2>
+    </div>
+    <div class="story-list pulse-live-history-strip">
+      {% for meeting in recent_meetings %}
+        <article>
+          <div>
+            <span>{{ meeting.get_meeting_type_display }} • {{ meeting.start_datetime|date:"M j, Y" }}</span>
+            <h3>{{ meeting.title }}</h3>
+            <p>{{ meeting.summary|default:meeting.short_description|truncatewords:22 }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <article><div><span>History</span><h3>No past meetings yet.</h3><p>After Pulse Live gatherings end, permitted summaries will appear here.</p></div></article>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a class="btn btn-outline-light" href="{% url 'pulse_live:history' %}">View History <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

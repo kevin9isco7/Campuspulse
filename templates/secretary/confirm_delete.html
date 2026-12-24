@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ object }} - Secretary{% endblock %}
+
+{% block content %}
+<section class="secretary-shell">
+  {% include "secretary/partials/sidebar.html" %}
+  <main class="secretary-main">
+    <div class="secretary-panel delete-panel">
+      <p class="eyebrow">Confirm Delete</p>
+      <h1>Delete this record?</h1>
+      <p>{{ object }}</p>
+      <form method="post">
+        {% csrf_token %}
+        <button class="secretary-btn danger" type="submit">Delete</button>
+        <a class="secretary-btn ghost" href="{% url 'secretary:section_list' section.slug %}">Cancel</a>
+      </form>
+    </div>
+  </main>
+</section>
+{% endblock %}

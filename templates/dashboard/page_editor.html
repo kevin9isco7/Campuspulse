@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_config.title }} - Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+  {% include "dashboard/partials/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="dashboard-heading">
+      <div>
+        <p class="eyebrow">Edit Page</p>
+        <h2>{{ page_config.title }}</h2>
+        <p class="dashboard-subtitle">Update this page's headings, text, buttons, and image URLs from one place.</p>
+      </div>
+      <a class="btn btn-outline-dark" href="{{ page_config.public_url }}">View {{ page_config.title|cut:" Page" }}</a>
+    </div>
+
+    {% if page_config.slug == "leadership" %}
+      <div class="dashboard-panel page-helper-panel">
+        <div>
+          <h3>Editing the steward people?</h3>
+          <p>Names, profile images, biographies, WhatsApp, calls, emails, and responsibilities are managed as steward profiles.</p>
+        </div>
+        <a class="btn btn-gold" href="{% url 'dashboard:section_list' 'leadership' %}">Edit Steward Profiles</a>
+      </div>
+    {% endif %}
+
+    {% if page_config.slug == "alumni" %}
+      <div class="dashboard-panel page-helper-panel">
+        <div>
+          <h3>Editing alumni people?</h3>
+          <p>Alumni names, photos, graduation year, former role, profession, testimony, and consent controls are managed separately from current leaders.</p>
+        </div>
+        <a class="btn btn-gold" href="{% url 'dashboard:section_list' 'alumni' %}">Edit Alumni Profiles</a>
+      </div>
+    {% endif %}
+
+    {% if helper_links %}
+      <div class="page-helper-grid">
+        {% for helper in helper_links %}
+          <div class="dashboard-panel page-helper-card">
+            <div>
+              <h3>{{ helper.label }}</h3>
+              <p>{{ helper.note }}</p>
+            </div>
+            <a class="btn btn-gold" href="{% url 'dashboard:section_list' helper.section %}">Open</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="dashboard-form page-editor-form">
+      {% csrf_token %}
+      {% for block in blocks %}
+        <div class="dashboard-field {% if block.content_type == 'long_text' or block.content_type == 'url' %}wide-field{% endif %}">
+          <label for="block_{{ block.pk }}">{{ block.label }}</label>
+          {% if block.content_type == "long_text" %}
+            <textarea id="block_{{ block.pk }}" name="block_{{ block.pk }}" rows="5">{{ block.value }}</textarea>
+          {% elif block.content_type == "url" %}
+            <input id="block_{{ block.pk }}" name="block_{{ block.pk }}" type="url" value="{{ block.value }}" placeholder="https://example.com/image.jpg">
+            <small>Paste a full hosted image or link URL here.</small>
+          {% else %}
+            <input id="block_{{ block.pk }}" name="block_{{ block.pk }}" type="text" value="{{ block.value }}">
+          {% endif %}
+          {% if block.help_text %}<small>{{ block.help_text }}</small>{% endif %}
+          <small class="content-key">{{ block.key }}</small>
+        </div>
+      {% empty %}
+        <div class="dashboard-panel empty-page-editor">
+          <h3>No editable content yet</h3>
+          <p>This page does not have content blocks yet. Run the seed data command or add blocks in Page Content.</p>
+        </div>
+      {% endfor %}
+      {% if blocks %}
+        <button class="btn btn-gold" type="submit">Save {{ page_config.title }}</button>
+      {% endif %}
+    </form>
+  </div>
+</section>
+{% endblock %}

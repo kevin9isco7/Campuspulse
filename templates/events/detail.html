@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}{{ event.title }} - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "events.colour.previous.image" "" as colour_previous_image %}
+<section class="page-hero image-hero" style="background-image: url('{% if event.banner_image_src %}{{ event.banner_image_src }}{% elif event.poster_src %}{{ event.poster_src }}{% elif event.event_type == "festival" %}{% static 'img/stitch/events-campus-pulse-2.png' %}{% elif event.event_type == "bonfire" %}{% static 'img/posters/campus-bonfire-night-2026.jpg' %}{% else %}{% static 'img/stitch/events-campus-pulse-5.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{{ event.get_event_type_display }}</p>
+    <h1>{{ event.title }}</h1>
+    <p>{{ event.short_description }}</p>
+    <div class="event-meta-row">
+      <span>{{ event.public_date|date:"M j, Y" }}</span>
+      <span>{{ event.public_start_time|time:"g:i A" }}{% if event.public_end_time %} - {{ event.public_end_time|time:"g:i A" }}{% endif %}</span>
+      <span>{{ event.public_venue }}</span>
+    </div>
+    {% if event.countdown_target_iso %}
+      <div class="event-countdown hero-event-countdown" data-countdown-target="{{ event.countdown_target_iso }}" aria-label="{{ event.title }} countdown">
+        <span><strong data-countdown-days>--</strong><small>Days</small></span>
+        <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
+        <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+        <span><strong data-countdown-seconds>--</strong><small>Secs</small></span>
+      </div>
+    {% endif %}
+    <a class="btn btn-gold btn-lg" href="#event-registration">Participate in this event <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+
+<section class="section-pad mission-intro-section">
+  <div class="container-fluid px-lg-5">
+    <div class="mission-intro-grid">
+      <div>
+        <p class="eyebrow">What This Event Means</p>
+        <h2 class="section-title">
+          {% if event.event_type == "festival" %}
+            Colour, joy, and campus family.
+          {% elif event.event_type == "bonfire" %}
+            A night around the fire and around the Word.
+          {% elif event.event_type == "worship" %}
+            A worship moment for the whole family.
+          {% else %}
+            A gathering that carries the pulse.
+          {% endif %}
+        </h2>
+      </div>
+      <div class="mission-intro-copy">
+        <p class="lead muted-copy">
+          {% if event.event_type == "festival" %}
+            Colour Festival creates room for students to celebrate faith, friendship, creativity, and joy in a way that makes the Campus Pulse family visible and welcoming.
+          {% elif event.event_type == "bonfire" %}
+            Bonfire Night gathers students for worship, testimonies, prayer, spoken word, fellowship, and honest moments with God in a warm family atmosphere.
+          {% elif event.event_type == "worship" %}
+            This worship gathering helps students pause, encounter God, and celebrate Christ through music, scripture, prayer, and community.
+          {% else %}
+            This event exists to gather students, strengthen faith, build family, and create a meaningful space where people can encounter God together.
+          {% endif %}
+        </p>
+        <p class="muted-copy">
+          {% if event.event_type == "festival" %}
+            As a ministry, we use it to connect new students, build belonging, create memories, and point the energy of campus back to Christ.
+          {% elif event.event_type == "bonfire" %}
+            As a ministry, we use it to make space for stories, surrender, laughter, and spiritual renewal outside the usual service format.
+          {% elif event.event_type == "worship" %}
+            As a ministry, we use worship nights and carol moments to form a culture of gratitude, reverence, creativity, and shared devotion.
+          {% else %}
+            As a ministry, we take part fully because events are one of the ways students move from watching to belonging, serving, and growing.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+    <div class="mission-purpose-grid">
+      <article><span>01</span><h3>Connect</h3><p>Students meet the family, build friendships, and find a place where they can grow.</p></article>
+      <article><span>02</span><h3>Encounter</h3><p>Each gathering creates space for worship, prayer, testimony, reflection, and the Word.</p></article>
+      <article><span>03</span><h3>Invite</h3><p>Events give students an easy way to bring friends and introduce them to Campus Pulse.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Previous Edition</p>
+      <h2 class="section-title">
+        {% if previous_event %}
+          {{ previous_event.title }}
+        {% elif event.event_type == "festival" %}
+          {% content_block "events.colour.previous.title" "Colour Festival Highlights" %}
+        {% else %}
+          What God has already done.
+        {% endif %}
+      </h2>
+      <p class="muted-copy">
+        {% if previous_event %}
+          {{ previous_event.short_description }}
+        {% elif event.event_type == "festival" %}
+          {% content_block "events.colour.previous.copy" "The last Colour Festival brought students together for worship, games, creative moments, outreach, and joy across campus." %}
+        {% elif event.event_type == "bonfire" %}
+          Previous Bonfire moments carry stories of worship, testimony, prayer, family, and students meeting God in a simple but powerful setting.
+        {% else %}
+          A look back at the previous moments, photos, testimonies, and highlights connected to this event rhythm.
+        {% endif %}
+      </p>
+    </div>
+
+    {% if event_videos %}
+      <div class="event-video-grid mission-video-grid">
+        {% for video in event_videos %}
+          {% include "events/partials/event_video.html" with video_src=video.src video_title=video.title video_label=video.label thumbnail_src=video.thumbnail %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="mission-photo-grid">
+      {% for item in event_gallery_items %}
+        <figure>
+          <img src="{{ item.photo_src }}" alt="{{ item.caption }}">
+          <figcaption>{{ item.caption }}</figcaption>
+        </figure>
+      {% empty %}
+        {% if event.event_type == "festival" %}
+          <figure><img src="{% if colour_previous_image %}{{ colour_previous_image }}{% else %}{% static 'img/stitch/events-campus-pulse-2.png' %}{% endif %}" alt="Colour Festival campus joy"><figcaption>Colour Festival</figcaption></figure>
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-4.png' %}" alt="Students celebrating together"><figcaption>Campus family</figcaption></figure>
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-7.png' %}" alt="Creative worship moment"><figcaption>Creative worship</figcaption></figure>
+        {% elif event.event_type == "bonfire" %}
+          <figure><img src="{% static 'img/posters/campus-bonfire-night-2026.jpg' %}" alt="Bonfire worship night"><figcaption>Bonfire worship</figcaption></figure>
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="Students worshiping together"><figcaption>Prayer and Word</figcaption></figure>
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-8.png' %}" alt="Campus Pulse band moment"><figcaption>Family fellowship</figcaption></figure>
+        {% else %}
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="Worship night"><figcaption>Worship moment</figcaption></figure>
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-6.png' %}" alt="Campus celebration"><figcaption>Shared celebration</figcaption></figure>
+          <figure><img src="{% static 'img/stitch/events-campus-pulse-8.png' %}" alt="Praise band"><figcaption>Music and family</figcaption></figure>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0 mission-current-section">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <article class="event-coming-card h-100">
+          <p class="eyebrow">This Semester</p>
+          <h2>{{ event.title }}</h2>
+          <p>{{ event.full_description|linebreaksbr }}</p>
+          <div class="event-detail-list">
+            <span><i class="bi bi-calendar-event"></i>{{ event.public_date|date:"M j, Y" }}</span>
+            <span><i class="bi bi-clock"></i>{{ event.public_start_time|time:"g:i A" }}{% if event.public_end_time %} - {{ event.public_end_time|time:"g:i A" }}{% endif %}</span>
+            <span><i class="bi bi-geo-alt"></i>{{ event.public_venue }}</span>
+            <span><i class="bi bi-ticket-perforated"></i>{{ event.get_status_display }}</span>
+          </div>
+          {% if coming_next_event %}
+            <a class="event-next-link" href="{{ coming_next_event.get_absolute_url }}">
+              Next {{ event.get_event_type_display }}: {{ coming_next_event.title }} <i class="bi bi-arrow-right"></i>
+            </a>
+          {% endif %}
+          <p class="mission-welcome">Everyone is welcome to participate. Come with friends, invite someone new, and be ready to encounter God, serve, and build family.</p>
+        </article>
+      </div>
+      <div class="col-lg-5">
+        <article class="mission-poster-card h-100">
+          <img src="{% if event.poster_src %}{{ event.poster_src }}{% elif event.banner_image_src %}{{ event.banner_image_src }}{% elif event.event_type == "festival" %}{% static 'img/stitch/events-campus-pulse-2.png' %}{% elif event.event_type == "bonfire" %}{% static 'img/posters/campus-bonfire-night-2026.jpg' %}{% else %}{% static 'img/stitch/events-campus-pulse-5.png' %}{% endif %}" alt="{{ event.title }} poster">
+          <div>
+            <span>Official Poster</span>
+            <strong>{{ event.title }}</strong>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="event-registration" class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="content-panel h-100">
+          <p class="eyebrow">Participate</p>
+          <h2 class="section-title fs-1">Save your place.</h2>
+          <p class="muted-copy">Register your interest and the Campus Pulse team will follow up with event details, reminders, and any preparation notes.</p>
+          {% if event.registration_deadline %}
+            <p class="text-gold fw-bold">Deadline: {{ event.registration_deadline }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="content-panel h-100">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in registration_form %}
+                <div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+            <button class="btn btn-gold mt-4" type="submit">Register for {{ event.title }} <i class="bi bi-arrow-right"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

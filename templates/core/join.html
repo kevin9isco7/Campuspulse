@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Join Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "join.hero.image" "" as join_hero_image %}
+<section class="page-hero image-hero" style="background-image: url('{% if join_hero_image %}{{ join_hero_image }}{% else %}{% static 'img/stitch/home-campus-pulse-1.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "join.hero.eyebrow" "Join the Family" %}</p>
+    <h1>{% content_block "join.hero.title" "Take your place in the movement." %}</h1>
+    <p>{% content_block "join.hero.copy" "Tell us where you are and how you want to connect. A steward will reach out with the next steps." %}</p>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <div class="content-panel h-100">
+          <p class="eyebrow">What Happens Next</p>
+          <h2 class="section-title fs-1">You are not filling a form. You are stepping into family.</h2>
+          <div class="story-list compact-story-list mt-4">
+            <article><span>01</span><div><h3>Connect</h3><p>We receive your request in the dashboard.</p></div></article>
+            <article><span>02</span><div><h3>Follow Up</h3><p>A steward contacts you and helps you find the right ministry rhythm.</p></div></article>
+            <article><span>03</span><div><h3>Serve</h3><p>You join gatherings, discipleship, and the department that fits your gifts.</p></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="content-panel">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in form %}
+                <div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.help_text %}<small class="form-text">{{ field.help_text }}</small>{% endif %}
+                  {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+            <button class="btn btn-gold mt-4" type="submit">Submit Join Request <i class="bi bi-arrow-right"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

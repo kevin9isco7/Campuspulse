@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Lost the Pulse?{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">404</p>
+    <h1>Lost the Pulse?</h1>
+    <p>We couldn't find the page you're looking for.</p>
+    <a class="btn btn-gold" href="{% url 'core:home' %}">Return Home</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+<aside class="dashboard-sidebar">
+  <h1>Campus Pulse</h1>
+  <p class="portal-caption">Overall Admin</p>
+  <a class="{% if active_section == 'overview' %}active{% endif %}" href="{% url 'dashboard:overview' %}"><i class="bi bi-speedometer2"></i> Overview</a>
+  <span class="dashboard-nav-label">Page Editors</span>
+  {% for page in page_editors %}
+    <a class="{% if active_section == 'page:'|add:page.slug %}active{% endif %}" href="{% url 'dashboard:page_editor' page.slug %}"><i class="bi bi-window-sidebar"></i> {{ page.title }}</a>
+    {% if page.slug == "leadership" %}
+      <a class="dashboard-sub-link {% if active_section == 'leadership' %}active{% endif %}" href="{% url 'dashboard:section_list' 'leadership' %}">Edit Steward Profiles</a>
+    {% endif %}
+    {% if page.slug == "alumni" %}
+      <a class="dashboard-sub-link {% if active_section == 'alumni' %}active{% endif %}" href="{% url 'dashboard:section_list' 'alumni' %}">Edit Alumni Profiles</a>
+    {% endif %}
+  {% endfor %}
+  <span class="dashboard-nav-label">Site Data</span>
+  {% for item in dashboard_sections %}
+    <a class="{% if active_section == item.slug %}active{% endif %}" href="{% url 'dashboard:section_list' item.slug %}"><i class="bi bi-database"></i> {{ item.title }}</a>
+  {% endfor %}
+  <form method="post" action="{% url 'dashboard:logout' %}" class="dashboard-logout">
+    {% csrf_token %}
+    <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+  </form>
+</aside>

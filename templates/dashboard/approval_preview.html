@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Approve {{ object }} - Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+  {% include "dashboard/partials/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="dashboard-heading">
+      <div>
+        <p class="eyebrow">
+          {% if approval.is_store_order %}
+            {% if approval.is_resend %}Send Order Confirmation Again{% else %}Confirm Store Order{% endif %}
+          {% else %}
+            {% if approval.is_resend %}Send Welcome Again{% else %}Approve and Welcome{% endif %}
+          {% endif %}
+        </p>
+        <h2>{{ object }}</h2>
+        <p class="dashboard-subtitle">
+          Review the message below. You can edit it, then save the approval and {% if email_delivery_ready %}send it from the official ministry email{% else %}open a ready email draft{% endif %}.
+        </p>
+      </div>
+      <a class="btn btn-outline-dark" href="{% url 'dashboard:section_list' section.slug %}">Back</a>
+    </div>
+
+    <div class="approval-email-note">
+      <strong>Official ministry email</strong>
+      <span>
+        {% if email_delivery_ready %}
+          This message will be sent by the website using {{ official_email }}.
+        {% else %}
+          Email sending is not configured yet, so the site will open a draft. Add Gmail SMTP settings in Vercel to send from {{ official_email }} automatically.
+        {% endif %}
+      </span>
+    </div>
+
+    <form method="post" class="dashboard-form approval-message-form" {% if not email_delivery_ready %}data-approval-email-form data-official-email="{{ official_email }}"{% endif %}>
+      {% csrf_token %}
+      <div class="dashboard-field">
+        <label for="approval-recipient">Recipient</label>
+        <input id="approval-recipient" class="form-control" type="email" value="{{ recipient|default:'No email address on this record' }}" readonly data-email-recipient>
+        <small>The email address comes from the submitted request.</small>
+      </div>
+      <div class="dashboard-field">
+        <label for="approval-subject">Email subject</label>
+        <input id="approval-subject" class="form-control" name="subject" value="{{ subject }}" data-email-subject>
+      </div>
+      <div class="dashboard-field wide-field">
+        <label for="approval-body">{% if approval.is_store_order %}Order confirmation message{% else %}Welcome message{% endif %}</label>
+        <textarea id="approval-body" class="form-control" name="body" rows="12" data-email-body>{{ body }}</textarea>
+        <small>{% if email_delivery_ready %}This will be sent from the official ministry email.{% else %}This opens in Gmail first, then the dashboard saves the approval.{% endif %}</small>
+      </div>
+      <div class="approval-actions">
+        <button class="btn btn-gold" type="submit" data-open-email-before-submit>
+          {% if approval.is_store_order %}
+            {% if email_delivery_ready %}{% if approval.is_resend %}Send Confirmation Again{% else %}Confirm and Send Email{% endif %}{% else %}{% if approval.is_resend %}Open Confirmation Again{% else %}Confirm and Open Email{% endif %}{% endif %}
+          {% else %}
+            {% if email_delivery_ready %}{% if approval.is_resend %}Send Welcome Again{% else %}Approve and Send Email{% endif %}{% else %}{% if approval.is_resend %}Open Welcome Email Again{% else %}Approve and Open Email{% endif %}{% endif %}
+          {% endif %}
+          <i class="bi bi-send"></i>
+        </button>
+        <a class="btn btn-outline-dark" href="{% url 'dashboard:section_list' section.slug %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

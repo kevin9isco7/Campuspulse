@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+  {% include "dashboard/partials/sidebar.html" %}
+  <div class="dashboard-main">
+    <p class="eyebrow">Overview</p>
+    <div class="dashboard-heading">
+      <div>
+        <h2>Ministry command center</h2>
+        <p class="dashboard-subtitle">New activity appears here first, so you do not have to open every section one by one.</p>
+      </div>
+      <a class="btn btn-gold" href="{% url 'dashboard:section_list' 'event-registrations' %}">Check Registrations</a>
+    </div>
+
+    {# Shows actionable submissions immediately after login. Data comes from dashboard.views.overview(). #}
+    <div class="attention-panel">
+      <div class="attention-header">
+        <div>
+          <span class="attention-kicker">Needs Attention</span>
+          <h3>New things to review</h3>
+        </div>
+        <strong>{{ attention_alerts|length }}</strong>
+      </div>
+      {% if attention_alerts %}
+        <div class="attention-grid">
+          {% for alert in attention_alerts %}
+            <a class="attention-card {{ alert.tone }}" href="{{ alert.url }}">
+              <span class="attention-icon"><i class="bi {{ alert.icon }}"></i></span>
+              <span class="attention-copy">
+                <small>{{ alert.count }} new</small>
+                <strong>{{ alert.title }}</strong>
+                <em>{{ alert.description }}</em>
+                {% if alert.latest %}
+                  <span>Latest: {{ alert.latest }} - {{ alert.latest.created_at|timesince }} ago</span>
+                {% endif %}
+              </span>
+              <i class="bi bi-arrow-right attention-arrow"></i>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-attention">
+          <i class="bi bi-check-circle"></i>
+          <strong>All clear.</strong>
+          <span>No new dashboard items need review right now.</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="stat-grid">
+      {% for label, value in stats.items %}
+        <article><span>{{ label|title }}</span><strong>{{ value }}</strong></article>
+      {% endfor %}
+    </div>
+    <div class="dashboard-panel treasury-summary-panel mt-4">
+      <div class="treasury-summary-head">
+        <div>
+          <p class="eyebrow">Treasury Snapshot</p>
+          <h3>Approved figures only</h3>
+        </div>
+        <a href="{% url 'treasury:overview' %}">Open treasury <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="treasury-summary-grid">
+        <article><span>Approved budgets</span><strong>UGX {{ treasury_summary.approved_budgets }}</strong></article>
+        <article><span>Confirmed income</span><strong>UGX {{ treasury_summary.confirmed_income }}</strong></article>
+        <article><span>Confirmed expenses</span><strong>UGX {{ treasury_summary.confirmed_expenses }}</strong></article>
+        <article><span>Balance</span><strong>UGX {{ treasury_summary.balance }}</strong></article>
+        <article><span>Store received</span><strong>UGX {{ treasury_summary.store_received }}</strong></article>
+        <article><span>Approved shirts/items</span><strong>{{ treasury_summary.approved_store_items }}</strong></article>
+        <article><span>Confirmed merch orders</span><strong>{{ treasury_summary.confirmed_merch_orders }}</strong></article>
+      </div>
+    </div>
+    <div class="dashboard-panel mt-4">
+      <h3>Manage the entire site here</h3>
+      <p>Use the sidebar to update website settings, homepage Pulse items, ministries, events, devotions, prayer requests, testimonies, gallery, leadership, alumni, members, and contact messages.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

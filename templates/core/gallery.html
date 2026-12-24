@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Gallery - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "gallery.hero.image" "" as gallery_hero_image %}
+<section class="page-hero image-hero gallery-hero" style="background-image: url('{% if gallery_hero_image %}{{ gallery_hero_image }}{% else %}{% static 'img/stitch/gallery-campus-pulse-2.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "gallery.hero.eyebrow" "Life at Campus Pulse" %}</p>
+    <h1>{% content_block "gallery.hero.title" "Moments of Impact" %}</h1>
+    <p>{% content_block "gallery.hero.copy" "Witness the movement. A visual archive of transformed lives, dynamic worship, and kingdom impact across campuses worldwide." %}</p>
+    <div class="content-tabs gallery-tabs">
+      <button type="button" class="active" data-gallery-filter="all">All</button>
+      <button type="button" data-gallery-filter="worship">Worship</button>
+      <button type="button" data-gallery-filter="creative">Creative Arts</button>
+      <button type="button" data-gallery-filter="outreach">Outreach</button>
+      <button type="button" data-gallery-filter="socials">Socials</button>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad gallery-section">
+  <div class="container-fluid px-lg-5">
+    <div class="impact-gallery">
+      {% for item in gallery_items %}
+        <article class="gallery-tile {% if forloop.first %}tile-large{% elif forloop.counter == 2 %}tile-tall{% elif forloop.counter == 4 %}tile-wide{% endif %}" data-gallery-category="{% if item.category == 'sunday_services' or item.category == 'fellowships' or item.category == 'bonfire' %}worship{% elif item.category == 'dance_outreach' %}creative outreach{% elif item.category == 'mission_week' or item.category == 'ndejje_week' %}outreach{% elif item.category == 'colour_fest' %}creative socials{% else %}socials{% endif %}">
+          <img src="{{ item.photo_src }}" alt="{{ item.caption }}">
+          <div>
+            <span>{{ item.get_category_display }} - {{ item.date }}</span>
+            <h2>{{ item.caption }}</h2>
+          </div>
+        </article>
+      {% empty %}
+        <article class="gallery-tile tile-large" data-gallery-category="worship">
+          <img src="{% static 'img/stitch/gallery-campus-pulse-2.png' %}" alt="Campus Pulse worship night with hands raised">
+          <div><span>Worship - Oct 12, 2024</span><h2>Night of Encounter</h2></div>
+        </article>
+        <article class="gallery-tile tile-tall" data-gallery-category="creative">
+          <img src="{% static 'img/stitch/gallery-campus-pulse-3.png' %}" alt="Dance ministry performing on stage">
+          <div><span>Creative Arts</span><h2>Rhythm & Praise</h2></div>
+        </article>
+        <article class="gallery-tile" data-gallery-category="outreach">
+          <img src="{% static 'img/stitch/gallery-campus-pulse-4.png' %}" alt="Students sharing gospel outreach on campus">
+          <div><span>Campus Evangelism</span><h2>Love in Motion</h2></div>
+        </article>
+        <article class="gallery-tile tile-wide" data-gallery-category="socials">
+          <img src="{% static 'img/stitch/gallery-campus-pulse-5.png' %}" alt="Campus Pulse students gathered outdoors at sunset">
+          <div><span>Socials - Sep 28, 2024</span><h2>Autumn Welcome BBQ</h2></div>
+        </article>
+        <article class="gallery-tile" data-gallery-category="socials worship">
+          <img src="{% static 'img/stitch/gallery-campus-pulse-6.png' %}" alt="Campus Pulse community moment">
+          <div><span>Family</span><h2>Campus Fellowship</h2></div>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="gallery-empty-message" data-gallery-empty hidden>No moments in this category yet.</p>
+    <div class="text-center mt-5">
+      <button class="btn btn-outline-light" type="button" data-gallery-load-more>Load More Moments <i class="bi bi-chevron-down"></i></button>
+    </div>
+  </div>
+</section>
+{% endblock %}

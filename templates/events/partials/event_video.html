@@ -1,0 +1,20 @@
+{% load static event_video %}
+{% if video_src %}
+  <article class="event-video-card">
+    <div class="event-video-frame">
+      {% if "tiktok.com" in video_src %}
+        <a class="event-video-thumbnail" href="{{ video_src }}" target="_blank" rel="noopener" style="background-image: url('{% if thumbnail_src %}{{ thumbnail_src }}{% else %}{% static 'img/stitch/events-campus-pulse-3.png' %}{% endif %}')">
+          <span><i class="bi bi-play-fill"></i></span>
+          <strong>Open on TikTok</strong>
+        </a>
+      {% else %}
+        <video controls preload="metadata" playsinline src="{{ video_src }}" {% if thumbnail_src %}poster="{{ thumbnail_src }}"{% endif %}></video>
+      {% endif %}
+    </div>
+    <div class="event-video-copy">
+      <p class="eyebrow">{{ video_label }}</p>
+      <h3>{{ video_title }}</h3>
+      <a href="{{ video_src }}" target="_blank" rel="noopener">Open video <i class="bi bi-box-arrow-up-right"></i></a>
+    </div>
+  </article>
+{% endif %}

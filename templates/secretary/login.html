@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Secretary Login - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="secretary-auth-body">
+  <div class="secretary-login-screen">
+    <form method="post" class="secretary-login-card">
+      {% csrf_token %}
+      <img src="{% if site_settings.logo_src %}{{ site_settings.logo_src }}{% else %}{% static 'img/campus-pulse-logo.png' %}{% endif %}" alt="Campus Pulse logo">
+      <p class="eyebrow">Secretary Portal</p>
+      <h1>Keep the records safe.</h1>
+      {% if form.errors %}
+        <div class="field-error">Check the username and password.</div>
+      {% endif %}
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      <button class="secretary-btn" type="submit">Open Records <i class="bi bi-arrow-right"></i></button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Secretary Portal - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="secretary-shell">
+  {% include "secretary/partials/sidebar.html" %}
+  <main class="secretary-main">
+    <section class="secretary-hero">
+      <p class="eyebrow">General Secretary</p>
+      <h1>Records, minutes, and decisions in one place.</h1>
+      <p>No more lost minutes in chats. Keep decisions, meeting actions, follow-ups, and ministry records organized for the next steward to continue easily.</p>
+    </section>
+
+    <div class="secretary-stat-grid">
+      <article><span>Active records</span><strong>{{ documents_count }}</strong></article>
+      <article><span>Meeting notes</span><strong>{{ notes_count }}</strong></article>
+      <article><span>Minutes stored</span><strong>{{ minutes_count }}</strong></article>
+      <article><span>Notes with actions</span><strong>{{ action_notes_count }}</strong></article>
+    </div>
+
+    <div class="secretary-panel-grid">
+      <section class="secretary-panel">
+        <div class="secretary-panel-heading">
+          <h2>Recent Records</h2>
+          <a href="{% url 'secretary:section_create' 'documents' %}">Add record</a>
+        </div>
+        {% for document in recent_documents %}
+          <a class="record-row" href="{% url 'secretary:section_edit' 'documents' document.pk %}">
+            <strong>{{ document.title }}</strong>
+            <span>{{ document.get_category_display }}{% if document.document_date %} - {{ document.document_date }}{% endif %}</span>
+          </a>
+        {% empty %}
+          <p class="muted-copy">No records yet.</p>
+        {% endfor %}
+      </section>
+
+      <section class="secretary-panel">
+        <div class="secretary-panel-heading">
+          <h2>Recent Meeting Notes</h2>
+          <a href="{% url 'secretary:section_create' 'meeting-notes' %}">Add note</a>
+        </div>
+        {% for note in recent_notes %}
+          <a class="record-row" href="{% url 'secretary:section_edit' 'meeting-notes' note.pk %}">
+            <strong>{{ note.title }}</strong>
+            <span>{{ note.get_meeting_type_display }} - {{ note.meeting_date }}</span>
+          </a>
+        {% empty %}
+          <p class="muted-copy">No meeting notes yet.</p>
+        {% endfor %}
+      </section>
+    </div>
+  </main>
+</section>
+{% endblock %}

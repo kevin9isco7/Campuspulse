@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Leadership - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "leadership.hero.eyebrow" "Our Stewards" %}</p>
+    <h1>{% content_block "leadership.hero.title" "Guiding & serving the pulse." %}</h1>
+    <p>{% content_block "leadership.hero.copy" "Meet the dedicated stewards committed to leading this generation into a deeper, authentic encounter with God. We lead from our knees." %}</p>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "leadership.leads.eyebrow" "Visionary Leads" %}</p>
+    <h2 class="section-title mb-5">{% content_block "leadership.leads.title" "Leading the charge." %}</h2>
+    <div class="row g-4">
+      {% for steward in stewards|slice:":2" %}
+        <div class="col-lg-6">
+          <a class="leader-card image-backed leader-link-card" href="{% url 'core:leader_profile' steward.slug %}" style="background-image: url('{{ steward.photo_url }}')">
+            <span>{{ steward.role }}</span>
+            <h3>{{ steward.full_name }}</h3>
+            <p>{{ steward.bio }}</p>
+            <strong>Read Full Bio <i class="bi bi-arrow-right"></i></strong>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading"><p class="eyebrow">{% content_block "leadership.team.eyebrow" "The Core Team" %}</p><h2 class="section-title">{% content_block "leadership.team.title" "Department stewards." %}</h2></div>
+    <div class="row g-4">
+      {% for steward in stewards %}
+        <div class="col-md-6 col-xl-3">
+          <a class="icon-card profile-card profile-link-card h-100" href="{% url 'core:leader_profile' steward.slug %}">
+            <img src="{{ steward.photo_url }}" alt="{{ steward.role }} {{ steward.name }}">
+            <h3>{{ steward.name }}</h3>
+            <p>{{ steward.role }}</p>
+            <strong>Contact <i class="bi bi-arrow-right"></i></strong>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <article class="leadership-serve-card">
+      <div>
+        <p class="eyebrow">Serve With Us</p>
+        <h2>There is room for your gift in the house.</h2>
+        <p>Campus Pulse leadership exists to raise students who serve with humility, courage, creativity, and love. Step into a team and grow with people who will walk with you.</p>
+      </div>
+      <a class="btn btn-gold" href="{% url 'ministries:list' %}">Join A Team <i class="bi bi-arrow-right"></i></a>
+    </article>
+  </div>
+</section>
+{% endblock %}

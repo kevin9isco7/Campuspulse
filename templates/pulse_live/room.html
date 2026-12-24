@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ meeting.title }} - Pulse Live{% endblock %}
+
+{% block content %}
+<section class="pulse-live-room" data-pulse-live-room data-meeting-id="{{ meeting.pk }}" data-presence-url="{{ presence_url }}" data-signal-url="{{ signal_url }}" data-participant-name="{{ media_access.participant_name|default:'Guest' }}" data-participant-role="{{ media_access.role|default:'participant' }}">
+  <div class="pulse-live-room-header">
+    <div>
+      <p class="eyebrow"><span class="live-dot"></span> Pulse Live</p>
+      <h1>{{ meeting.title }}</h1>
+      <span>{{ meeting.get_meeting_type_display }} • {{ meeting.start_datetime|date:"M j, Y • g:i A" }}</span>
+    </div>
+    <div class="room-header-actions">
+      {% if is_host %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="end_meeting">
+          <button class="btn btn-outline-light danger" type="submit">End Live</button>
+        </form>
+      {% endif %}
+      <a class="btn btn-outline-light" href="{% url 'pulse_live:landing' %}">Leave Room</a>
+    </div>
+  </div>
+
+  {% if provider_error %}
+    <div class="connection-banner">Connection provider not ready: {{ provider_error }}</div>
+  {% elif media_access and media_access.provider == "none" %}
+    <div class="connection-banner">Mic and camera buttons work on your device, but multi-user audio/video needs the WebRTC provider to be connected in the next phase.</div>
+  {% elif media_access and media_access.provider == "livekit" %}
+    <div class="connection-banner success" data-connection-status>Connected media room is ready. Click <strong>Listen</strong> to hear, <strong>Mic</strong> to speak, or <strong>Camera</strong> to share video.</div>
+  {% elif media_access and media_access.provider == "daily" %}
+    <div class="connection-banner success" data-connection-status>Daily media room is ready inside Campus Pulse. Allow microphone and camera permissions when your browser asks.</div>
+  {% elif media_access and media_access.provider == "direct" %}
+    <div class="connection-banner success" data-connection-status>Campus Pulse live room is ready. Click <strong>Listen</strong> first, then <strong>Mic</strong> to speak or <strong>Camera</strong> to be seen.</div>
+  {% elif media_access and media_access.provider == "jitsi" %}
+    <div class="connection-banner success" data-connection-status>Embedded Pulse Live room is ready. Use the meeting controls inside the video room to speak, switch camera, chat, or share screen.</div>
+  {% endif %}
+
+  <div class="pulse-live-room-grid {% if guest_join_required %}guest-entry-grid{% endif %}">
+    <div class="pulse-live-stage">
+      {% if guest_join_required %}
+        <div class="live-guest-join-card">
+          <div>
+            <p class="eyebrow">Attendance Check</p>
+            <h2>Join with your details.</h2>
+            <p>Enter your name and email so the host can see exactly who attended this Pulse Live room.</p>
+          </div>
+          <form method="post" class="live-guest-join-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="guest_join">
+            <label>
+              <span>Full name</span>
+              <input name="guest_name" value="{{ default_join_name }}" autocomplete="name" required>
+            </label>
+            <label>
+              <span>Email address</span>
+              <input type="email" name="guest_email" value="{{ default_join_email }}" autocomplete="email" required>
+            </label>
+            <button class="btn btn-gold" type="submit">Continue to Live Room</button>
+          </form>
+        </div>
+      {% elif media_access and media_access.provider == "jitsi" or media_access and media_access.provider == "daily" %}
+        <div class="provider-room-shell {% if media_access.provider == 'daily' %}daily-room-shell{% else %}jitsi-room-shell{% endif %}">
+          <div class="provider-room-topline jitsi-room-topline">
+            <div>
+              <p class="eyebrow">{% if is_host %}Host Room{% else %}Meeting Room{% endif %}</p>
+              <h2>{{ meeting.title }}</h2>
+            </div>
+            <span>{{ media_access.participant_name }}</span>
+          </div>
+          {% if media_access.provider == "daily" %}
+            <div class="daily-meet-frame" data-daily-meet></div>
+          {% else %}
+            <div class="jitsi-meet-frame" data-jitsi-meet></div>
+            <p class="jitsi-room-note">Allow microphone and camera permissions when your browser asks. The meeting stays inside Campus Pulse.</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="active-speaker-card">
+          <video class="local-video-preview" data-local-video autoplay playsinline muted hidden></video>
+          <div class="speaker-orb" data-speaker-logo>
+            <img src="{% if site_settings.logo_src %}{{ site_settings.logo_src }}{% else %}{% static 'img/campus-pulse-logo.png' %}{% endif %}" alt="Campus Pulse logo">
+          </div>
+          <p class="eyebrow">{% if is_host %}Host Room{% else %}Main Speaker{% endif %}</p>
+          <h2>{{ meeting.host.get_full_name|default:meeting.host|default:"Campus Pulse Host" }}</h2>
+          <p>{{ meeting.short_description|default:"The Pulse is gathering. Prayer, scripture, worship, and fellowship stay at the center." }}</p>
+        </div>
+      {% endif %}
+
+      {% if not guest_join_required %}
+        <div class="participant-grid">
+          {% for item in attendance %}
+            <article class="participant-tile">
+              <span>{% if item.guest_name %}{{ item.guest_name }}{% elif item.user %}{{ item.user.get_full_name|default:item.user.email|default:item.user }}{% else %}Participant{% endif %}</span>
+              <small>{% if item.guest_email %}{{ item.guest_email }} • {% elif item.user.email %}{{ item.user.email }} • {% endif %}{{ item.get_role_in_meeting_display }}</small>
+            </article>
+          {% empty %}
+            <article class="participant-tile"><span>Waiting for family</span><small>Participants will appear here</small></article>
+            <article class="participant-tile"><span>Host team</span><small>Ready to lead</small></article>
+            <article class="participant-tile"><span>Prayer room</span><small>Open</small></article>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if media_access and not guest_join_required %}
+        {% if media_access.provider == "livekit" or media_access.provider == "direct" %}
+          <section class="live-media-grid-wrap" aria-label="Live audio and video participants">
+            <div class="live-media-grid-heading">
+              <p class="eyebrow">Live Media</p>
+              <span data-media-count>Waiting for other speakers</span>
+            </div>
+            <div class="live-media-grid" data-remote-media>
+              <article class="remote-participant-card remote-participant-empty">
+                <i class="bi bi-broadcast"></i>
+                <span>When people switch on camera or speak, they will appear here.</span>
+              </article>
+            </div>
+          </section>
+        {% endif %}
+      {% endif %}
+
+      {% if not guest_join_required and not media_access or not guest_join_required and media_access.provider != "jitsi" and media_access.provider != "daily" %}
+        <div class="meeting-control-bar" aria-label="Meeting controls">
+          {% if media_access %}
+            <button type="button" data-control="listen" aria-label="Join meeting audio"><i class="bi bi-volume-up"></i><span>Listen</span></button>
+          {% endif %}
+          <button type="button" data-control="mic" aria-label="Mute or unmute microphone"><i class="bi bi-mic"></i><span>Mic</span></button>
+          <button type="button" data-control="camera" aria-label="Enable or disable camera"><i class="bi bi-camera-video"></i><span>Camera</span></button>
+          <form method="post" class="inline-action-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="raise_hand">
+            <button type="submit" aria-label="Raise hand"><i class="bi bi-hand-index-thumb"></i><span>Raise</span></button>
+          </form>
+          {% if meeting.allow_screen_share %}<button type="button" data-control="screen" aria-label="Share screen"><i class="bi bi-display"></i><span>Share</span></button>{% endif %}
+          <a class="danger" href="{% url 'pulse_live:landing' %}" aria-label="Leave meeting"><i class="bi bi-box-arrow-right"></i><span>Leave</span></a>
+        </div>
+      {% endif %}
+
+      {% if is_host and not guest_join_required %}
+        <div class="host-control-panel">
+          <div>
+            <p class="eyebrow">Host Controls</p>
+            <h3>You are leading this room.</h3>
+          </div>
+          <div class="host-control-grid">
+            <span>Chat: {{ meeting.allow_chat|yesno:"Open,Closed" }}</span>
+            <span>Prayer: {{ meeting.enable_prayer_panel|yesno:"On,Off" }}</span>
+            <span>Scripture: {{ meeting.enable_scripture_panel|yesno:"On,Off" }}</span>
+            <span>Raised hands: {{ raised_hands|length }}</span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if not guest_join_required %}
+    <aside class="pulse-live-side-panel">
+      <ul class="nav nav-pills pulse-live-tabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#live-chat" type="button">Chat</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#live-prayer" type="button">Prayer</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#live-scripture" type="button">Scripture</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#live-people" type="button">People</button></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="live-chat">
+          <div class="live-panel-scroll">
+            {% for message in chat_messages %}
+              <article class="live-panel-item"><strong>{% if message.guest_name %}{{ message.guest_name }}{% else %}{{ message.sender.get_full_name|default:message.sender|default:"Guest" }}{% endif %}</strong><p>{{ message.message }}</p></article>
+            {% empty %}
+              <article class="live-panel-item"><strong>Chat</strong><p>No messages yet. Keep the room peaceful and ministry-focused.</p></article>
+            {% endfor %}
+          </div>
+          {% if meeting.allow_chat %}
+            <form method="post" class="live-compose-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="chat">
+              <textarea name="message" rows="3" placeholder="Send a message to the room..." required></textarea>
+              <button class="btn btn-gold" type="submit">Send</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="tab-pane fade" id="live-prayer">
+          <div class="live-panel-scroll">
+            {% for point in prayer_points %}
+              <article class="live-panel-item {% if point.highlighted %}highlighted{% endif %}"><strong>{{ point.title }}</strong><p>{{ point.content }}</p></article>
+            {% empty %}
+              <article class="live-panel-item"><strong>Prayer Points</strong><p>Hosts will post prayer points here during the meeting.</p></article>
+            {% endfor %}
+          </div>
+          {% if is_host and meeting.enable_prayer_panel %}
+            <form method="post" class="live-compose-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="prayer_point">
+              <input name="title" placeholder="Prayer point title" required>
+              <textarea name="content" rows="3" placeholder="Prayer point..." required></textarea>
+              <button class="btn btn-gold" type="submit">Post Prayer</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="tab-pane fade" id="live-scripture">
+          <div class="live-panel-scroll">
+            {% for scripture in scriptures %}
+              <article class="live-panel-item {% if scripture.highlighted %}highlighted{% endif %}"><strong>{{ scripture.reference }}</strong><p>{{ scripture.text }}</p>{% if scripture.note %}<small>{{ scripture.note }}</small>{% endif %}</article>
+            {% empty %}
+              <article class="live-panel-item"><strong>Scripture</strong><p>Shared scriptures will appear here as the room gathers around the Word.</p></article>
+            {% endfor %}
+          </div>
+          {% if is_host and meeting.enable_scripture_panel %}
+            <form method="post" class="live-compose-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="scripture">
+              <input name="reference" placeholder="1 Timothy 4:12" required>
+              <textarea name="text" rows="3" placeholder="Scripture text..." required></textarea>
+              <input name="note" placeholder="Optional note">
+              <button class="btn btn-gold" type="submit">Post Scripture</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="tab-pane fade" id="live-people">
+          {% if raised_hands %}
+            <h3 class="side-panel-heading">Raised Hands</h3>
+            {% for hand in raised_hands %}
+              <article class="live-panel-item"><strong>{% if hand.guest_name %}{{ hand.guest_name }}{% else %}{{ hand.user.get_full_name|default:hand.user|default:"Participant" }}{% endif %}</strong><p>Raised {{ hand.created_at|timesince }} ago</p></article>
+            {% endfor %}
+          {% endif %}
+          <h3 class="side-panel-heading">Participants</h3>
+          {% for item in attendance %}
+            <article class="live-panel-item">
+              <strong>{% if item.guest_name %}{{ item.guest_name }}{% elif item.user %}{{ item.user.get_full_name|default:item.user.email|default:item.user }}{% else %}Participant{% endif %}</strong>
+              <p>{% if item.guest_email %}{{ item.guest_email }} • {% elif item.user.email %}{{ item.user.email }} • {% endif %}{{ item.get_role_in_meeting_display }}</p>
+            </article>
+          {% empty %}
+            <article class="live-panel-item"><strong>No participant records yet.</strong><p>Authenticated members are recorded when they enter the room.</p></article>
+          {% endfor %}
+          <label class="form-label mt-3" for="personal-notes">My Notes</label>
+          <textarea id="personal-notes" data-live-notes class="form-control" rows="5" placeholder="Private notes on this device..."></textarea>
+        </div>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% if media_access_payload %}
+  {{ media_access_payload|json_script:"pulse-live-media-config" }}
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if media_access and media_access.provider == "livekit" %}
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  {% elif media_access and media_access.provider == "daily" %}
+    <script src="https://unpkg.com/@daily-co/daily-js"></script>
+  {% elif media_access and media_access.provider == "jitsi" %}
+    <script src="https://meet.jit.si/external_api.js"></script>
+  {% endif %}
+  <script src="{% static 'js/pulse-live-room.js' %}?v=20260824daily"></script>
+{% endblock %}

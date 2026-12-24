@@ -1,0 +1,15 @@
+<aside class="secretary-sidebar">
+  <a class="secretary-brand" href="{% url 'secretary:overview' %}">Campus Pulse</a>
+  <p class="portal-caption">Secretary Records</p>
+  <nav>
+    <a class="{% if active_section == 'overview' %}active{% endif %}" href="{% url 'secretary:overview' %}"><i class="bi bi-speedometer2"></i> Overview</a>
+    {% for item in secretary_sections %}
+      <a class="{% if active_section == item.slug %}active{% endif %}" href="{% url 'secretary:section_list' item.slug %}">
+        {% if item.slug == "documents" %}<i class="bi bi-folder2-open"></i>{% elif item.slug == "meeting-notes" %}<i class="bi bi-journal-text"></i>{% else %}<i class="bi bi-file-earmark-text"></i>{% endif %}
+        {{ item.title }}
+      </a>
+    {% endfor %}
+    <a href="{% url 'core:home' %}"><i class="bi bi-house"></i> Public Site</a>
+    <a href="{% url 'secretary:logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </nav>
+</aside>

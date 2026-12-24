@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Alumni Network - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "alumni.hero.image" "" as alumni_hero_image %}
+<section class="page-hero image-hero alumni-hero" style="background-image: url('{% if alumni_hero_image %}{{ alumni_hero_image }}{% else %}{% static 'img/stitch/alumni-campus-pulse-1.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Campus Pulse Alumni</p>
+    <p class="alumni-hero-kicker">{% content_block "alumni.hero.kicker" "Once a Pulser, Always Family." %}</p>
+    <h1>{% content_block "alumni.hero.title" "The campus changes. The family remains." %}</h1>
+    <p>{% content_block "alumni.hero.copy" "The Campus Pulse Alumni Network brings together former members and leaders who continue to carry the spirit, values, and vision of Campus Pulse beyond university." %}</p>
+    <div class="hero-actions justify-content-start">
+      <a class="btn btn-gold btn-lg" href="#alumni-join">Join the Alumni Network</a>
+      <a class="btn btn-outline-light btn-lg" href="#alumni-legacy">Explore Our Legacy <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="alumni-story-grid">
+      <div>
+        <p class="eyebrow">{% content_block "alumni.story.eyebrow" "Our Alumni Story" %}</p>
+        <h2 class="section-title">{% content_block "alumni.story.title" "Graduation is not goodbye." %}</h2>
+      </div>
+      <div class="alumni-story-copy">
+        <p>{% content_block "alumni.story.copy" "Graduation may mark the end of university life, but it should never mark the end of the relationships, spiritual family, and Kingdom purpose developed through Campus Pulse." %}</p>
+        <p>The Alumni Network preserves these relationships and creates simple ways for former members to remain connected with one another and with the current ministry.</p>
+      </div>
+    </div>
+    <div class="alumni-pillar-grid mt-5">
+      <article class="alumni-pillar-card">
+        <i class="bi bi-link-45deg"></i>
+        <h3>Connect</h3>
+        <p>Maintain relationships beyond campus through shared stories, prayer, and fellowship.</p>
+      </article>
+      <article class="alumni-pillar-card">
+        <i class="bi bi-compass"></i>
+        <h3>Mentor</h3>
+        <p>Guide and encourage current students in faith, career, academics, and leadership.</p>
+      </article>
+      <article class="alumni-pillar-card">
+        <i class="bi bi-hands"></i>
+        <h3>Serve</h3>
+        <p>Continue using your gifts for Kingdom impact through Campus Pulse programs.</p>
+      </article>
+      <article class="alumni-pillar-card">
+        <i class="bi bi-gift"></i>
+        <h3>Give Back</h3>
+        <p>Support the generations coming after you through resources, wisdom, and presence.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad alumni-spotlight-section">
+  <div class="container-fluid px-lg-5">
+    <div class="alumni-spotlight">
+      {% if featured_alumnus %}
+        <button class="alumni-image-button alumni-spotlight-image" type="button" data-bs-toggle="modal" data-bs-target="#alumniSpotlightContact">
+          <img src="{% if featured_alumnus.public_photo_consent and featured_alumnus.photo_src %}{{ featured_alumnus.photo_src }}{% else %}{% static 'img/stitch/alumni-campus-pulse-2.png' %}{% endif %}" alt="{{ featured_alumnus.full_name }}">
+          <span>View contact</span>
+        </button>
+      {% else %}
+        <div class="alumni-spotlight-image">
+          <img src="{% static 'img/stitch/alumni-campus-pulse-2.png' %}" alt="Featured Campus Pulse alumnus">
+        </div>
+      {% endif %}
+      <div class="alumni-spotlight-copy">
+        <p class="eyebrow">Alumni Spotlight</p>
+        <h2 class="section-title">Where are they now?</h2>
+        {% if featured_alumnus %}
+          <h3>{{ featured_alumnus.full_name }}</h3>
+          <p class="legacy-meta">{{ featured_alumnus.former_ministry_role|default:"Campus Pulse Alumni" }} - Class of {{ featured_alumnus.graduation_year }}</p>
+          <p>{{ featured_alumnus.current_profession|default:"Serving faithfully beyond campus" }}{% if featured_alumnus.organization %}, {{ featured_alumnus.organization }}{% endif %}</p>
+          {% if featured_alumnus.public_testimony_consent and featured_alumnus.testimony %}
+            <blockquote>{{ featured_alumnus.testimony }}</blockquote>
+          {% else %}
+            <blockquote>Campus Pulse shaped a life of faith, service, and leadership that continues beyond university.</blockquote>
+          {% endif %}
+        {% else %}
+          <h3>Feature an alumnus every month.</h3>
+          <p>Add an Alumni profile in the dashboard, mark it as featured, and approve the profile for public display.</p>
+          <blockquote>Campus Pulse taught me that leadership begins with serving others.</blockquote>
+        {% endif %}
+      </div>
+    </div>
+    {% if featured_alumnus %}
+      <div class="modal fade alumni-contact-modal" id="alumniSpotlightContact" tabindex="-1" aria-labelledby="alumniSpotlightContactLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <div>
+                <p class="eyebrow">Alumni Spotlight</p>
+                <h2 class="modal-title" id="alumniSpotlightContactLabel">{{ featured_alumnus.full_name }}</h2>
+              </div>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p class="legacy-meta">{{ featured_alumnus.former_ministry_role|default:"Campus Pulse Alumni" }} - Class of {{ featured_alumnus.graduation_year }}</p>
+              {% if featured_alumnus.current_profession %}<p>{{ featured_alumnus.current_profession }}{% if featured_alumnus.organization %}, {{ featured_alumnus.organization }}{% endif %}</p>{% endif %}
+              {% if featured_alumnus.whatsapp_digits or featured_alumnus.phone or featured_alumnus.email %}
+                <div class="alumni-contact-actions">
+                  {% if featured_alumnus.whatsapp_digits %}
+                    <a class="btn btn-gold" href="https://wa.me/{{ featured_alumnus.whatsapp_digits }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                  {% endif %}
+                  {% if featured_alumnus.phone %}
+                    <a class="btn btn-outline-light" href="tel:{{ featured_alumnus.phone }}"><i class="bi bi-telephone"></i> Call</a>
+                  {% endif %}
+                  {% if featured_alumnus.email %}
+                    <a class="btn btn-outline-light" href="mailto:{{ featured_alumnus.email }}"><i class="bi bi-envelope"></i> {{ featured_alumnus.email }}</a>
+                  {% endif %}
+                </div>
+              {% else %}
+                <p class="muted-copy">No direct contact has been added yet. Add phone and email in Dashboard -> Alumni Page -> Edit Alumni Profiles.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-pad pt-0" id="alumni-legacy">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-end">
+      <div>
+        <p class="eyebrow">Alumni Legacy</p>
+        <h2 class="section-title">Those who carried the Pulse.</h2>
+      </div>
+      <div class="legacy-year-tabs" aria-label="Filter alumni by academic year">
+        <button type="button" class="legacy-year-tab active" data-alumni-year-filter="all">All</button>
+        {% for year in legacy_years %}
+          <button type="button" class="legacy-year-tab" data-alumni-year-filter="{{ year }}">{{ year }}</button>
+        {% empty %}
+          <button type="button" class="legacy-year-tab" data-alumni-year-filter="earlier">Earlier Generations</button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="legacy-grid mt-4">
+      {% for alumnus in legacy_profiles %}
+        <article class="legacy-card" data-alumni-year="{{ alumnus.graduation_year }}">
+          <button class="legacy-card-image alumni-image-button" type="button" data-bs-toggle="modal" data-bs-target="#alumniContact{{ alumnus.pk }}">
+            <img src="{% if alumnus.public_photo_consent and alumnus.photo_src %}{{ alumnus.photo_src }}{% else %}{% static 'img/stitch/alumni-campus-pulse-2.png' %}{% endif %}" alt="{{ alumnus.full_name }}">
+            <span>Contact</span>
+          </button>
+          <div class="legacy-card-body">
+            <p class="eyebrow">{{ alumnus.former_ministry_role|default:"Campus Pulse Alumni" }}</p>
+            <h3>{{ alumnus.full_name }}</h3>
+            <p class="legacy-meta">Class of {{ alumnus.graduation_year }}{% if alumnus.course %} - {{ alumnus.course }}{% endif %}</p>
+            <p>{{ alumnus.short_biography|default:"Part of the Campus Pulse family, carrying the heartbeat beyond university." }}</p>
+          </div>
+        </article>
+        <div class="modal fade alumni-contact-modal" id="alumniContact{{ alumnus.pk }}" tabindex="-1" aria-labelledby="alumniContact{{ alumnus.pk }}Label" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <div>
+                  <p class="eyebrow">Alumni Contact</p>
+                  <h2 class="modal-title" id="alumniContact{{ alumnus.pk }}Label">{{ alumnus.full_name }}</h2>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p class="legacy-meta">{{ alumnus.former_ministry_role|default:"Campus Pulse Alumni" }} - Class of {{ alumnus.graduation_year }}</p>
+                {% if alumnus.current_profession %}<p>{{ alumnus.current_profession }}{% if alumnus.organization %}, {{ alumnus.organization }}{% endif %}</p>{% endif %}
+                {% if alumnus.location %}<p class="muted-copy">{{ alumnus.location }}</p>{% endif %}
+                {% if alumnus.whatsapp_digits or alumnus.phone or alumnus.email %}
+                  <div class="alumni-contact-actions">
+                    {% if alumnus.whatsapp_digits %}
+                      <a class="btn btn-gold" href="https://wa.me/{{ alumnus.whatsapp_digits }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                    {% endif %}
+                    {% if alumnus.phone %}
+                      <a class="btn btn-outline-light" href="tel:{{ alumnus.phone }}"><i class="bi bi-telephone"></i> Call</a>
+                    {% endif %}
+                    {% if alumnus.email %}
+                      <a class="btn btn-outline-light" href="mailto:{{ alumnus.email }}"><i class="bi bi-envelope"></i> {{ alumnus.email }}</a>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <p class="muted-copy">No direct contact has been added yet. Add phone and email in Dashboard -> Alumni Page -> Edit Alumni Profiles.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <article class="legacy-card" data-alumni-year="2026">
+          <div class="legacy-card-image"><img src="{% static 'img/stitch/alumni-campus-pulse-2.png' %}" alt="Campus Pulse alumnus"></div>
+          <div class="legacy-card-body">
+            <p class="eyebrow">Alumni Profile</p>
+            <h3>Alumni Member</h3>
+            <p class="legacy-meta">Class of 2026 - Campus Pulse Family</p>
+            <p>Dashboard profiles will appear here after an admin adds alumni and approves public display.</p>
+          </div>
+        </article>
+        <article class="legacy-card" data-alumni-year="2025">
+          <div class="legacy-card-image"><img src="{% static 'img/stitch/alumni-campus-pulse-1.png' %}" alt="Campus Pulse alumni gathering"></div>
+          <div class="legacy-card-body">
+            <p class="eyebrow">Legacy Story</p>
+            <h3>Alumni Journey</h3>
+            <p class="legacy-meta">Class of 2025 - Beyond Campus</p>
+            <p>Use Dashboard -> Alumni Page -> Edit Alumni Profiles to replace this sample with real alumni details.</p>
+          </div>
+        </article>
+        <article class="legacy-card" data-alumni-year="2024">
+          <div class="legacy-card-image"><img src="{% static 'img/stitch/gallery-campus-pulse-3.png' %}" alt="Campus Pulse alumni memory"></div>
+          <div class="legacy-card-body">
+            <p class="eyebrow">Alumni Testimony</p>
+            <h3>Shared Memory</h3>
+            <p class="legacy-meta">Class of 2024 - Campus Pulse Impact</p>
+            <p>Every generation can be preserved here without mixing alumni records with the current leader profiles.</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <article class="content-panel h-100">
+          <p class="eyebrow">Alumni Stories</p>
+          <h2 class="section-title">The Pulse beyond campus.</h2>
+          <p class="lead muted-copy">These stories show how Campus Pulse continues shaping faith, leadership, career, relationships, ministry, purpose, and life after university.</p>
+          <div class="alumni-story-tags">
+            <span>Faith</span>
+            <span>Leadership</span>
+            <span>Career</span>
+            <span>Purpose</span>
+            <span>Ministry</span>
+          </div>
+        </article>
+      </div>
+      <div class="col-lg-5">
+        <article class="content-panel h-100 alumni-mentorship-card">
+          <p class="eyebrow">Mentorship Network</p>
+          <h2>One generation strengthening another.</h2>
+          <p>Current students can request mentorship in spiritual growth, career, technology, business, leadership, academics, ministry, or entrepreneurship. The ministry coordinates introductions so personal contact details stay protected.</p>
+          <a class="btn btn-gold" href="{% url 'core:contact' %}">Request Mentorship</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="alumni-network-grid">
+      <article class="content-panel">
+        <p class="eyebrow">Opportunities Corner</p>
+        <h2>Opportunities from the family.</h2>
+        <p>Approved alumni can share jobs, internships, scholarships, graduate programs, volunteer openings, conferences, and ministry opportunities with current students.</p>
+        <a class="link-row" href="{% url 'core:contact' %}">Share an opportunity <i class="bi bi-arrow-right"></i></a>
+      </article>
+      <article class="content-panel">
+        <p class="eyebrow">Give Back</p>
+        <h2>Help another generation go further.</h2>
+        <p>The strongest legacy is not only what we build for ourselves, but what we make possible for those coming after us.</p>
+      </article>
+    </div>
+    <div class="giveback-grid mt-4">
+      <article><strong>Pray</strong><span>Stand with the ministry spiritually.</span></article>
+      <article><strong>Mentor</strong><span>Walk with a current student.</span></article>
+      <article><strong>Serve</strong><span>Participate in ministry programs.</span></article>
+      <article><strong>Share</strong><span>Provide opportunities and knowledge.</span></article>
+      <article><strong>Support</strong><span>Contribute resources toward approved initiatives.</span></article>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-end">
+      <div>
+        <p class="eyebrow">Alumni Events</p>
+        <h2 class="section-title">Come back home.</h2>
+      </div>
+      <a class="btn btn-outline-light" href="{% url 'events:list' %}">View all events</a>
+    </div>
+    <div class="alumni-events-grid mt-4">
+      {% for event in alumni_events %}
+        <article class="event-card alumni-event-card" style="background-image: url('{% if event.banner_image_src %}{{ event.banner_image_src }}{% elif event.poster_src %}{{ event.poster_src }}{% else %}{% static 'img/stitch/events-campus-pulse-2.png' %}{% endif %}')">
+          <div>
+            <p class="eyebrow">{{ event.get_status_display }}</p>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.short_description }}</p>
+          </div>
+          <a class="link-row" href="{{ event.get_absolute_url }}">View details <i class="bi bi-arrow-right"></i></a>
+        </article>
+      {% empty %}
+        <article class="event-card alumni-event-card" style="background-image: url('{% static 'img/stitch/events-campus-pulse-2.png' %}')">
+          <div><p class="eyebrow">Upcoming</p><h3>Campus Pulse Reunion</h3><p>A gathering for alumni, students, stories, worship, and prayer.</p></div>
+          <a class="link-row" href="{% url 'core:contact' %}">Register interest <i class="bi bi-arrow-right"></i></a>
+        </article>
+        <article class="event-card alumni-event-card" style="background-image: url('{% static 'img/stitch/events-campus-pulse-3.png' %}')">
+          <div><p class="eyebrow">Mentorship</p><h3>Alumni x Students Day</h3><p>Career talks, spiritual encouragement, and guided conversations.</p></div>
+          <a class="link-row" href="{% url 'core:contact' %}">Register interest <i class="bi bi-arrow-right"></i></a>
+        </article>
+        <article class="event-card alumni-event-card" style="background-image: url('{% static 'img/stitch/events-campus-pulse-4.png' %}')">
+          <div><p class="eyebrow">Family</p><h3>Bonfire Reunion</h3><p>Worship, testimonies, fellowship, and memories around the fire.</p></div>
+          <a class="link-row" href="{% url 'core:contact' %}">Register interest <i class="bi bi-arrow-right"></i></a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-end">
+      <div>
+        <p class="eyebrow">Alumni Gallery</p>
+        <h2 class="section-title">Our journey through the years.</h2>
+      </div>
+      <p class="alumni-timeline-label">2022 - 2023 - 2024 - 2025 - 2026</p>
+    </div>
+    <div class="mission-photo-grid alumni-gallery-grid mt-4">
+      {% for item in alumni_gallery_items %}
+        <article style="background-image: url('{{ item.photo_src }}')">
+          <span>{{ item.date|date:"Y" }}</span>
+          <strong>{{ item.caption }}</strong>
+        </article>
+      {% empty %}
+        <article style="background-image: url('{% static 'img/stitch/gallery-campus-pulse-1.png' %}')"><span>2024</span><strong>Colour Fest</strong></article>
+        <article style="background-image: url('{% static 'img/stitch/gallery-campus-pulse-2.png' %}')"><span>2025</span><strong>Mission Week</strong></article>
+        <article style="background-image: url('{% static 'img/stitch/gallery-campus-pulse-3.png' %}')"><span>2026</span><strong>Sunday Fellowship</strong></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0" id="alumni-join">
+  <div class="container-fluid px-lg-5">
+    <div class="alumni-join-panel">
+      <div>
+        <p class="eyebrow">Join the Alumni Network</p>
+        <h2>{% content_block "alumni.join.title" "You may have left campus. But you never left the family." %}</h2>
+        <p>{% content_block "alumni.join.copy" "Stay connected. Share your journey. Mentor another generation. Continue carrying the Pulse." %}</p>
+        <p class="alumni-final-line">Different generations. One family. One heartbeat. One Kingdom.</p>
+      </div>
+      <form method="post" class="site-form alumni-form">
+        {% csrf_token %}
+        {% if alumni_form.non_field_errors %}
+          <div class="form-error">{{ alumni_form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3">
+          {% for field in alumni_form %}
+            <div class="{% if field.field.widget.input_type == 'checkbox' %}col-12 alumni-consent-field{% elif field.name == 'short_biography' or field.name == 'testimony' %}col-12{% else %}col-md-6{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+              {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-gold btn-lg mt-4" type="submit">Submit Alumni Details <i class="bi bi-arrow-right"></i></button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

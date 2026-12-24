@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load content_blocks %}
+
+{% block title %}Notes - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero compact-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "notes.hero.eyebrow" "Personal Notes" %}</p>
+    <h1>{% content_block "notes.hero.title" "Write what God is saying." %}</h1>
+    <p>{% content_block "notes.hero.copy" "Capture sermon points, prayer burdens, meeting reminders, and personal reflections. Notes are saved on this device." %}</p>
+  </div>
+</section>
+
+<section class="section-pad notes-workspace">
+  <div class="container-fluid px-lg-5">
+    <div class="notes-grid">
+      <aside class="notes-list-panel">
+        <div class="notes-panel-heading">
+          <p class="eyebrow">Saved Notes</p>
+          <button class="btn btn-gold btn-sm" type="button" data-note-new>New</button>
+        </div>
+        <div class="notes-list" data-notes-list></div>
+      </aside>
+
+      <article class="notes-editor-panel">
+        <label class="form-label" for="noteTitle">Title</label>
+        <input class="form-control" id="noteTitle" data-note-title placeholder="Sunday service, prayer point, meeting note...">
+
+        <label class="form-label mt-4" for="noteBody">Note</label>
+        <textarea class="form-control" id="noteBody" data-note-body rows="14" placeholder="Start writing here..."></textarea>
+
+        <div class="notes-actions">
+          <button class="btn btn-gold" type="button" data-note-save>Save Note <i class="bi bi-check2"></i></button>
+          <button class="btn btn-outline-light" type="button" data-note-delete>Delete</button>
+        </div>
+        <p class="muted-copy notes-status" data-note-status></p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

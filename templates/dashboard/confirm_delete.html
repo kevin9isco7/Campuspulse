@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ section.title }} - Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+  {% include "dashboard/partials/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="dashboard-panel">
+      <p class="eyebrow">Confirm Delete</p>
+      <h2>Delete this item?</h2>
+      <p>This will permanently remove <strong>{{ object }}</strong> from {{ section.title }}.</p>
+      <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Delete</button>
+        <a class="btn btn-outline-dark" href="{% url 'dashboard:section_list' section.slug %}">Cancel</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Ministries - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "ministries.hero.image" "" as ministries_hero_image %}
+{% content_block "ministries.featured.image" "" as ministries_featured_image %}
+<section class="ministries-stitch-hero">
+  <div class="container-fluid px-lg-5">
+    <div class="ministry-pulse-rail" aria-hidden="true"><span></span></div>
+    <div class="ministries-hero-copy">
+      <p class="eyebrow">{% content_block "ministries.hero.eyebrow" "Ministries" %}</p>
+      <h1>{% content_block "ministries.hero.title" "Find your place in the family." %}</h1>
+      <p>{% content_block "ministries.hero.copy" "We are one body with many parts. Discover where your gifts align with God's purpose. Every ministry is a vital pulse in this movement." %}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="ministry-bento-grid">
+      <a class="ministry-bento-card featured" href="{% if featured_ministry %}{{ featured_ministry.get_absolute_url }}{% else %}{% url 'core:join' %}{% endif %}" style="background-image: url('{% if featured_ministry and featured_ministry.image_src %}{{ featured_ministry.image_src }}{% elif ministries_featured_image %}{{ ministries_featured_image }}{% else %}{% static 'img/stitch/ministries-campus-pulse-1.png' %}{% endif %}')">
+        <span class="bento-badge">{% content_block "ministries.featured.label" "Featured" %}</span>
+        <div class="bento-copy">
+          <h2>{% if featured_ministry %}{{ featured_ministry.name }}{% else %}{% content_block "ministries.featured.title" "Kinetic Praise" %}{% endif %}</h2>
+          <p>{% if featured_ministry %}{{ featured_ministry.description }}{% else %}{% content_block "ministries.featured.copy" "The Dance Ministry is a frontline expression of joy and warfare. We use urban choreography, contemporary movement, and raw energy to communicate the Gospel and set atmospheres ablaze." %}{% endif %}</p>
+          <div class="active-member-row">
+            <span>JD</span><span>MK</span><span>+12</span>
+            <small>Active Members</small>
+          </div>
+        </div>
+        <strong>{% content_block "ministries.featured.button" "Join Movement" %} <i class="bi bi-arrow-right"></i></strong>
+      </a>
+
+      {% for ministry in ministry_tiles|slice:":5" %}
+        {% cycle 'bi-music-note-beamed' 'bi-fire' 'bi-camera-video' 'bi-globe2' 'bi-people' as ministry_icon silent %}
+        {% cycle 'img/stitch/ministries-campus-pulse-2.png' 'img/stitch/ministries-campus-pulse-3.png' 'img/stitch/ministries-campus-pulse-4.png' 'img/stitch/ministries-campus-pulse-5.png' 'img/stitch/ministries-campus-pulse-6.png' as bento_image silent %}
+        <a class="ministry-bento-card" href="{{ ministry.get_absolute_url }}" style="background-image: url('{% if ministry.image_src %}{{ ministry.image_src }}{% else %}{% static bento_image %}{% endif %}')">
+          <div class="bento-copy">
+            <div class="bento-title-row">
+              <i class="bi {{ ministry_icon }}"></i>
+              <h3>{{ ministry.name }}</h3>
+            </div>
+            <p>{{ ministry.description|truncatewords:20 }}</p>
+            <strong>Get involved <i class="bi bi-arrow-right"></i></strong>
+          </div>
+        </a>
+      {% empty %}
+        <a class="ministry-bento-card" href="{% url 'core:join' %}" style="background-image: url('{% static 'img/stitch/ministries-campus-pulse-2.png' %}')"><div class="bento-copy"><div class="bento-title-row"><i class="bi bi-music-note-beamed"></i><h3>Worship</h3></div><p>Leading the campus in raw, unfiltered adoration.</p><strong>Get involved <i class="bi bi-arrow-right"></i></strong></div></a>
+        <a class="ministry-bento-card" href="{% url 'core:join' %}" style="background-image: url('{% static 'img/stitch/ministries-campus-pulse-3.png' %}')"><div class="bento-copy"><div class="bento-title-row"><i class="bi bi-fire"></i><h3>Prayer</h3></div><p>The engine room standing in the gap for campus revival.</p><strong>Get involved <i class="bi bi-arrow-right"></i></strong></div></a>
+        <a class="ministry-bento-card" href="{% url 'core:join' %}" style="background-image: url('{% static 'img/stitch/ministries-campus-pulse-4.png' %}')"><div class="bento-copy"><div class="bento-title-row"><i class="bi bi-camera-video"></i><h3>Media</h3></div><p>Capturing the move of God with excellence and creativity.</p><strong>Get involved <i class="bi bi-arrow-right"></i></strong></div></a>
+      {% endfor %}
+    </div>
+
+    <div class="ministry-leadership-cta mt-5">
+      <div>
+        <p class="eyebrow">Ministry Leadership</p>
+        <h2>Department stewards are ready to guide you.</h2>
+        <p>Every ministry has leaders committed to helping students grow, serve, and find their rhythm in the house.</p>
+      </div>
+      <a class="btn btn-outline-light" href="{% url 'core:leadership' %}">Connect with Leaders</a>
+    </div>
+
+    <div class="media-grid mt-5">
+      {% for ministry in spotlight_ministries %}
+        <a class="media-tile-link" href="{{ ministry.get_absolute_url }}">
+          {% cycle 'img/stitch/ministries-campus-pulse-2.png' 'img/stitch/ministries-campus-pulse-3.png' 'img/stitch/ministries-campus-pulse-4.png' 'img/stitch/ministries-campus-pulse-5.png' as spotlight_image silent %}
+          {% if ministry.image_src %}
+            <img src="{{ ministry.image_src }}" alt="{{ ministry.name }}">
+          {% else %}
+            <img src="{% static spotlight_image %}" alt="{{ ministry.name }}">
+          {% endif %}
+          <span>
+            <small>Open page</small>
+            <strong>{{ ministry.name }}</strong>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

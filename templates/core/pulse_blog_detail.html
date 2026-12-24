@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ post.title }} - The Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero image-hero pulse-blog-hero" style="background-image: url('{{ post.image }}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{{ post.category }}</p>
+    <h1>{{ post.title }}</h1>
+    <p>{{ post.excerpt }}</p>
+    <div class="event-meta-row">
+      <span>By {{ post.author }}</span>
+      <span>{{ post.read_time }}</span>
+      <span>The Pulse Blog</span>
+    </div>
+    <a class="btn btn-gold btn-lg" href="{% url 'core:the_pulse' %}">Back to The Pulse <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+
+<section class="section-pad pulse-blog-detail-section">
+  <div class="container-fluid px-lg-5">
+    <div class="pulse-blog-detail-grid">
+      <article class="pulse-blog-article">
+        <p class="eyebrow">{{ post.category }}</p>
+        {% for paragraph in post.paragraphs %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+
+        {% if post.memory_photos or post.memory_videos %}
+          <div class="pulse-blog-memory">
+            <div class="pulse-blog-memory-heading">
+              <p class="eyebrow">Memories</p>
+              <h2>Moments from the story</h2>
+              {% if post.memory_intro %}<p>{{ post.memory_intro }}</p>{% endif %}
+            </div>
+
+            {% if post.memory_photos %}
+              <div class="pulse-blog-photo-grid" aria-label="Blog memory photos">
+                {% for photo in post.memory_photos %}
+                  <figure>
+                    <img src="{{ photo.image }}" alt="{{ photo.caption }}">
+                    {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+                  </figure>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if post.memory_videos %}
+              <div class="pulse-blog-video-grid" aria-label="Blog memory videos">
+                {% for video in post.memory_videos %}
+                  <article class="pulse-blog-video-card">
+                    {% if video.is_direct %}
+                      <video controls preload="metadata" playsinline src="{{ video.url }}" {% if video.thumbnail %}poster="{{ video.thumbnail }}"{% endif %}></video>
+                    {% else %}
+                      <a href="{{ video.url }}" target="_blank" rel="noopener" style="background-image: url('{% if video.thumbnail %}{{ video.thumbnail }}{% else %}{{ post.image }}{% endif %}')">
+                        <span>Watch video</span>
+                      </a>
+                    {% endif %}
+                    <h3>{{ video.title }}</h3>
+                  </article>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </article>
+      <aside class="pulse-blog-sidebar">
+        <div class="content-panel">
+          <p class="eyebrow">More From The Pulse</p>
+          <div class="compact-story-list story-list">
+            {% for related in related_posts %}
+              <a class="story-list-link" href="{% url 'core:pulse_blog_detail' related.slug %}">
+                <img src="{{ related.image }}" alt="{{ related.title }}">
+                <div><span>{{ related.category }}</span><h3>{{ related.title }}</h3></div>
+              </a>
+            {% empty %}
+              <p class="muted-copy">More stories will appear here soon.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

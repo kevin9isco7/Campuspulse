@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Search</p>
+    <h1>Find the pulse.</h1>
+    <form class="search-form" method="get">
+      <label for="q" class="form-label">Search Campus Pulse</label>
+      <div class="input-group">
+        <input id="q" name="q" class="form-control" value="{{ query }}" placeholder="Events, devotions, testimonies, ministries">
+        <button class="btn btn-gold" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

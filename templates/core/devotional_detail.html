@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ devotional.title }} - Daily Devotion{% endblock %}
+
+{% block content %}
+<section class="devotion-detail-hero image-backed" style="background-image: url('{% if devotional.featured_image_src %}{{ devotional.featured_image_src }}{% else %}{% static 'img/stitch/devotions-campus-pulse-1.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <div class="devotion-detail-copy">
+      <p class="eyebrow">{% if devotional.category %}{{ devotional.category }}{% else %}Daily Devotion{% endif %}</p>
+      <h1>{{ devotional.title }}</h1>
+      <p class="scripture-line">{{ devotional.scripture_reference }}</p>
+      <p class="devotion-meta">By {{ devotional.author }} · {{ devotional.publication_date|date:"F j, Y" }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <article class="content-panel devotion-reader">
+          <p class="eyebrow">Scripture</p>
+          <blockquote>{{ devotional.scripture_text|linebreaks }}</blockquote>
+          <hr>
+          <div class="devotion-body">
+            {{ devotional.content|linebreaks }}
+          </div>
+          <div class="link-row mt-4">
+            <a href="{% url 'core:devotions' %}">Back to Devotions <i class="bi bi-arrow-right"></i></a>
+            <a href="{% url 'core:bible' %}">Open Bible <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </article>
+      </div>
+      <div class="col-lg-4">
+        <aside class="content-panel devotion-side-panel">
+          <p class="eyebrow">Keep Reading</p>
+          <h2>More devotions</h2>
+          <div class="stacked-links">
+            {% for item in related_devotions %}
+              <a href="{{ item.get_absolute_url }}">
+                <span>{{ item.scripture_reference }}</span>
+                <strong>{{ item.title }}</strong>
+              </a>
+            {% empty %}
+              <a href="{% url 'core:devotions' %}">
+                <span>Campus Pulse</span>
+                <strong>View all devotions</strong>
+              </a>
+            {% endfor %}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

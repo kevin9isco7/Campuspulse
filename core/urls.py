@@ -1,0 +1,28 @@
+from django.urls import path
+
+from . import views
+
+app_name = "core"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("about/", views.about, name="about"),
+    path("the-pulse/", views.the_pulse, name="the_pulse"),
+    path("the-pulse/<slug:slug>/", views.pulse_blog_detail, name="pulse_blog_detail"),
+    path("devotions/", views.devotions, name="devotions"),
+    path("devotions/<slug:slug>/", views.devotional_detail, name="devotional_detail"),
+    path("bible/", views.simple_page, {"template_name": "core/bible.html", "title": "Bible"}, name="bible"),
+    path("bible/passage/", views.bible_passage, name="bible_passage"),
+    path("notes/", views.simple_page, {"template_name": "core/notes.html", "title": "Notes"}, name="notes"),
+    path("games/", views.games, name="games"),
+    path("games/score/", views.game_score_submit, name="game_score_submit"),
+    path("cron/birthday-emails/", views.birthday_email_cron, name="birthday_email_cron"),
+    path("gallery/", views.gallery, name="gallery"),
+    path("leadership/", views.leadership, name="leadership"),
+    path("ministry-leaders/", views.ministry_leaders, name="ministry_leaders"),
+    path("leadership/<slug:slug>/", views.leader_profile, name="leader_profile"),
+    path("alumni/", views.alumni, name="alumni"),
+    path("join/", views.join, name="join"),
+    path("contact/", views.contact, name="contact"),
+    path("search/", views.search, name="search"),
+]

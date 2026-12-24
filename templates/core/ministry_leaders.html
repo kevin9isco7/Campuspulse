@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Ministry Leaders - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "ministry_leaders.hero.image" "" as ministry_leaders_hero_image %}
+<section class="page-hero image-hero" style="background-image: url('{% if ministry_leaders_hero_image %}{{ ministry_leaders_hero_image }}{% else %}{% static 'img/stitch/leadership-campus-pulse-2.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "ministry_leaders.hero.eyebrow" "Ministry Leaders" %}</p>
+    <h1>{% content_block "ministry_leaders.hero.title" "The hands serving the house." %}</h1>
+    <p>{% content_block "ministry_leaders.hero.copy" "Meet the students and stewards carrying Campus Pulse through worship, prayer, media, hospitality, outreach, and every department of the movement." %}</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">All Leaders</p>
+      <h2 class="section-title">People you can reach.</h2>
+    </div>
+    <div class="leaders-directory-grid">
+      {% for leader in leaders %}
+        <article class="leader-directory-card">
+          <a class="leader-directory-photo" href="{% url 'core:leader_profile' leader.slug %}">
+            <img src="{{ leader.photo_url }}" alt="{{ leader.role }} {{ leader.name }}">
+          </a>
+          <div class="leader-directory-body">
+            <span>{{ leader.role }}</span>
+            <h3>{{ leader.name }}</h3>
+            <p>{{ leader.bio|truncatewords:24 }}</p>
+            {% if leader.academic_year %}<small>{{ leader.academic_year }}</small>{% endif %}
+            <div class="leader-contact-row">
+              <a href="{% url 'core:leader_profile' leader.slug %}">Details <i class="bi bi-arrow-right"></i></a>
+              {% if leader.whatsapp_digits %}<a href="https://wa.me/{{ leader.whatsapp_digits }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+              {% if leader.phone %}<a href="tel:{{ leader.phone }}">Call</a>{% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <article class="ministry-leadership-cta">
+      <div>
+        <p class="eyebrow">Departments</p>
+        <h2>Find the team lead for your area of interest.</h2>
+        <p>These department names come from the Ministries dashboard, so the list stays connected to the teams students can join.</p>
+      </div>
+      <a class="btn btn-gold" href="{% url 'ministries:list' %}">Explore Ministries <i class="bi bi-arrow-right"></i></a>
+    </article>
+    <div class="ministry-coordinator-grid mt-4">
+      {% for ministry in ministries %}
+        <a class="coordinator-card" href="{{ ministry.get_absolute_url }}">
+          <span>{{ ministry.name }}</span>
+          <strong>{{ ministry.coordinator }}</strong>
+          <em>Open ministry <i class="bi bi-arrow-right"></i></em>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

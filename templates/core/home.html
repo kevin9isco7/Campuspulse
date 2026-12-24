@@ -1,0 +1,446 @@
+﻿{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Campus Pulse Ministry - Potter's Time{% endblock %}
+
+{% block content %}
+{% content_block "home.hero.background" "" as home_hero_background %}
+{% content_block "home.about.image" "" as home_about_image %}
+{% content_block "home.dance_class.image" "" as dance_class_image %}
+{% content_block "home.sunday_fellowship.image" "" as sunday_fellowship_image %}
+<section class="hero-section">
+  <div class="hero-bg" style="background-image: url('{% if home_hero_background %}{{ home_hero_background }}{% else %}{% static 'img/hero-worship.png' %}{% endif %}')"></div>
+  <div class="hero-scrim"></div>
+  <div class="container-fluid px-lg-5 hero-content">
+    <div class="hero-label">{% content_block "home.hero.label" "Christian Union - Ndejje University" %}</div>
+    <h1 class="hero-title">
+      <span>Campus</span>
+      <strong class="hero-pulse-word" aria-label="Pulse">
+        <span class="pulse-word-text">Pulse</span>
+        <span class="pulse-word-trace" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </span>
+      </strong>
+    </h1>
+    <p class="scripture-line">{{ settings.slogan }} - {{ settings.scripture_reference }}</p>
+    <h2>{% content_block "home.hero.tagline" "A generation set apart to make a difference." %}</h2>
+    <p class="hero-copy">{% content_block "home.hero.copy" "A Christ-centered family raising students to encounter God, discover purpose, grow spiritually, and impact their generation." %}</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold btn-lg" href="{% url 'core:join' %}">{% content_block "home.hero.primary_button" "Join the Family" %} <i class="bi bi-arrow-right"></i></a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'core:about' %}">{% content_block "home.hero.secondary_button" "Discover Campus Pulse" %}</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'events:list' %}">View Next Event <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="pulse-line" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="pulse-strip" aria-label="The Pulse">
+  <div class="container-fluid px-lg-5">
+    <div class="pulse-strip-inner">
+      <h2>The Pulse</h2>
+      <div class="pulse-items">
+        {% for item in pulse_items %}
+          <article>
+            <span>{{ item.label }}</span>
+            <strong>{{ item.title }}</strong>
+            {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
+          </article>
+        {% empty %}
+          <article><span>Next Gathering</span><strong>Sunday Fellowship</strong><small>9:00 AM</small></article>
+          <article><span>Current Theme</span><strong>Kingdom Alignment</strong></article>
+          <article><span>Scripture</span><strong>1 Timothy 4:12</strong></article>
+          <article><span>Up Next</span><strong>Bonfire Night</strong></article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad home-poster-board">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-end g-4 mb-5 poster-board-heading">
+      <div class="col-lg-8">
+        <p class="eyebrow">{% content_block "home.event_board.eyebrow" "Upcoming Events" %}</p>
+        <h2 class="section-title">{% content_block "home.event_board.title" "Gatherings with a date and place." %}</h2>
+        <p class="muted-copy">{% content_block "home.event_board.copy" "Picnics, bonfires, services, fellowships, and other physical gatherings stay here so students know exactly where to go." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-outline-light" href="{% url 'events:list' %}">View all events <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="poster-board-grid">
+      <article class="poster-board-card poster-featured">
+        <a class="poster-board-image" href="{% static 'img/posters/freshers-picnic-2026.jpg' %}" target="_blank" rel="noopener">
+          <img src="{% static 'img/posters/freshers-picnic-2026.jpg' %}" alt="Freshers Picnic Hangout poster">
+        </a>
+        <div>
+          <span>Picnic</span>
+          <h3>Freshers Picnic Hangout</h3>
+          <p>Saturday 19th September 2026, 4:00 PM at Chapel Grounds.</p>
+          <div class="event-countdown poster-countdown" data-countdown-target="2026-09-19T16:00:00+03:00" aria-label="Freshers Picnic countdown">
+            <span><strong data-countdown-days>--</strong><small>Days</small></span>
+            <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
+            <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+          </div>
+          <a href="{% url 'events:list' %}">Open events <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </article>
+      <article class="poster-board-card">
+        <a class="poster-board-image" href="{% static 'img/posters/campus-bonfire-night-2026.jpg' %}" target="_blank" rel="noopener">
+          <img src="{% static 'img/posters/campus-bonfire-night-2026.jpg' %}" alt="Campus Bonfire Night poster">
+        </a>
+        <div>
+          <span>Bonfire</span>
+          <h3>Campus Night Bonfire</h3>
+          <p>16th October 2026, 7:00 PM - 11:00 PM behind Chapel Grounds.</p>
+          <div class="event-countdown poster-countdown" data-countdown-target="2026-10-16T19:00:00+03:00" aria-label="Bonfire Night countdown">
+            <span><strong data-countdown-days>--</strong><small>Days</small></span>
+            <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
+            <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+          </div>
+          <a href="{% url 'events:list' %}">View event <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad about-slice">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="photo-stack">
+          <img src="{% if home_about_image %}{{ home_about_image }}{% else %}{% static 'img/about-family.png' %}{% endif %}" alt="Campus Pulse students sharing joyful fellowship">
+          <div class="family-card">
+            <p>{% content_block "home.about.card_text" "Once a Pulser, always family." %}</p>
+            <span>{% content_block "home.about.card_meta" "Est. 2024" %}</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <p class="eyebrow">{% content_block "home.about.eyebrow" "Welcome Home" %}</p>
+        <h2 class="section-title">{% content_block "home.about.title" "More than a ministry. We are family." %}</h2>
+        <p class="lead muted-copy">{% content_block "home.about.lead" "Campus Pulse is more than a weekly gathering; it is a movement of young people passionately pursuing the presence of God." %}</p>
+        <p class="muted-copy">{% content_block "home.about.copy" "Here, students find a safe space to grow, ask hard questions, discover calling, and build relationships that last beyond campus life." %}</p>
+        <div class="link-row">
+          <a href="{% url 'core:about' %}">Our Story <i class="bi bi-arrow-right"></i></a>
+          <a href="{% url 'ministries:list' %}">Find a Ministry <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad pt-0 daily-devotion-band">
+  <div class="container-fluid px-lg-5">
+    <article class="daily-devotion-card image-backed" style="background-image: url('{% if featured_devotional and featured_devotional.featured_image_src %}{{ featured_devotional.featured_image_src }}{% else %}{% static 'img/stitch/devotions-campus-pulse-1.png' %}{% endif %}')">
+      <div class="daily-devotion-copy">
+        <p class="eyebrow">Daily Devotion</p>
+        <h2>{% if featured_devotional %}{{ featured_devotional.title }}{% else %}The Art of Stillness{% endif %}</h2>
+        <p class="scripture-chip">{% if featured_devotional %}{{ featured_devotional.scripture_reference }}{% else %}Psalm 46:10{% endif %}</p>
+        <p>
+          {% if featured_devotional %}
+            {{ featured_devotional.scripture_text|truncatewords:34 }}
+          {% else %}
+            Be still, and know that I am God. Take a quiet moment before the rush of campus life and let His voice steady your heart.
+          {% endif %}
+        </p>
+      </div>
+      <a class="btn btn-gold" href="{% if featured_devotional %}{{ featured_devotional.get_absolute_url }}{% else %}{% url 'core:devotions' %}{% endif %}">Read Devotion <i class="bi bi-arrow-right"></i></a>
+    </article>
+  </div>
+</section>
+
+<section class="section-pad pt-0 sunday-fellowship-band">
+  <div class="container-fluid px-lg-5">
+    <article class="sunday-fellowship-card">
+      <a class="sunday-fellowship-media" href="{% url 'core:contact' %}">
+        <img src="{% if sunday_fellowship_image %}{{ sunday_fellowship_image }}{% else %}{% static 'img/stitch/campus-pulse-home-2.png' %}{% endif %}" alt="Campus Pulse Sunday fellowship">
+      </a>
+      <div class="sunday-fellowship-copy">
+        <p class="eyebrow">{% content_block "home.sunday_fellowship.eyebrow" "Weekly Fellowship" %}</p>
+        <h2>{% content_block "home.sunday_fellowship.title" "Sunday Fellowship" %}</h2>
+        <p>{% content_block "home.sunday_fellowship.copy" "Every Sunday, the Campus Pulse family gathers for worship, Word, prayer, testimony, and fellowship. Come ready to encounter God, connect with people, and start the week with the family." %}</p>
+        <div class="sunday-fellowship-meta">
+          <span><i class="bi bi-calendar-week"></i>{% content_block "home.sunday_fellowship.time" "Every Sunday at 9:00 AM" %}</span>
+          <span><i class="bi bi-geo-alt"></i>{% content_block "home.sunday_fellowship.location" "Christian Union, Ndejje University" %}</span>
+        </div>
+        <div class="link-row">
+          <a href="{% url 'core:contact' %}">{% content_block "home.sunday_fellowship.button" "Plan your visit" %} <i class="bi bi-arrow-right"></i></a>
+          <a href="{% url 'core:join' %}">Join the family <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section-pad pt-0 dance-class-band">
+  <div class="container-fluid px-lg-5">
+    <article class="dance-class-card">
+      <div class="dance-class-media">
+        <img src="{% if dance_class_image %}{{ dance_class_image }}{% else %}{% static 'img/posters/dance-class-2026.jpeg' %}{% endif %}" alt="Campus Pulse Dance Class">
+      </div>
+      <div class="dance-class-copy">
+        <p class="eyebrow">{% content_block "home.dance_class.eyebrow" "New Class" %}</p>
+        <h2>{% content_block "home.dance_class.title" "Dance class is now open." %}</h2>
+        <p>{% content_block "home.dance_class.copy" "Train, grow, and serve through movement. Campus Pulse Dance Class is for students who want to build skill, confidence, discipline, and worship expression in a family environment." %}</p>
+        <div class="dance-class-meta">
+          <span>{% content_block "home.dance_class.schedule" "Weekly rehearsals and ministry training" %}</span>
+          <span>Open to beginners and experienced dancers</span>
+        </div>
+        <div class="hero-actions justify-content-start">
+          <a class="btn btn-gold" href="{% if dance_ministry %}{{ dance_ministry.get_absolute_url }}{% else %}{% url 'ministries:list' %}{% endif %}">
+            {% content_block "home.dance_class.button" "Join Dance Class" %} <i class="bi bi-arrow-right"></i>
+          </a>
+          <a class="btn btn-outline-light" href="{% if dance_ministry %}{{ dance_ministry.get_absolute_url }}#interest-form{% else %}{% url 'ministries:list' %}{% endif %}">
+            Register Interest
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section-pad event-band">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-end g-4 mb-5">
+      <div class="col-lg-8">
+        <p class="eyebrow">{% content_block "home.events.eyebrow" "Gatherings" %}</p>
+        <h2 class="section-title">{% content_block "home.events.title" "Moments that become markers." %}</h2>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-outline-light" href="{% url 'events:list' %}">{% content_block "home.events.button" "View Events" %}</a>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <article class="featured-event image-backed" style="background-image: url('{% if featured_event and featured_event.banner_image_src %}{{ featured_event.banner_image_src }}{% elif featured_event and featured_event.poster_src %}{{ featured_event.poster_src }}{% else %}{% static 'img/stitch/events-campus-pulse-1.png' %}{% endif %}')">
+          <span>{% content_block "home.events.featured_label" "Featured Event" %}</span>
+          <h3>{% if featured_event %}{{ featured_event.title }}{% else %}{% content_block "home.events.featured_title" "Bonfire Night" %}{% endif %}</h3>
+          <p>{% if featured_event %}{{ featured_event.short_description }}{% else %}{% content_block "home.events.featured_copy" "Praise, worship, testimonies around the fire, Word, prayer, live band, poetry, and family fellowship." %}{% endif %}</p>
+          {% if featured_event and featured_event.countdown_target_iso %}
+            <div class="event-countdown featured-countdown" data-countdown-target="{{ featured_event.countdown_target_iso }}" aria-label="{{ featured_event.title }} countdown">
+              <span><strong data-countdown-days>--</strong><small>Days</small></span>
+              <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
+              <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+            </div>
+          {% endif %}
+          <a href="{% if featured_event %}{{ featured_event.get_absolute_url }}{% else %}{% url 'events:list' %}{% endif %}">{% content_block "home.events.featured_button" "Register Interest" %} <i class="bi bi-arrow-right"></i></a>
+        </article>
+      </div>
+      <div class="col-lg-5">
+        <div class="mini-event-list">
+          {% for event in events %}
+            <a href="{{ event.get_absolute_url }}">
+              <span>{{ event.title }}</span>
+              <small>{{ event.short_description|truncatewords:10 }}</small>
+            </a>
+          {% empty %}
+            <a href="{% url 'events:detail' 'colour-festival' %}"><span>Colour Festival</span><small>Creative worship and campus joy</small></a>
+            <a href="{% url 'core:pulse_blog_detail' 'mission-week-story' %}"><span>Mission Week Reflection</span><small>Faith in action beyond the walls</small></a>
+            <a href="{% url 'events:detail' 'christmas-carol' %}"><span>Christmas Carol</span><small>Room for encounter and surrender</small></a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if birthday_celebrants %}
+<section id="birthdays" class="section-pad birthday-celebration">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-end g-4 mb-5">
+      <div class="col-lg-8">
+        <p class="eyebrow">{% content_block "home.birthdays.eyebrow" "Family Celebrations" %}</p>
+        <h2 class="section-title">{% content_block "home.birthdays.title" "Celebrate the Pulse family." %}</h2>
+        <p class="muted-copy">{% content_block "home.birthdays.copy" "Honor Campus Pulse members on their birthday with a message, prayer, gift, airtime, or any blessing the team can help coordinate." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-outline-light" href="#birthday-gift">{% content_block "home.birthdays.button" "Send a birthday gift" %}</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="birthday-grid {% if birthday_celebrants|length == 1 %}single-birthday{% endif %}">
+          {% for celebrant in birthday_celebrants %}
+            <article class="birthday-card">
+              <div class="birthday-photo">
+                {% if celebrant.photo_url %}
+                  <img src="{{ celebrant.photo_url }}" alt="{{ celebrant.full_name }}">
+                {% else %}
+                  <img src="{% static 'img/stitch/about-campus-pulse-5.png' %}" alt="{{ celebrant.full_name }}">
+                {% endif %}
+              </div>
+              <div>
+                <span>{{ celebrant.birthday_label }}</span>
+                <h3>{{ celebrant.full_name }}</h3>
+                {% if celebrant.ministry_role %}<strong>{{ celebrant.ministry_role }}</strong>{% endif %}
+                <p>{{ celebrant.celebration_note|default:"Help us celebrate this Campus Pulse family member with love, prayer, and a thoughtful blessing." }}</p>
+                {% if celebrant.allow_public_birthday_contact and celebrant.whatsapp_digits or celebrant.allow_public_birthday_contact and celebrant.email %}
+                  <div class="birthday-direct-actions">
+                    <a href="#birthday-gift">
+                      <i class="bi bi-send"></i> Send directly
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div id="birthday-gift" class="content-panel birthday-gift-panel">
+          <p class="eyebrow">Celebrate Someone</p>
+          <h3>Send love or a reward.</h3>
+          {% if birthday_form %}
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="form_name" value="birthday_gift">
+              {% if birthday_celebrants|length == 1 %}
+                <input type="hidden" name="celebrant" value="{{ birthday_celebrants.0.pk }}">
+                <div class="birthday-selected-person">
+                  <span>Today we are celebrating</span>
+                  <strong>{{ birthday_celebrants.0.full_name }}</strong>
+                </div>
+                {% if birthday_celebrants.0.allow_public_birthday_contact and birthday_celebrants.0.whatsapp_digits or birthday_celebrants.0.allow_public_birthday_contact and birthday_celebrants.0.email %}
+                  <div class="birthday-direct-panel" data-birthday-direct-actions>
+                    <p>Your message will be sent directly to the celebrant and saved for Campus Pulse follow-up.</p>
+                  </div>
+                {% endif %}
+              {% endif %}
+              <div class="row g-3">
+                {% for field in birthday_form %}
+                  {% if field.name != "celebrant" or birthday_celebrants|length > 1 %}
+                    <div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}">
+                      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                      {{ field }}
+                      {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <button class="btn btn-gold mt-4" type="submit">Send to Celebrant <i class="bi bi-arrow-right"></i></button>
+            </form>
+          {% else %}
+            <p class="muted-copy mb-0">Birthday celebrations are being prepared. Check again shortly.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-pad pt-0 home-pulse-blog">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-end g-4 mb-5">
+      <div class="col-lg-8">
+        <p class="eyebrow">{% content_block "home.blog.eyebrow" "The Pulse Blog" %}</p>
+        <h2 class="section-title">{% content_block "home.blog.title" "Stories, updates, and ministry life." %}</h2>
+        <p class="muted-copy">{% content_block "home.blog.copy" "Announcements, semester reflections, ministry stories, and movement updates live here instead of being mixed with event registration cards." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-outline-light" href="{% url 'core:the_pulse' %}">Open The Pulse <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="pulse-blog-grid">
+      {% for post in blog_posts %}
+        <a class="pulse-blog-card image-backed" href="{% url 'core:pulse_blog_detail' post.slug %}" style="background-image: url('{{ post.image }}')">
+          <span>{{ post.category }}</span>
+          <h3>{{ post.title }}</h3>
+          <p>{{ post.excerpt }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="store" class="section-pad merch-store">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-end g-4 mb-5">
+      <div class="col-lg-8">
+        <p class="eyebrow">{% content_block "home.store.eyebrow" "Campus Store" %}</p>
+        <h2 class="section-title">{% content_block "home.store.title" "Wear the movement." %}</h2>
+        <p class="muted-copy">{% content_block "home.store.copy" "Book Campus Pulse shirts, jumpers, hoodies, and ministry wear. The store team will confirm your size, order details, and collection plan." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-outline-light" href="#store-booking">{% content_block "home.store.button" "Book merch" %}</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="row g-4">
+          {% for item in merch_items %}
+            <div class="col-md-6">
+              <article class="merch-card h-100">
+                <div class="merch-card-image">
+                  <div class="merch-image-pair">
+                    <figure>
+                      {% if item.front_src %}
+                        <img src="{{ item.front_src }}" alt="{{ item.name }} front view">
+                      {% else %}
+                        <img src="{% static 'img/stitch/gallery-campus-pulse-5.png' %}" alt="{{ item.name }} front view">
+                      {% endif %}
+                      <figcaption>Front</figcaption>
+                    </figure>
+                    <figure>
+                      {% if item.back_src %}
+                        <img src="{{ item.back_src }}" alt="{{ item.name }} back view">
+                      {% else %}
+                        <img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="{{ item.name }} back view">
+                      {% endif %}
+                      <figcaption>Back</figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <div class="merch-card-body">
+                  <span>{{ item.get_category_display }}</span>
+                  <h3>{{ item.name }}</h3>
+                  <p>{{ item.description|default:"Campus Pulse ministry wear available for booking." }}</p>
+                  <small>Sizes: {{ item.available_sizes }}</small>
+                </div>
+              </article>
+            </div>
+          {% empty %}
+            <div class="col-md-6">
+              <article class="merch-card h-100">
+                <div class="merch-card-image"><img src="{% static 'img/stitch/gallery-campus-pulse-5.png' %}" alt="Campus Pulse shirt"></div>
+                <div class="merch-card-body"><span>Shirt</span><h3>Campus Pulse Tee</h3><p>Official ministry shirt for gatherings, outreach, and campus events.</p><small>Sizes: S, M, L, XL</small></div>
+              </article>
+            </div>
+            <div class="col-md-6">
+              <article class="merch-card h-100">
+                <div class="merch-card-image"><img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="Campus Pulse jumper"></div>
+                <div class="merch-card-body"><span>Jumper</span><h3>Pulse Jumper</h3><p>Warm, clean ministry wear for services, rehearsals, and campus fellowship.</p><small>Sizes: S, M, L, XL</small></div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div id="store-booking" class="content-panel merch-booking-panel">
+          <p class="eyebrow">Book an Item</p>
+          <h3>Reserve your size.</h3>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form_name" value="merch_order">
+            <div class="row g-3">
+              {% for field in merch_form %}
+                <div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+            <button class="btn btn-gold mt-4" type="submit">Send Booking <i class="bi bi-arrow-right"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

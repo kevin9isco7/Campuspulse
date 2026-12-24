@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ ministry.name }} - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="ministry-detail-cover image-hero" style="background-image: url('{% if ministry.image_src %}{{ ministry.image_src }}{% else %}{% static 'img/stitch/ministries-campus-pulse-1.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Ministry Detail</p>
+    <h1>{{ ministry.name }}</h1>
+    <p>{{ ministry.description }}</p>
+    <div class="hero-actions justify-content-start">
+      <a class="btn btn-gold btn-lg" href="#interest-form">Join this ministry <i class="bi bi-arrow-right"></i></a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'ministries:list' %}">All Ministries</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="ministry-detail-grid">
+      <div class="ministry-side-stack">
+        <article class="ministry-info-card">
+          <span>Leadership</span>
+          <strong>{% if ministry.coordinator %}{{ ministry.coordinator }}{% else %}Department Steward{% endif %}</strong>
+          <small>Ministry Director</small>
+        </article>
+        <article class="ministry-info-card">
+          <span>Status</span>
+          <strong>{{ ministry.status }}</strong>
+          <small>Open for student interest</small>
+        </article>
+      </div>
+
+      <div>
+        <article class="content-panel ministry-story-panel">
+          <p class="eyebrow">Ministry Focus</p>
+          <h2 class="section-title fs-1">Where your gift becomes service.</h2>
+          {% if ministry.purpose %}
+            <p class="lead muted-copy">{{ ministry.purpose }}</p>
+          {% else %}
+            <p class="lead muted-copy">This ministry helps students turn passion into faithful service, building confidence, discipline, and spiritual maturity while serving the Campus Pulse family.</p>
+          {% endif %}
+
+          <div class="interest-points mt-4">
+            <article>
+              <i class="bi bi-stars"></i>
+              <h3>Grow Your Gift</h3>
+              <p>Receive room to practice, learn, and sharpen the abilities God has placed in you.</p>
+            </article>
+            <article>
+              <i class="bi bi-people"></i>
+              <h3>Find Your Team</h3>
+              <p>Serve alongside students who care about excellence, faith, and genuine family.</p>
+            </article>
+            <article>
+              <i class="bi bi-lightning-charge"></i>
+              <h3>Make Impact</h3>
+              <p>Help create moments where students encounter God and feel seen on campus.</p>
+            </article>
+          </div>
+
+          {% if ministry.coordinator %}
+            <div class="coordinator-note">
+              <span>Coordinator</span>
+              <strong>{{ ministry.coordinator }}</strong>
+            </div>
+          {% endif %}
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad ministry-training-band">
+  <div class="container-fluid px-lg-5">
+    <div class="split-heading">
+      <div>
+        <p class="eyebrow">Training & Preparation</p>
+        <h2 class="section-title">Excellence honors God.</h2>
+      </div>
+      <p class="muted-copy">Each ministry combines skill development with spiritual formation, so students grow in character and craft.</p>
+    </div>
+    <div class="training-grid">
+      <article>
+        <i class="bi bi-calendar2-week"></i>
+        <h3>Weekly Rhythm</h3>
+        <p>Consistent gatherings help the team plan, practice, and build unity before serving publicly.</p>
+      </article>
+      <article>
+        <i class="bi bi-lightning-charge"></i>
+        <h3>Skill Workshops</h3>
+        <p>Students sharpen their gifts through feedback, practice, and mentorship from experienced stewards.</p>
+      </article>
+      <article>
+        <i class="bi bi-heart-pulse"></i>
+        <h3>Spirit Prep</h3>
+        <p>Prayer, worship, and the Word shape the heart behind every act of service.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad ministry-mobile-hidden-gallery">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">In Action</p>
+      <h2 class="section-title">{{ ministry.name }} moments.</h2>
+    </div>
+    <div class="ministry-action-grid">
+      <article class="large">
+        <img src="{% if ministry.image_src %}{{ ministry.image_src }}{% else %}{% static 'img/stitch/ministries-campus-pulse-1.png' %}{% endif %}" alt="{{ ministry.name }} in action">
+        <div><span>Campus Pulse</span><h3>Main Gathering</h3></div>
+      </article>
+      <article>
+        <img src="{% static 'img/stitch/ministries-campus-pulse-3.png' %}" alt="{{ ministry.name }} preparation">
+        <div><span>Behind the Scenes</span><h3>Team Prayer</h3></div>
+      </article>
+      <article>
+        <img src="{% static 'img/stitch/ministries-campus-pulse-4.png' %}" alt="{{ ministry.name }} team serving">
+        <div><span>Service Culture</span><h3>Ready to Serve</h3></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if ministry.show_video_section %}
+{# Video links are edited per ministry in Dashboard -> Ministry Videos. #}
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Video Interest</p>
+      <h2 class="section-title">Watch {{ ministry.name }} in motion.</h2>
+      <p class="muted-copy">Explore the ministry before you join. These quick video paths help students see the culture, service rhythm, and next step.</p>
+    </div>
+    <div class="video-interest-grid">
+      <a class="video-interest-card featured-video-card{% if ministry.video_thumbnail_url %} has-video-thumb{% endif %}" href="{% if ministry.video_url %}{{ ministry.video_url }}{% else %}https://www.youtube.com/results?search_query=Campus+Pulse+{{ ministry.name|urlencode }}{% endif %}" target="_blank" rel="noopener" {% if ministry.video_thumbnail_url %}style="--video-thumb: url('{{ ministry.video_thumbnail_url }}')"{% endif %}>
+        <span class="play-mark"><i class="bi bi-play-fill"></i></span>
+        <small>Featured Watch</small>
+        <strong>{% if ministry.video_title %}{{ ministry.video_title }}{% else %}{{ ministry.name }} in action{% endif %}</strong>
+        <em>Open video <i class="bi bi-box-arrow-up-right"></i></em>
+      </a>
+      <a class="video-interest-card{% if ministry.culture_video_thumbnail_url %} has-video-thumb{% endif %}" href="{% if ministry.culture_video_url %}{{ ministry.culture_video_url }}{% else %}https://www.youtube.com/results?search_query={{ ministry.name|urlencode }}+ministry+behind+the+scenes{% endif %}" target="_blank" rel="noopener" {% if ministry.culture_video_thumbnail_url %}style="--video-thumb: url('{{ ministry.culture_video_thumbnail_url }}')"{% endif %}>
+        <span class="play-mark"><i class="bi bi-play-fill"></i></span>
+        <small>Behind the Scenes</small>
+        <strong>{% if ministry.culture_video_title %}{{ ministry.culture_video_title }}{% else %}Meet the serving team{% endif %}</strong>
+        <em>Watch culture <i class="bi bi-box-arrow-up-right"></i></em>
+      </a>
+      <a class="video-interest-card{% if ministry.growth_video_thumbnail_url %} has-video-thumb{% endif %}" href="{% if ministry.growth_video_url %}{{ ministry.growth_video_url }}{% else %}https://www.youtube.com/results?search_query={{ ministry.name|urlencode }}+student+ministry+training{% endif %}" target="_blank" rel="noopener" {% if ministry.growth_video_thumbnail_url %}style="--video-thumb: url('{{ ministry.growth_video_thumbnail_url }}')"{% endif %}>
+        <span class="play-mark"><i class="bi bi-play-fill"></i></span>
+        <small>Growth Path</small>
+        <strong>{% if ministry.growth_video_title %}{{ ministry.growth_video_title }}{% else %}See how students grow here{% endif %}</strong>
+        <em>View interest area <i class="bi bi-box-arrow-up-right"></i></em>
+      </a>
+      <a class="video-interest-card join-video-card" href="#interest-form">
+        <span class="play-mark"><i class="bi bi-arrow-down"></i></span>
+        <small>Next Step</small>
+        <strong>Ready after watching?</strong>
+        <em>Send interest <i class="bi bi-arrow-right"></i></em>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="ministry-join-section">
+      <div>
+        <p class="eyebrow">Join the Team</p>
+        <h2>Ready to serve with {{ ministry.name }}?</h2>
+        <p>Send your details and a steward will follow up with the next steps, meeting rhythm, and how to prepare.</p>
+        <ul>
+          <li><i class="bi bi-check-circle"></i><span>Passion for God and willingness to grow.</span></li>
+          <li><i class="bi bi-check-circle"></i><span>Commitment to serve with consistency and humility.</span></li>
+          <li><i class="bi bi-check-circle"></i><span>Room to learn, practice, and build with the team.</span></li>
+        </ul>
+      </div>
+      {# Submits MinistryInterest records, visible in Dashboard -> Ministry Interests. #}
+      <aside id="interest-form" class="content-panel ministry-interest-panel">
+        <p class="eyebrow">Register Interest</p>
+        <h3>Send your request</h3>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="col-12">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button class="btn btn-gold mt-4 w-100" type="submit">Send Interest <i class="bi bi-arrow-right"></i></button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% if related_ministries %}
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Explore More</p>
+      <h2 class="section-title">Other places to serve.</h2>
+    </div>
+    <div class="row g-4">
+      {% for related in related_ministries %}
+        <div class="col-md-6 col-xl-4">
+          <a class="feature-card ministry-card-link h-100" href="{{ related.get_absolute_url }}">
+            <span class="ministry-card-image">
+              <img src="{% if related.image_src %}{{ related.image_src }}{% else %}{% static 'img/stitch/ministries-campus-pulse-2.png' %}{% endif %}" alt="{{ related.name }}">
+            </span>
+            <div class="ministry-card-body">
+              <span>{{ related.status }}</span>
+              <h3>{{ related.name }}</h3>
+              <p>{{ related.description|truncatewords:22 }}</p>
+              <strong>Explore ministry <i class="bi bi-arrow-right"></i></strong>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

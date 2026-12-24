@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ profile.full_name }} - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero leader-profile-hero image-hero" style="background-image: url('{{ profile.photo_url }}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{{ profile.role }}</p>
+    <h1>{{ profile.full_name }}</h1>
+    <p>{{ profile.bio }}</p>
+    <div class="hero-actions justify-content-start">
+      {% if whatsapp_digits %}
+        <a class="btn btn-gold btn-lg" href="https://wa.me/{{ whatsapp_digits }}?text=Hello%20{{ profile.name|urlencode }}%2C%20I%20am%20contacting%20you%20from%20the%20Campus%20Pulse%20website." target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+      {% endif %}
+      {% if phone %}
+        <a class="btn btn-outline-light btn-lg" href="tel:{{ phone }}"><i class="bi bi-telephone"></i> Call</a>
+      {% endif %}
+      {% if email %}
+        <a class="btn btn-outline-light btn-lg" href="mailto:{{ email }}?subject=Campus%20Pulse%20Contact%20-%20{{ profile.name|urlencode }}"><i class="bi bi-envelope"></i> Email</a>
+      {% endif %}
+      {% if not whatsapp_digits and not phone and not email %}
+        <a class="btn btn-gold btn-lg" href="{% url 'core:contact' %}"><i class="bi bi-chat-dots"></i> Contact Team</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <div class="leader-profile-photo">
+          <img src="{{ profile.photo_url }}" alt="{{ profile.full_name }}">
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <article class="content-panel">
+          <p class="eyebrow">Profile Details</p>
+          <h2 class="section-title fs-1">How {{ profile.name }} serves.</h2>
+          <p class="lead muted-copy">{{ profile.bio }}</p>
+          <div class="responsibility-list">
+            {% for item in profile.responsibilities %}
+              <article>
+                <i class="bi bi-check2-circle"></i>
+                <span>{{ item }}</span>
+              </article>
+            {% endfor %}
+          </div>
+          <div class="profile-contact-panel">
+            <h3>Contact {{ profile.name }}</h3>
+            <p>Use this steward's personal contact details, or reach the Campus Pulse office for general help.</p>
+            <div class="profile-contact-actions">
+              {% if whatsapp_digits %}
+                <a href="https://wa.me/{{ whatsapp_digits }}?text=Hello%20{{ profile.name|urlencode }}%2C%20I%20need%20help%20from%20Campus%20Pulse." target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+              {% endif %}
+              {% if phone %}
+                <a href="tel:{{ phone }}"><i class="bi bi-telephone"></i> Direct Call</a>
+              {% endif %}
+              {% if email %}
+                <a href="mailto:{{ email }}"><i class="bi bi-envelope"></i> Email</a>
+              {% endif %}
+              {% if office_whatsapp_digits %}
+                <a href="https://wa.me/{{ office_whatsapp_digits }}?text=Hello%20Campus%20Pulse%20Office%2C%20I%20need%20help." target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Contact Office</a>
+              {% else %}
+                <a href="{% url 'core:contact' %}"><i class="bi bi-chat-dots"></i> Contact Office</a>
+              {% endif %}
+              {% if office_phone %}
+                <a href="tel:{{ office_phone }}"><i class="bi bi-telephone-forward"></i> Call Office</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

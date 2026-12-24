@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Pulse Interrupted{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">500</p>
+    <h1>Pulse Interrupted</h1>
+    <p>Something went wrong. The team can check the server logs and restore the flow.</p>
+    <a class="btn btn-gold" href="{% url 'core:home' %}">Return Home</a>
+  </div>
+</section>
+{% endblock %}

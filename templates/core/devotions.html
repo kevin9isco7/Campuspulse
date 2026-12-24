@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Devotions - Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "devotions.hero.image" "" as devotions_hero_image %}
+<section class="page-hero devotion-hero image-hero" style="background-image: url('{% if featured_devotional and featured_devotional.featured_image_src %}{{ featured_devotional.featured_image_src }}{% elif devotions_hero_image %}{{ devotions_hero_image }}{% else %}{% static 'img/stitch/devotions-campus-pulse-1.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% if featured_devotional %}{{ featured_devotional.category|default:"Today's Word" }}{% else %}{% content_block "devotions.hero.eyebrow" "Today's Word" %}{% endif %}</p>
+    <h1>{% if featured_devotional %}{{ featured_devotional.title }}{% else %}{% content_block "devotions.hero.title" "The Art of Stillness." %}{% endif %}</h1>
+    <p>{% if featured_devotional %}{{ featured_devotional.scripture_text|truncatewords:35 }}{% else %}{% content_block "devotions.hero.copy" "Be still, and know that I am God. I will be exalted among the nations, I will be exalted in the earth!" %}{% endif %}</p>
+    <p class="text-gold">{% if featured_devotional %}{{ featured_devotional.scripture_reference }}{% else %}{% content_block "devotions.hero.reference" "Psalm 46:10" %}{% endif %}</p>
+    <div class="hero-actions justify-content-start">
+      <a class="btn btn-gold btn-lg" href="{% if featured_devotional %}{{ featured_devotional.get_absolute_url }}{% else %}#series{% endif %}">Read Today's Devotion <i class="bi bi-arrow-right"></i></a>
+      <button class="btn btn-outline-light btn-lg" type="button" data-save-devotion>Save for Later <i class="bi bi-bookmark"></i></button>
+    </div>
+  </div>
+</section>
+{% if recent_devotions %}
+<section class="section-pad pb-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">Recent Devotions</p>
+      <h2 class="section-title">Keep feeding your faith.</h2>
+    </div>
+    <div class="row g-4">
+      {% for devotion in recent_devotions %}
+        <div class="col-md-6 col-xl-3">
+          <a class="feature-card h-100" href="{{ devotion.get_absolute_url }}">
+            <span>{{ devotion.publication_date|date:"M j, Y" }}</span>
+            <h3>{{ devotion.title }}</h3>
+            <p>{{ devotion.scripture_reference }}</p>
+            <strong>Read devotion <i class="bi bi-arrow-right"></i></strong>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+<section id="series" class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row align-items-end g-4 mb-5">
+      <div class="col-lg-8">
+        <p class="eyebrow">Curated Series</p>
+        <h2 class="section-title">Truth for your current reality.</h2>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="round-icon" href="#midterms-series" aria-label="Previous series"><i class="bi bi-arrow-left"></i></a>
+        <a class="round-icon" href="#community-project" aria-label="Next series"><i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5"><article id="midterms-series" class="editorial-card image-backed" style="background-image: url('{% static 'img/stitch/devotions-campus-pulse-2.png' %}')"><span>7 Days</span><h3>Navigating Midterms</h3><p>Finding peace in the pressure cooker of academic expectations and deadlines.</p><a href="{% url 'core:contact' %}">Begin Series <i class="bi bi-arrow-right"></i></a></article></div>
+      <div class="col-lg-7"><article id="community-project" class="editorial-card highlight image-backed" style="background-image: url('{% static 'img/stitch/devotions-campus-pulse-3.png' %}')"><span>New Arrival</span><h3>The Community Project</h3><p>A 14-day journey into what it means to build genuine, kingdom-focused relationships in a transient campus environment.</p><a href="{% url 'core:contact' %}">Start Journey <i class="bi bi-arrow-right"></i></a></article></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

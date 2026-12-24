@@ -1,0 +1,113 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus Pulse Ministry{% endblock %}</title>
+  <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.{% endblock %}">
+  <meta property="og:title" content="Campus Pulse Ministry">
+  <meta property="og:description" content="POTTER'S TIME - A generation set apart to make a difference.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}?v=20260820media2" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar navbar-expand-xl fixed-top pulse-nav" aria-label="Primary navigation">
+    <div class="container-fluid px-lg-5">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+        <img src="{% if site_settings.logo_src %}{{ site_settings.logo_src }}{% else %}{% static 'img/campus-pulse-logo.png' %}{% endif %}" alt="Campus Pulse logo" width="34" height="34">
+        <span>Campus Pulse</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open navigation">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end">
+        {% include "partials/nav_links.html" %}
+        <a class="btn btn-gold ms-xl-3" href="{% url 'core:join' %}">Join the Family</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h5" id="mobileMenuLabel">Campus Pulse</h2>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      {% include "partials/nav_links.html" %}
+      <a class="btn btn-gold w-100 mt-4" href="{% url 'core:join' %}">Join the Family</a>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="message-stack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="site-alert {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container-fluid px-lg-5">
+      <div class="row gy-5">
+        <div class="col-lg-4">
+          <img src="{% if site_settings.logo_src %}{{ site_settings.logo_src }}{% else %}{% static 'img/campus-pulse-logo.png' %}{% endif %}" alt="Campus Pulse logo" width="44" height="44" class="mb-4">
+          <h2 class="footer-title">Potter's Time</h2>
+          <p class="text-gold">{{ site_settings.scripture_reference }}</p>
+          <p class="muted-copy">{{ site_settings.footer_text }}</p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h3>Explore</h3>
+          <a href="{% url 'core:about' %}">About</a>
+          <a href="{% url 'ministries:list' %}">Ministries</a>
+          <a href="{% url 'events:list' %}">Events</a>
+          <a href="{% url 'core:the_pulse' %}">The Pulse</a>
+          <a href="{% url 'core:bible' %}">Bible</a>
+          <a href="{% url 'core:notes' %}">Notes</a>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h3>Family</h3>
+          <a href="{% url 'core:leadership' %}">Leadership</a>
+          <a href="{% url 'core:alumni' %}">Alumni</a>
+          <a href="{% url 'core:join' %}">Join Us</a>
+          <a href="{% url 'core:contact' %}">Contact</a>
+        </div>
+        <div class="col-lg-4">
+          <h3>Follow the Movement</h3>
+          <div class="social-row">
+            <a href="{% url 'core:contact' %}" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="{% url 'core:contact' %}" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+            <a href="{% url 'core:contact' %}" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="{% url 'core:contact' %}" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {% now "Y" %} Campus Pulse Movement. All rights reserved.</span>
+        <span>For His Glory Alone</span>
+      </div>
+    </div>
+  </footer>
+
+  {% if site_settings.whatsapp_group_url %}
+    <a class="floating-whatsapp" href="{{ site_settings.whatsapp_group_url }}" target="_blank" rel="noopener" aria-label="Join the Campus Pulse WhatsApp group">
+      <i class="bi bi-whatsapp"></i>
+      <span>WhatsApp</span>
+    </a>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/site.js' %}?v=20260814birthday"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

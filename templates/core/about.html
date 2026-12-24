@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}About Campus Pulse{% endblock %}
+
+{% block content %}
+{% content_block "about.hero.image" "" as about_hero_image %}
+{% content_block "about.genesis.image" "" as about_genesis_image %}
+<section class="page-hero image-hero" style="background-image: url('{% if about_hero_image %}{{ about_hero_image }}{% else %}{% static 'img/stitch/about-campus-pulse-2.png' %}{% endif %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "about.hero.eyebrow" "About Us" %}</p>
+    <h1>{% content_block "about.hero.title" "Our Story. His Glory." %}</h1>
+    <p>{% content_block "about.hero.copy" "A generation awakened. A movement born on campus, echoing through eternity. This is the heartbeat of Campus Pulse." %}</p>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <p class="eyebrow">{% content_block "about.genesis.eyebrow" "The Genesis" %}</p>
+        <h2 class="section-title">{% content_block "about.genesis.title" "It began as a stirring." %}</h2>
+        <div class="story-image mt-4">
+          <img src="{% if about_genesis_image %}{{ about_genesis_image }}{% else %}{% static 'img/stitch/about-campus-pulse-3.png' %}{% endif %}" alt="Ndejje University campus at sunset">
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <p class="lead muted-copy">{% content_block "about.genesis.copy" "Rooted at Ndejje University, Campus Pulse was birthed from a simple, profound desire: to see students experience the raw, transformative power of God amidst the noise of campus life." %}</p>
+        <div class="row g-4 mt-3">
+          <div class="col-md-6"><article class="icon-card"><i class="bi bi-eye"></i><h3>{% content_block "about.vision.title" "Our Vision" %}</h3><p>{% content_block "about.vision.copy" "To raise a generation of bold, kingdom-minded leaders who transform their campuses and communities." %}</p></article></div>
+          <div class="col-md-6"><article class="icon-card"><i class="bi bi-rocket-takeoff"></i><h3>{% content_block "about.mission.title" "Our Mission" %}</h3><p>{% content_block "about.mission.copy" "To ignite a relentless passion for Christ through deep fellowship, unapologetic truth, and empowered living." %}</p></article></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">{% content_block "about.dna.eyebrow" "The Pulse DNA" %}</p>
+      <h2 class="section-title">{% content_block "about.dna.title" "The culture we carry." %}</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-xl-3"><article class="feature-card"><span>01</span><h3>Fervor</h3><p>Unapologetic passion for God's presence. We do not do lukewarm.</p></article></div>
+      <div class="col-md-6 col-xl-3"><article class="feature-card"><span>02</span><h3>Family</h3><p>Deep, authentic community. You belong here before you even believe.</p></article></div>
+      <div class="col-md-6 col-xl-3"><article class="feature-card"><span>03</span><h3>Truth</h3><p>Rooted in the Word. We seek biblical clarity in a confused culture.</p></article></div>
+      <div class="col-md-6 col-xl-3"><article class="feature-card"><span>04</span><h3>Impact</h3><p>Empowered to influence. We are leaders sent to shift campus atmospheres.</p></article></div>
+    </div>
+  </div>
+</section>
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">{% content_block "about.stewards.eyebrow" "The Stewards" %}</p>
+      <h2 class="section-title">{% content_block "about.stewards.title" "Meet the voices leading the charge." %}</h2>
+    </div>
+    <div class="portrait-grid">
+      {% for steward in stewards %}
+        <a class="portrait-link" href="{% url 'core:leader_profile' steward.slug %}">
+          <img src="{{ steward.photo_url }}" alt="{{ steward.role }} {{ steward.name }}">
+          <span>{{ steward.role }}</span>
+          <strong>{{ steward.name }}</strong>
+          <em>View details <i class="bi bi-arrow-right"></i></em>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="leaders-more-action">
+      <a class="btn btn-outline-light" href="{% url 'core:ministry_leaders' %}">More of our leaders <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+<section class="section-pad cta-band">
+  <div class="container-fluid px-lg-5 text-center">
+    <p class="eyebrow">{% content_block "about.cta.eyebrow" "Take Your Place" %}</p>
+    <h2 class="section-title">{% content_block "about.cta.title" "Don't just watch. Join the movement." %}</h2>
+    <a class="btn btn-gold btn-lg mt-4" href="{% url 'core:join' %}">Join the Family <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,657 @@
+from django.conf import settings as django_settings
+from django.db import DatabaseError
+from django.db.models import Q
+from django.contrib import messages
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.templatetags.static import static
+from django.utils import timezone
+from django.utils.text import slugify
+
+from alumni.forms import AlumniNetworkForm
+from alumni.models import AlumniProfile
+from devotions.models import Devotional
+from events.models import Event
+from gallery.models import GalleryItem
+from leadership.models import Leader
+from ministries.models import Ministry
+from testimonies.models import Testimony
+
+from .birthday_delivery import forward_birthday_gift
+from .forms import BirthdayGiftForm, ContactMessageForm, JoinRequestForm, MerchandiseOrderForm
+from .birthday_emails import send_birthday_emails_for_today
+from .models import BirthdayCelebrant, ContentBlock, GameScore, MerchandiseItem, PulseItem, SiteSetting
+
+
+# Fallback profiles used before real Leader records are added in the dashboard.
+# When dashboard Leader records exist, steward_profiles() maps those records
+# into this same dictionary shape so templates do not need separate branches.
+DEFAULT_STEWARDS = [
+    {
+        "slug": "david-o",
+        "name": "David O.",
+        "full_name": "David Oluwaseun",
+        "role": "Visionary Lead",
+        "photo_url": static("img/stitch/about-campus-pulse-4.png"),
+        "bio": "David helps carry the vision of Campus Pulse, guiding students toward bold faith, service, and kingdom impact on campus.",
+        "responsibilities": ["Vision casting", "Leadership oversight", "Campus strategy", "Student discipleship"],
+    },
+    {
+        "slug": "sarah-m",
+        "name": "Sarah M.",
+        "full_name": "Sarah M.",
+        "role": "Campus Pastor",
+        "photo_url": static("img/stitch/about-campus-pulse-5.png"),
+        "bio": "Sarah shepherds students with care, prayer, and practical support so no one walks the campus journey alone.",
+        "responsibilities": ["Pastoral care", "Prayer support", "Student follow-up", "New member care"],
+    },
+    {
+        "slug": "elijah-k",
+        "name": "Elijah K.",
+        "full_name": "Elijah K.",
+        "role": "Worship Director",
+        "photo_url": static("img/stitch/about-campus-pulse-6.png"),
+        "bio": "Elijah leads the worship expression of the movement, helping students encounter God through music, excellence, and surrender.",
+        "responsibilities": ["Worship team leadership", "Rehearsals", "Service flow", "Creative direction"],
+    },
+    {
+        "slug": "joy-n",
+        "name": "Joy N.",
+        "full_name": "Joy N.",
+        "role": "Creative Director",
+        "photo_url": static("img/stitch/about-campus-pulse-7.png"),
+        "bio": "Joy shapes the creative voice of Campus Pulse through storytelling, media, design, and moments that help the movement be seen clearly.",
+        "responsibilities": ["Media direction", "Visual storytelling", "Content planning", "Creative team care"],
+    },
+]
+
+# The About page steward strip is intentionally curated by person, not by role.
+# Keep this order in sync with the public-facing ministry hierarchy requested by the team.
+ABOUT_STEWARD_NAME_ORDER = [
+    ("kevin",),
+    ("gift",),
+    ("branch",),
+    ("hellen",),
+    ("alvin",),
+    ("mutazi", "mutabazi"),
+]
+
+PULSE_BLOG_POSTS = [
+    {
+        "slug": "welcome-september",
+        "category": "Blog Update",
+        "title": "Welcome to September",
+        "excerpt": "A new month for connection, growth, worship, and family.",
+        "image": static("img/posters/welcome-september-2026.jpeg"),
+        "author": "Campus Pulse Team",
+        "read_time": "4 min read",
+        "body": (
+            "September is more than another page on the calendar for Campus Pulse. It is a fresh invitation to gather, grow, serve, and carry the presence of God into ordinary campus life.\n\n"
+            "This month, we are leaning into connection: welcoming new students, strengthening friendships, making room for ministry teams to serve with joy, and helping every student find a place in the family.\n\n"
+            "As the semester moves, stay close to the Pulse. Watch for fellowship updates, ministry moments, devotionals, dance class, prayer gatherings, and opportunities to serve. You are not just invited to attend; you are invited to belong."
+        ),
+        "memory_intro": "A few simple memories from the month we are stepping into together.",
+        "memory_photos": [
+            {"image": static("img/posters/welcome-september-2026.jpeg"), "caption": "Welcome to September"},
+            {"image": static("img/posters/freshers-picnic-2026.jpg"), "caption": "Freshers picnic invitation"},
+            {"image": static("img/posters/dance-class-2026.jpeg"), "caption": "Dance class opening"},
+        ],
+        "memory_videos": [
+            {"title": "September welcome recap", "url": "", "thumbnail": static("img/posters/welcome-september-2026.jpeg")},
+            {"title": "Family moments", "url": "", "thumbnail": static("img/stitch/campus-pulse-home-2.png")},
+        ],
+    },
+    {
+        "slug": "mission-week-story",
+        "category": "Mission Story",
+        "title": "Mission Week: Why We Go",
+        "excerpt": "What Mission Week means, what God did, and how students are learning to serve beyond the room.",
+        "image": static("img/stitch/events-campus-pulse-3.png"),
+        "author": "Campus Pulse Outreach",
+        "read_time": "5 min read",
+        "body": (
+            "Mission Week is one of the ways Campus Pulse remembers that ministry does not end when the service closes. We pray, serve, speak, listen, and step into the real spaces where students need hope.\n\n"
+            "During Mission Week, the family moves together through outreach, prayer walks, gospel conversations, practical service, and moments of encouragement. It trains students to carry compassion with courage and truth with love.\n\n"
+            "Every semester, Mission Week gives us a rhythm of obedience. We look back at what God has done, prepare for what is ahead, and welcome every willing student to participate in the work of reaching people with Christ."
+        ),
+        "memory_intro": "These memories help the story feel real, not just announced.",
+        "memory_photos": [
+            {"image": static("img/stitch/events-campus-pulse-3.png"), "caption": "Campus outreach"},
+            {"image": static("img/stitch/events-campus-pulse-4.png"), "caption": "Prayer and fellowship"},
+            {"image": static("img/stitch/events-campus-pulse-5.png"), "caption": "Serving together"},
+        ],
+        "memory_videos": [
+            {"title": "Mission Week highlights", "url": "", "thumbnail": static("img/stitch/events-campus-pulse-3.png")},
+            {"title": "Prayer walk moments", "url": "", "thumbnail": static("img/stitch/events-campus-pulse-4.png")},
+        ],
+    },
+    {
+        "slug": "ministry-stories",
+        "category": "Ministry Stories",
+        "title": "Life Inside the Departments",
+        "excerpt": "Stories from dance, worship, hospitality, prayer, media, outreach, and leadership teams.",
+        "image": static("img/stitch/ministries-campus-pulse-3.png"),
+        "author": "Campus Pulse Ministries",
+        "read_time": "6 min read",
+        "body": (
+            "Campus Pulse is one family with many serving hands. Every department carries a different expression of the same heartbeat: worship, discipleship, welcome, prayer, creativity, care, and leadership.\n\n"
+            "Dance helps students express worship through movement. Worship leads the room into surrender. Hospitality makes people feel seen. Media preserves the story. Outreach takes the family beyond itself. Leadership keeps the vision steady.\n\n"
+            "These ministry stories help students understand where they can serve, grow, and belong. Your gift has a place here, and your service can become part of someone else's testimony."
+        ),
+        "memory_intro": "A look at the people, teams, and quiet work behind the ministry.",
+        "memory_photos": [
+            {"image": static("img/stitch/ministries-campus-pulse-1.png"), "caption": "Serving through movement"},
+            {"image": static("img/stitch/ministries-campus-pulse-2.png"), "caption": "Prayer before ministry"},
+            {"image": static("img/stitch/ministries-campus-pulse-3.png"), "caption": "Media and storytelling"},
+        ],
+        "memory_videos": [
+            {"title": "Ministry team moments", "url": "", "thumbnail": static("img/stitch/ministries-campus-pulse-1.png")},
+            {"title": "Behind the service", "url": "", "thumbnail": static("img/stitch/ministries-campus-pulse-2.png")},
+        ],
+    },
+]
+
+
+def is_direct_video_url(url):
+    return (url or "").lower().split("?", 1)[0].endswith((".mp4", ".webm", ".ogg", ".mov", ".m4v"))
+
+
+def pulse_blog_posts():
+    posts = []
+    for post in PULSE_BLOG_POSTS:
+        key = f"pulse.blog.{post['slug']}"
+        body = ContentBlock.value_for(f"{key}.body", post["body"])
+        memory_photos = []
+        for index, photo in enumerate(post.get("memory_photos", []), start=1):
+            image = ContentBlock.value_for(f"{key}.memory_photo_{index}.image", photo["image"])
+            caption = ContentBlock.value_for(f"{key}.memory_photo_{index}.caption", photo["caption"])
+            if image:
+                memory_photos.append({"image": image, "caption": caption})
+        memory_videos = []
+        for index, video in enumerate(post.get("memory_videos", []), start=1):
+            url = ContentBlock.value_for(f"{key}.memory_video_{index}.url", video["url"])
+            title = ContentBlock.value_for(f"{key}.memory_video_{index}.title", video["title"])
+            thumbnail = ContentBlock.value_for(f"{key}.memory_video_{index}.thumbnail", video["thumbnail"])
+            if url:
+                memory_videos.append(
+                    {
+                        "url": url,
+                        "title": title,
+                        "thumbnail": thumbnail,
+                        "is_direct": is_direct_video_url(url),
+                    }
+                )
+        posts.append(
+            {
+                **post,
+                "category": ContentBlock.value_for(f"{key}.category", post["category"]),
+                "title": ContentBlock.value_for(f"{key}.title", post["title"]),
+                "excerpt": ContentBlock.value_for(f"{key}.excerpt", post["excerpt"]),
+                "image": ContentBlock.value_for(f"{key}.image", post["image"]),
+                "author": ContentBlock.value_for(f"{key}.author", post["author"]),
+                "read_time": ContentBlock.value_for(f"{key}.read_time", post["read_time"]),
+                "body": body,
+                "paragraphs": [paragraph.strip() for paragraph in body.split("\n\n") if paragraph.strip()],
+                "memory_intro": ContentBlock.value_for(f"{key}.memory_intro", post["memory_intro"]),
+                "memory_photos": memory_photos,
+                "memory_videos": memory_videos,
+            }
+        )
+    return posts
+
+
+def profile_from_leader(leader, fallback_image="img/stitch/about-campus-pulse-4.png"):
+    """Map a Leader record into the public profile shape used by templates."""
+    return {
+        "slug": slugify(leader.name),
+        "name": leader.name,
+        "full_name": leader.name,
+        "role": leader.get_role_display(),
+        "photo_url": leader.photo_src or static(fallback_image),
+        "bio": leader.biography
+        or f"{leader.name} serves Campus Pulse as {leader.get_role_display()}, helping students connect, grow, and serve.",
+        "responsibilities": [
+            item.strip()
+            for item in (leader.responsibilities or "Student care\nMinistry leadership\nCampus follow-up").splitlines()
+            if item.strip()
+        ],
+        "phone": leader.phone,
+        "whatsapp": leader.whatsapp,
+        "whatsapp_digits": "".join(character for character in leader.whatsapp if character.isdigit()),
+        "email": leader.email,
+        "academic_year": leader.academic_year,
+    }
+
+
+def about_steward_profiles():
+    """Return the six curated people shown on the About page steward strip."""
+    leaders = list(Leader.objects.filter(current=True).order_by("display_order", "name"))
+    selected = []
+    used_ids = set()
+    for aliases in ABOUT_STEWARD_NAME_ORDER:
+        leader = next(
+            (
+                item
+                for item in leaders
+                if item.pk not in used_ids and any(alias in item.name.lower() for alias in aliases)
+            ),
+            None,
+        )
+        if leader:
+            selected.append(profile_from_leader(leader))
+            used_ids.add(leader.pk)
+    return selected or DEFAULT_STEWARDS
+
+
+def steward_profiles():
+    """Return dashboard leaders when available, otherwise Stitch-style fallback profiles."""
+    leaders = list(Leader.objects.filter(current=True)[:8])
+    if leaders:
+        return [profile_from_leader(leader) for leader in leaders]
+    return DEFAULT_STEWARDS
+
+
+def leader_profiles(limit=None):
+    """Return every current dashboard leader in the same shape used by public templates."""
+    queryset = Leader.objects.filter(current=True)
+    if limit:
+        queryset = queryset[:limit]
+    leaders = list(queryset)
+    if not leaders:
+        return DEFAULT_STEWARDS[:limit] if limit else DEFAULT_STEWARDS
+    # Keep public contact links resilient even if dashboard numbers include spaces, +, or dashes.
+    return [profile_from_leader(leader, "img/stitch/leadership-campus-pulse-1.png") for leader in leaders]
+
+
+def home(request):
+    """Homepage with editable Pulse items, ministries, events, and featured content."""
+    settings = SiteSetting.load()
+    today = timezone.localdate()
+    birthday_filter = {
+        "is_active": True,
+        "birth_date__month": today.month,
+        "birth_date__day": today.day,
+    }
+    posted_form = request.POST.get("form_name") if request.method == "POST" else ""
+    merch_form = MerchandiseOrderForm(request.POST if posted_form == "merch_order" else None)
+    birthday_form = BirthdayGiftForm(request.POST if posted_form == "birthday_gift" else None)
+    birthday_form.fields["celebrant"].queryset = BirthdayCelebrant.objects.filter(**birthday_filter)
+    if request.method == "POST" and request.POST.get("form_name") == "merch_order" and merch_form.is_valid():
+        merch_form.save()
+        messages.success(request, "Your merch booking has been received. The Campus Pulse team will contact you soon.")
+        return redirect("core:home")
+    if request.method == "POST" and request.POST.get("form_name") == "birthday_gift":
+        try:
+            if birthday_form.is_valid():
+                gift = birthday_form.save()
+                forward_birthday_gift(gift)
+                messages.success(request, "Your birthday celebration has been sent and saved for Campus Pulse follow-up.")
+                return redirect("core:home")
+        except DatabaseError:
+            birthday_form = None
+            messages.error(request, "Birthday celebrations are being prepared. Please try again shortly.")
+
+    pulse_items = PulseItem.objects.filter(is_active=True)[:4]
+    dance_ministry = Ministry.objects.filter(is_active=True, name__icontains="dance").first()
+    events = (
+        Event.objects.filter(status__in=["upcoming", "registration_open"], event_type__in=["bonfire", "festival", "fellowship", "worship"])
+        .order_by("date")[:3]
+    )
+    merch_items = MerchandiseItem.objects.filter(is_active=True)[:6]
+    try:
+        birthday_celebrants = list(BirthdayCelebrant.objects.filter(**birthday_filter)[:6])
+        if not birthday_celebrants:
+            birthday_form = None
+    except DatabaseError:
+        birthday_celebrants = []
+        birthday_form = None
+    featured_event = (
+        Event.objects.filter(
+            status__in=["upcoming", "registration_open"],
+            event_type__in=["bonfire", "festival", "fellowship", "worship"],
+            featured_event=True,
+        )
+        .order_by("date")
+        .first()
+        or events.first()
+    )
+    featured_devotional = Devotional.objects.filter(status="published", featured=True).first()
+    featured_testimony = Testimony.objects.filter(approved=True, featured=True).first()
+    return render(
+        request,
+        "core/home.html",
+        {
+            "settings": settings,
+            "pulse_items": pulse_items,
+            "dance_ministry": dance_ministry,
+            "events": events,
+            "featured_event": featured_event,
+            "featured_devotional": featured_devotional,
+            "featured_testimony": featured_testimony,
+            "merch_items": merch_items,
+            "merch_form": merch_form,
+            "birthday_celebrants": birthday_celebrants,
+            "birthday_form": birthday_form,
+            "blog_posts": pulse_blog_posts(),
+        },
+    )
+
+
+@require_GET
+def birthday_email_cron(request):
+    """Protected Vercel Cron endpoint for automatic birthday celebration emails."""
+    expected_secret = getattr(django_settings, "CRON_SECRET", "")
+    auth_header = request.headers.get("Authorization", "")
+    is_authorized = bool(expected_secret and auth_header == f"Bearer {expected_secret}")
+    if not django_settings.DEBUG and not is_authorized:
+        return JsonResponse({"ok": False, "error": "Unauthorized birthday email cron request."}, status=401)
+
+    result = send_birthday_emails_for_today()
+    return JsonResponse({"ok": True, **result})
+
+
+def about(request):
+    return render(request, "core/about.html", {"stewards": about_steward_profiles()})
+
+
+def leadership(request):
+    leaders = Leader.objects.filter(current=True)
+    return render(request, "core/leadership.html", {"leaders": leaders, "stewards": steward_profiles()})
+
+
+def alumni(request):
+    """Alumni hub with public registration and dashboard-managed profiles."""
+    form = AlumniNetworkForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            "Your alumni network details have been received. The Campus Pulse team will review and follow up soon.",
+        )
+        return redirect("core:alumni")
+
+    public_profiles = AlumniProfile.objects.filter(public_profile_consent=True)
+    featured_alumnus = public_profiles.filter(featured_alumni=True).first() or public_profiles.first()
+    legacy_profiles = public_profiles.exclude(pk=featured_alumnus.pk)[:12] if featured_alumnus else public_profiles[:12]
+    legacy_years = sorted(
+        {profile.graduation_year for profile in legacy_profiles if profile.graduation_year},
+        reverse=True,
+    )
+    alumni_gallery_items = GalleryItem.objects.filter(category="alumni").exclude(photo_url="", photo="")[:8]
+    alumni_events = Event.objects.filter(
+        Q(title__icontains="alumni")
+        | Q(title__icontains="reunion")
+        | Q(title__icontains="homecoming")
+        | Q(title__icontains="career")
+    ).exclude(status="cancelled")[:4]
+
+    return render(
+        request,
+        "core/alumni.html",
+        {
+            "alumni_form": form,
+            "featured_alumnus": featured_alumnus,
+            "legacy_profiles": legacy_profiles,
+            "legacy_years": legacy_years,
+            "alumni_gallery_items": alumni_gallery_items,
+            "alumni_events": alumni_events,
+        },
+    )
+
+
+def ministry_leaders(request):
+    """Full ministry leadership page linked from the About stewards section."""
+    ministries = Ministry.objects.filter(is_active=True).exclude(coordinator="").order_by("name")
+    return render(
+        request,
+        "core/ministry_leaders.html",
+        {
+            "leaders": leader_profiles(),
+            "ministries": ministries,
+        },
+    )
+
+
+def leader_profile(request, slug):
+    """Leader detail page with WhatsApp, direct call, email, and office fallback contact actions."""
+    profile = next((item for item in steward_profiles() if item["slug"] == slug), None)
+    if profile is None:
+        return render(request, "errors/404.html", status=404)
+
+    settings = SiteSetting.load()
+    # Personal contact buttons use only the steward's own fields. Office
+    # fallbacks remain separate so every leader can keep distinct contacts.
+    phone = profile.get("phone")
+    whatsapp = profile.get("whatsapp")
+    email = profile.get("email")
+    whatsapp_digits = "".join(character for character in whatsapp if character.isdigit()) if whatsapp else ""
+    office_phone = settings.phone
+    office_whatsapp = settings.whatsapp or settings.phone
+    office_whatsapp_digits = "".join(character for character in office_whatsapp if character.isdigit()) if office_whatsapp else ""
+    return render(
+        request,
+        "core/leader_profile.html",
+        {
+            "profile": profile,
+            "phone": phone,
+            "whatsapp_digits": whatsapp_digits,
+            "email": email,
+            "office_phone": office_phone,
+            "office_whatsapp_digits": office_whatsapp_digits,
+        },
+    )
+
+
+
+@require_GET
+def bible_passage(request):
+    """Fetch a public/open Bible passage for the online reader."""
+    import json
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    reference = request.GET.get("reference", "John 3").strip()
+    translation = request.GET.get("translation", "kjv").strip().lower() or "kjv"
+    if not reference:
+        return JsonResponse({"error": "Enter a Bible reference."}, status=400)
+
+    query = urllib.parse.quote(reference)
+    params = urllib.parse.urlencode(
+        {
+            "translation": translation,
+            "single_chapter_book_matching": "indifferent",
+        }
+    )
+    url = f"https://bible-api.com/{query}?{params}"
+    req = urllib.request.Request(url, headers={"User-Agent": "CampusPulseBibleReader/1.0"})
+
+    try:
+        with urllib.request.urlopen(req, timeout=12) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        try:
+            payload = json.loads(exc.read().decode("utf-8"))
+        except Exception:
+            payload = {"error": "Passage not found."}
+        return JsonResponse(payload, status=exc.code)
+    except Exception:
+        return JsonResponse({"error": "Bible passage service is unavailable right now."}, status=503)
+
+    return JsonResponse(payload)
+
+def simple_page(request, template_name="core/simple_page.html", title="Campus Pulse"):
+    return render(request, template_name, {"title": title})
+
+
+def the_pulse(request):
+    return render(request, "core/the_pulse.html", {"title": "The Pulse", "blog_posts": pulse_blog_posts()})
+
+
+def pulse_blog_detail(request, slug):
+    post = next((item for item in pulse_blog_posts() if item["slug"] == slug), None)
+    if not post:
+        return render(request, "errors/404.html", status=404)
+    related_posts = [item for item in pulse_blog_posts() if item["slug"] != slug][:3]
+    return render(request, "core/pulse_blog_detail.html", {"post": post, "related_posts": related_posts})
+
+
+@ensure_csrf_cookie
+def games(request):
+    """Website-only games hub with dashboard-monitored top scores."""
+    top_scores = GameScore.objects.filter(is_public=True)[:10]
+    return render(request, "core/games.html", {"title": "Games", "top_scores": top_scores})
+
+
+@require_POST
+def game_score_submit(request):
+    """Store completed game scores so admins can monitor and reward winners."""
+    try:
+        score = int(request.POST.get("score", 0))
+        streak = int(request.POST.get("streak", 0))
+        questions_answered = int(request.POST.get("questions_answered", 0))
+        duration_seconds = int(request.POST.get("duration_seconds", 0))
+    except (TypeError, ValueError):
+        return JsonResponse({"ok": False, "error": "Invalid score data."}, status=400)
+
+    allowed_games = {choice[0] for choice in GameScore.GAME_CHOICES}
+    allowed_end_reasons = {choice[0] for choice in GameScore.END_REASON_CHOICES}
+    game = request.POST.get("game", "verse_rush")
+    ended_reason = request.POST.get("ended_reason", "completed")
+    if game not in allowed_games:
+        return JsonResponse({"ok": False, "error": "Unknown game."}, status=400)
+    if ended_reason not in allowed_end_reasons:
+        ended_reason = "completed"
+
+    player_name = (request.POST.get("player_name") or "Campus Pulser").strip()[:80]
+    attempt_id = (request.POST.get("attempt_id") or "").strip()[:80] or None
+    score = max(0, min(score, 20000))
+    streak = max(0, min(streak, 100))
+    questions_answered = max(0, min(questions_answered, 100))
+    duration_seconds = max(0, min(duration_seconds, 900))
+
+    defaults = {
+        "game": game,
+        "player_name": player_name,
+        "score": score,
+        "streak": streak,
+        "questions_answered": questions_answered,
+        "duration_seconds": duration_seconds,
+        "ended_reason": ended_reason,
+    }
+    if attempt_id:
+        score_record, created = GameScore.objects.get_or_create(attempt_id=attempt_id, defaults=defaults)
+        if not created:
+            score_record.game = game
+            score_record.player_name = player_name
+            score_record.score = max(score_record.score, score)
+            score_record.streak = max(score_record.streak, streak)
+            score_record.questions_answered = max(score_record.questions_answered, questions_answered)
+            score_record.duration_seconds = max(score_record.duration_seconds, duration_seconds)
+            score_record.ended_reason = ended_reason
+            score_record.save(
+                update_fields=[
+                    "game",
+                    "player_name",
+                    "score",
+                    "streak",
+                    "questions_answered",
+                    "duration_seconds",
+                    "ended_reason",
+                    "updated_at",
+                ]
+            )
+    else:
+        score_record = GameScore.objects.create(**defaults)
+
+    top_scores = list(
+        GameScore.objects.filter(is_public=True).values(
+            "game",
+            "player_name",
+            "score",
+            "streak",
+            "ended_reason",
+            "reward_status",
+        )[:10]
+    )
+    return JsonResponse(
+        {
+            "ok": True,
+            "id": score_record.pk,
+            "message": "Score saved for dashboard review.",
+            "leaderboard": top_scores,
+        }
+    )
+
+
+def devotions(request):
+    """Devotions landing page with the current featured devotion from the dashboard."""
+    featured_devotional = Devotional.objects.filter(status="published", featured=True).first()
+    recent_devotions = Devotional.objects.filter(status="published").exclude(
+        pk=featured_devotional.pk if featured_devotional else None
+    )[:4]
+    return render(
+        request,
+        "core/devotions.html",
+        {
+            "title": "Devotions",
+            "featured_devotional": featured_devotional,
+            "recent_devotions": recent_devotions,
+        },
+    )
+
+
+def devotional_detail(request, slug):
+    """Show the exact published devotion selected from the homepage or devotions list."""
+    devotional = get_object_or_404(Devotional, slug=slug, status="published")
+    related_devotions = Devotional.objects.filter(status="published").exclude(pk=devotional.pk)[:3]
+    return render(
+        request,
+        "core/devotional_detail.html",
+        {"devotional": devotional, "related_devotions": related_devotions},
+    )
+
+
+def gallery(request):
+    gallery_items = GalleryItem.objects.exclude(photo_url="", photo="")[:12]
+    return render(request, "core/gallery.html", {"title": "Gallery", "gallery_items": gallery_items})
+
+
+def join(request):
+    form = JoinRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Your join request has been received. A Campus Pulse steward will contact you soon.")
+        return redirect("core:join")
+    return render(request, "core/join.html", {"form": form})
+
+
+def contact(request):
+    settings = SiteSetting.load()
+    office_whatsapp = settings.whatsapp or settings.phone
+    office_whatsapp_digits = "".join(character for character in office_whatsapp if character.isdigit()) if office_whatsapp else ""
+    form = ContactMessageForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Message sent. The Campus Pulse team will follow up with you soon.")
+        return redirect("core:contact")
+    return render(
+        request,
+        "core/contact.html",
+        {"form": form, "title": "Contact", "office_whatsapp_digits": office_whatsapp_digits},
+    )
+
+
+def search(request):
+    query = request.GET.get("q", "").strip()
+    results = {}
+    if query:
+        results = {
+            "events": Event.objects.filter(Q(title__icontains=query) | Q(short_description__icontains=query))[:8],
+            "ministries": Ministry.objects.filter(Q(name__icontains=query) | Q(description__icontains=query))[:8],
+            "devotions": Devotional.objects.filter(Q(title__icontains=query) | Q(content__icontains=query), status="published")[:8],
+            "testimonies": Testimony.objects.filter(Q(title__icontains=query) | Q(testimony__icontains=query), approved=True)[:8],
+        }
+    return render(request, "core/search.html", {"query": query, "results": results})

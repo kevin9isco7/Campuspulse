@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mode }} {{ section.title }} - Secretary{% endblock %}
+
+{% block content %}
+<section class="secretary-shell">
+  {% include "secretary/partials/sidebar.html" %}
+  <main class="secretary-main">
+    <div class="secretary-heading">
+      <div>
+        <p class="eyebrow">{{ mode }}</p>
+        <h2>{{ section.title }}</h2>
+      </div>
+      <a class="secretary-btn ghost" href="{% url 'secretary:section_list' section.slug %}">Back</a>
+    </div>
+    <form method="post" class="secretary-edit-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="dashboard-field {% if field.field.widget.input_type == 'textarea' %}wide-field{% endif %}">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button class="secretary-btn" type="submit">Save record</button>
+    </form>
+  </main>
+</section>
+{% endblock %}

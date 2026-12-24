@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Games - Campus Pulse{% endblock %}
+{% block description %}Play competitive Campus Pulse web-only mind games, earn points, and climb the leaderboard.{% endblock %}
+
+{% block content %}
+<section class="games-hero">
+  <div class="container-fluid px-lg-5">
+    <div class="games-hero-grid">
+      <div>
+        <p class="eyebrow">Campus Pulse Games</p>
+        <h1>Think fast. Stay honest. Rank higher.</h1>
+        <p>Six web-only competitive games for Bible memory, focus, logic, puzzles, and mission strategy. Every attempt gets a fresh mix, and each device rests for 2 hours after a round.</p>
+        <div class="games-hero-actions">
+          <a class="btn btn-gold btn-lg" href="#game-arena">Choose Game <i class="bi bi-controller"></i></a>
+          <a class="btn btn-outline-light btn-lg" href="#leaderboard">Leaderboard <i class="bi bi-trophy"></i></a>
+        </div>
+      </div>
+      <div class="games-score-card">
+        <span>Competition Rule</span>
+        <strong>No tab hopping</strong>
+        <p>Each round is generated differently. After a round ends, or if a player leaves mid-game, that device cannot play again for 2 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="game-arena" class="section-pad games-section">
+  <div class="container-fluid px-lg-5">
+    <div class="game-picker-grid" aria-label="Choose a Campus Pulse game">
+      <button class="game-picker-card active" type="button" data-game-select="verse_rush">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <span>Game 01</span>
+        <strong>Verse Rush</strong>
+        <em>Hard Bible speed quiz</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="memory_chain">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+        <span>Game 02</span>
+        <strong>Memory Chain</strong>
+        <em>Repeat the growing pattern</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="scripture_cipher">
+        <i class="bi bi-puzzle-fill"></i>
+        <span>Game 03</span>
+        <strong>Scripture Cipher</strong>
+        <em>Decode scrambled verses</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="mission_logic">
+        <i class="bi bi-diagram-3-fill"></i>
+        <span>Game 04</span>
+        <strong>Mission Logic</strong>
+        <em>Solve ministry strategy puzzles</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="pulse_grid">
+        <i class="bi bi-columns-gap"></i>
+        <span>Game 05</span>
+        <strong>Pulse Grid</strong>
+        <em>Arrange the correct sequence</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="word_lock">
+        <i class="bi bi-key-fill"></i>
+        <span>Game 06</span>
+        <strong>Word Lock</strong>
+        <em>Build the hidden answer</em>
+      </button>
+    </div>
+
+    <div class="games-board" data-game-root data-score-submit-url="{% url 'core:game_score_submit' %}">
+      <aside class="games-panel">
+        <p class="eyebrow" data-game-label>Game 01</p>
+        <h2 data-game-title>Verse Rush</h2>
+        <p data-game-description>Answer hard Bible and Campus Pulse questions before time runs out. Speed and streaks matter.</p>
+        <label for="player-name">Player name</label>
+        <input id="player-name" class="form-control" type="text" maxlength="40" value="Campus Pulser" data-player-name>
+        <div class="game-rule-box">
+          <i class="bi bi-shield-lock"></i>
+          <span data-game-rule>Live rounds auto-save. After one attempt, this device rests for 2 hours.</span>
+        </div>
+        <button class="btn btn-gold w-100" type="button" data-game-start>Start Round <i class="bi bi-play-fill"></i></button>
+        <p class="game-auto-save-note">No reporting needed. The system saves your score automatically.</p>
+      </aside>
+
+      <main class="game-stage">
+        <div class="game-stat-row">
+          <article><span>Score</span><strong data-game-score>0</strong></article>
+          <article><span>Streak</span><strong data-game-streak>0</strong></article>
+          <article><span>Time</span><strong><b data-game-time>0</b>s</strong></article>
+          <article><span>Progress</span><strong><b data-game-index>0</b>/<b data-game-total>0</b></strong></article>
+        </div>
+
+        <div class="question-card" data-game-stage>
+          <span data-game-category>Ready</span>
+          <h3 data-game-question>Choose a game and press Start Round.</h3>
+          <div class="answer-grid" data-game-answers></div>
+          <p class="game-feedback" data-game-feedback>Scores auto-save to the dashboard for reward review.</p>
+        </div>
+      </main>
+
+      <aside id="leaderboard" class="games-panel leaderboard-panel">
+        <p class="eyebrow">Competition Board</p>
+        <h2>Leaderboard</h2>
+        <div class="leaderboard-list" data-game-leaderboard>
+          {% for score in top_scores %}
+            <div class="leaderboard-row">
+              <span>{{ forloop.counter }}</span>
+              <strong>{{ score.player_name }}</strong>
+              <em>{{ score.score }} pts</em>
+            </div>
+          {% empty %}
+            <p class="muted-copy">No players ranked yet.</p>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/games.js' %}?v=20260814f"></script>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Treasury Dashboard - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="treasury-shell">
+  {% include "treasury/partials/sidebar.html" %}
+  <main class="treasury-main">
+    <div class="treasury-hero">
+      <p class="eyebrow">Treasury Dashboard</p>
+      <h2>Money in order. Ministry with trust.</h2>
+      <p>Track event budgets, meeting collections, giving, store money, spending, and remaining balances from one private place.</p>
+    </div>
+
+    <div class="treasury-stat-grid">
+      <article><span>Total collected</span><strong>UGX {{ income }}</strong></article>
+      <article><span>Total spent</span><strong>UGX {{ expenses }}</strong></article>
+      <article><span>Remaining balance</span><strong>UGX {{ balance }}</strong></article>
+      <article><span>Approved spending</span><strong>UGX {{ budgeted }}</strong></article>
+      <article><span>Pending income</span><strong>UGX {{ pending_income }}</strong></article>
+      <article><span>Pending expenses</span><strong>UGX {{ pending_expenses }}</strong></article>
+    </div>
+
+    <section class="treasury-panel treasury-accountability-panel">
+      <div class="treasury-panel-head">
+        <div>
+          <p class="eyebrow">Accountability totals</p>
+          <h3>Collected, spent, and remaining by area</h3>
+        </div>
+        <a href="{% url 'treasury:section_list' 'transactions' %}">Record money</a>
+      </div>
+      <div class="treasury-category-grid">
+        {% for card in category_cards %}
+          <article>
+            <span>{{ card.label }}</span>
+            <strong>UGX {{ card.balance }}</strong>
+            <dl>
+              <div><dt>Planned</dt><dd>UGX {{ card.planned }}</dd></div>
+              <div><dt>Approved spend</dt><dd>UGX {{ card.approved }}</dd></div>
+              <div><dt>Collected</dt><dd>UGX {{ card.collected }}</dd></div>
+              <div><dt>Spent</dt><dd>UGX {{ card.spent }}</dd></div>
+            </dl>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="treasury-grid-two">
+      <article class="treasury-panel">
+        <div class="treasury-panel-head">
+          <div>
+            <p class="eyebrow">Events</p>
+            <h3>Event money summary</h3>
+          </div>
+          <a href="{% url 'treasury:section_list' 'budgets' %}">Event budgets</a>
+        </div>
+        {% for item in event_rows %}
+          <div class="treasury-money-row">
+            <div>
+              <strong>{{ item.title }}</strong>
+              <span>Budget UGX {{ item.budget }}</span>
+            </div>
+            <dl>
+              <div><dt>Received</dt><dd>UGX {{ item.collected }}</dd></div>
+              <div><dt>Spent</dt><dd>UGX {{ item.spent }}</dd></div>
+              <div><dt>Balance</dt><dd>UGX {{ item.balance }}</dd></div>
+            </dl>
+          </div>
+        {% empty %}
+          <p class="muted-copy">No event money has been recorded yet. Add event budgets and event transactions to see bonfire, mission week, colour festival, and other event totals here.</p>
+        {% endfor %}
+      </article>
+      <article class="treasury-panel">
+        <div class="treasury-panel-head">
+          <div>
+            <p class="eyebrow">Meetings</p>
+            <h3>Daily meeting and practice collections</h3>
+          </div>
+          <a href="{% url 'treasury:section_list' 'transactions' %}">Add collection</a>
+        </div>
+        {% for item in meeting_rows %}
+          <div class="treasury-money-row">
+            <div>
+              <strong>{{ item.date }}</strong>
+              <span>{{ item.note }}</span>
+            </div>
+            <dl>
+              <div><dt>Collected</dt><dd>UGX {{ item.collected }}</dd></div>
+              <div><dt>Spent</dt><dd>UGX {{ item.spent }}</dd></div>
+              <div><dt>Balance</dt><dd>UGX {{ item.balance }}</dd></div>
+            </dl>
+          </div>
+        {% empty %}
+          <p class="muted-copy">No meeting or practice collections recorded yet. If no money is collected on a meeting day, add a confirmed meeting income record with amount 0 so the system keeps that day visible.</p>
+        {% endfor %}
+      </article>
+    </div>
+
+    <section class="treasury-panel">
+      <div class="treasury-panel-head">
+        <div>
+          <p class="eyebrow">Store</p>
+          <h3>Hoodies, jumpers, shirts, and ministry wear</h3>
+        </div>
+        <a href="{% url 'treasury:section_list' 'store-bookings' %}">Store bookings</a>
+      </div>
+      <div class="treasury-category-grid compact">
+        <article><span>Total order value</span><strong>UGX {{ store_expected }}</strong></article>
+        <article class="money-pending"><span>Pending / unpaid</span><strong>UGX {{ store_pending }}</strong></article>
+        <article class="money-paid"><span>Paid / confirmed</span><strong>UGX {{ store_received }}</strong></article>
+        <article><span>Production cost</span><strong>UGX {{ store_cost }}</strong></article>
+        <article><span>Store balance</span><strong>UGX {{ store_balance }}</strong></article>
+        <article><span>All bookings</span><strong>{{ store_orders }}</strong></article>
+        <article><span>Confirmed orders</span><strong>{{ confirmed_store_orders }}</strong></article>
+      </div>
+      <div class="treasury-order-list">
+        {% for item in store_order_rows %}
+          <div class="treasury-order-row {{ item.css_class }}">
+            <div>
+              <strong>{{ item.order.full_name }}</strong>
+              <span>{{ item.order.item|default:"Store item" }} - {{ item.order.quantity }} item{{ item.order.quantity|pluralize }} - {{ item.order.get_color_display }}</span>
+            </div>
+            <em>{{ item.state }}</em>
+            <b>UGX {{ item.amount }}</b>
+          </div>
+        {% empty %}
+          <p class="muted-copy">No store bookings yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="treasury-grid-two">
+      <article class="treasury-panel">
+        <div class="treasury-panel-head">
+          <h3>Recent money movement</h3>
+          <a href="{% url 'treasury:section_list' 'transactions' %}">Open ledger</a>
+        </div>
+        {% for item in recent_transactions %}
+          <div class="treasury-row">
+            <span>{{ item.get_transaction_type_display }}</span>
+            <strong>{{ item.title }}</strong>
+            <em>{{ item.currency }} {{ item.amount }}</em>
+          </div>
+        {% empty %}
+          <p class="muted-copy">No income or expense records yet.</p>
+        {% endfor %}
+      </article>
+      <article class="treasury-panel">
+        <div class="treasury-panel-head">
+          <h3>Active budgets</h3>
+          <a href="{% url 'treasury:section_list' 'budgets' %}">Manage budgets</a>
+        </div>
+        {% for item in active_budgets %}
+          <div class="treasury-row">
+            <span>{{ item.get_category_display }}</span>
+            <strong>{{ item.title }}</strong>
+            <em>{{ item.currency }} {{ item.approved_amount }}</em>
+          </div>
+        {% empty %}
+          <p class="muted-copy">No active budgets yet.</p>
+        {% endfor %}
+      </article>
+    </div>
+  </main>
+</section>
+{% endblock %}

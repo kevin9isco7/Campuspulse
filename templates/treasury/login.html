@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treasury Login - Campus Pulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}?v=20260812d" rel="stylesheet">
+</head>
+<body class="treasury-auth-body">
+  <main class="treasury-login-screen">
+    <section class="treasury-login-card">
+      <div class="treasury-login-mark"><i class="bi bi-cash-coin"></i></div>
+      <p class="eyebrow">Treasury Portal</p>
+      <h1>Steward the resources.</h1>
+      <p>Budgets, giving, store income, and spending accountability for Campus Pulse.</p>
+      <form method="post" class="treasury-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+        <label for="{{ form.username.id_for_label }}">Treasurer Email</label>
+        {{ form.username }}
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        <button type="submit">Enter Treasury <i class="bi bi-arrow-right"></i></button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

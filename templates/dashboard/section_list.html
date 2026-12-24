@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} - Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+  {% include "dashboard/partials/sidebar.html" %}
+  <div class="dashboard-main">
+    <div class="dashboard-heading">
+      <div>
+        <p class="eyebrow">Manage</p>
+        <h2>{{ section.title }}</h2>
+      </div>
+      {% if not section.disable_create %}
+        <a class="btn btn-gold" href="{% url 'dashboard:section_create' section.slug %}">Add New</a>
+      {% endif %}
+    </div>
+
+    {% if section.slug == "birthday-gifts" %}
+      <div class="dashboard-info-note">
+        Birthday gift messages are saved here for monitoring. The delivery badges show whether the system has tried to send each message to the celebrant by Campus Pulse email and WhatsApp Business.
+      </div>
+    {% endif %}
+
+    <div class="dashboard-table-wrap">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            {% for field in fields %}<th>{{ field|title }}</th>{% endfor %}
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td data-label="Item"><strong>{{ row.object }}</strong></td>
+              {% for value in row.values %}<td data-label="Detail {{ forloop.counter }}">{{ value|truncatechars:130 }}</td>{% endfor %}
+              <td class="table-actions" data-label="Actions">
+                <a href="{% url 'dashboard:section_edit' section.slug row.object.pk %}">Edit</a>
+                {% if row.approval.can_approve %}
+                  <a class="{% if row.approval.message_was_opened %}sent{% elif row.approval.is_resend %}warning{% else %}success{% endif %}" href="{% url 'dashboard:section_approve' section.slug row.object.pk %}">{{ row.approval.label }}</a>
+                {% endif %}
+                {% if row.visibility.can_toggle %}
+                  <form method="post" action="{% url 'dashboard:section_toggle_visibility' section.slug row.object.pk %}" class="inline-action-form">
+                    {% csrf_token %}
+                    <button class="{{ row.visibility.css_class }}" type="submit">{{ row.visibility.label }}</button>
+                  </form>
+                {% endif %}
+                {% if row.game_award.is_awarded %}
+                  <span class="table-status-pill success">{{ row.game_award.label }}</span>
+                {% elif row.game_award.can_award %}
+                  <form method="post" action="{% url 'dashboard:game_score_award' row.object.pk %}" class="inline-action-form">
+                    {% csrf_token %}
+                    <button class="success" type="submit">{{ row.game_award.label }}</button>
+                  </form>
+                {% endif %}
+                {% if row.live_meeting.show %}
+                  {% if row.live_meeting.can_go_live %}
+                    <form method="post" action="{% url 'dashboard:live_meeting_go_live' row.object.pk %}" class="inline-action-form">
+                      {% csrf_token %}
+                      <button class="success" type="submit">Go Live</button>
+                    </form>
+                  {% endif %}
+                  {% if row.live_meeting.can_join %}
+                    <a class="success" href="{{ row.live_meeting.public_url }}" target="_blank" rel="noopener">Join Room</a>
+                  {% endif %}
+                  {% if row.live_meeting.can_end_live %}
+                    <form method="post" action="{% url 'dashboard:live_meeting_end_live' row.object.pk %}" class="inline-action-form">
+                      {% csrf_token %}
+                      <button class="danger" type="submit">End Live</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+                {% if row.birthday_email.already_sent %}
+                  <span class="table-status-pill success">Birthday Email Sent</span>
+                {% elif row.birthday_email.can_send %}
+                  <form method="post" action="{% url 'dashboard:birthday_email_send' row.object.pk %}" class="inline-action-form">
+                    {% csrf_token %}
+                    <button class="success" type="submit">Send Birthday Email</button>
+                  </form>
+                {% elif row.birthday_email.missing_email %}
+                  <span class="table-status-pill warning">Add Email</span>
+                {% endif %}
+                {% if row.birthday_gift_forward.can_forward %}
+                  {% if row.birthday_gift_forward.can_whatsapp %}
+                    <form method="post" action="{% url 'dashboard:birthday_gift_send_whatsapp' row.object.pk %}" class="inline-action-form">
+                      {% csrf_token %}
+                      <button class="success" type="submit">Send WhatsApp</button>
+                    </form>
+                  {% endif %}
+                  {% if row.birthday_gift_forward.can_email %}
+                    <form method="post" action="{% url 'dashboard:birthday_gift_send_email' row.object.pk %}" class="inline-action-form">
+                      {% csrf_token %}
+                      <button class="warning" type="submit">Send Email</button>
+                    </form>
+                  {% endif %}
+                {% elif row.birthday_gift_forward.missing_contact %}
+                  <span class="table-status-pill warning">Add Celebrant Contact</span>
+                {% endif %}
+                {% if row.birthday_gift_delivery.show %}
+                  <div class="delivery-status-stack">
+                    <span class="table-status-pill {% if row.birthday_gift_delivery.email == 'sent' %}success{% elif row.birthday_gift_delivery.email == 'failed' %}danger{% else %}neutral{% endif %}" title="{{ row.birthday_gift_delivery.email_error }}">
+                      Email: {% if row.birthday_gift_delivery.email == 'sent' %}Sent{% elif row.birthday_gift_delivery.email == 'failed' %}Failed{% else %}Not tried{% endif %}
+                    </span>
+                    <span class="table-status-pill {% if row.birthday_gift_delivery.whatsapp == 'sent' %}success{% elif row.birthday_gift_delivery.whatsapp == 'failed' %}danger{% else %}neutral{% endif %}" title="{{ row.birthday_gift_delivery.whatsapp_error }}">
+                      WhatsApp: {% if row.birthday_gift_delivery.whatsapp == 'sent' %}Sent{% elif row.birthday_gift_delivery.whatsapp == 'failed' %}Failed{% else %}Not tried{% endif %}
+                    </span>
+                  </div>
+                {% endif %}
+                <a class="danger" href="{% url 'dashboard:section_delete' section.slug row.object.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="{{ fields|length|add:2 }}">No records yet. Add the first one.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

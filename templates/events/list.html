@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Events - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero image-hero" style="background-image: url('{% static 'img/posters/campus-bonfire-night-2026.jpg' %}')">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Up Next</p>
+    <h1>{% if hero_event %}{{ hero_event.title }}{% else %}Bonfire Night{% endif %}</h1>
+    <p>{% if hero_event %}{{ hero_event.short_description }}{% else %}Worship under the stars. Praise, Word, testimonies around the fire, live band, open mic, poetry, prayer, and kingdom family.{% endif %}</p>
+    <div class="event-meta-row event-countdown" data-countdown-target="{% if hero_event and hero_event.countdown_target_iso %}{{ hero_event.countdown_target_iso }}{% else %}2026-10-16T19:00:00+03:00{% endif %}" aria-label="Next event countdown">
+      <span><strong data-countdown-days>--</strong><small>Days</small></span>
+      <span><strong data-countdown-hours>--</strong><small>Hours</small></span>
+      <span><strong data-countdown-minutes>--</strong><small>Mins</small></span>
+      <span><strong data-countdown-seconds>--</strong><small>Secs</small></span>
+    </div>
+    <a class="btn btn-gold btn-lg" href="#events">I'm Coming</a>
+  </div>
+</section>
+<section id="events" class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="section-heading">
+      <p class="eyebrow">The Pulse</p>
+      <h2 class="section-title">Don't miss a beat.</h2>
+      <p class="muted-copy">Check out upcoming gatherings, services, and massive campus events.</p>
+    </div>
+    <div class="row g-4">
+      {% for event in upcoming %}
+        <div class="col-md-6 col-xl-4">
+          <article class="feature-card event-list-card h-100">
+            <a class="event-list-image" href="{{ event.get_absolute_url }}">
+              {% if event.poster_src or event.banner_image_src %}
+                <img src="{% firstof event.poster_src event.banner_image_src %}" alt="{{ event.title }}">
+              {% elif event.event_type == "bonfire" %}
+                <img src="{% static 'img/posters/campus-bonfire-night-2026.jpg' %}" alt="{{ event.title }}">
+              {% elif event.event_type == "festival" %}
+                <img src="{% static 'img/stitch/events-campus-pulse-2.png' %}" alt="{{ event.title }}">
+              {% elif event.event_type == "mission" %}
+                <img src="{% static 'img/stitch/events-campus-pulse-3.png' %}" alt="{{ event.title }}">
+              {% else %}
+                <img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="{{ event.title }}">
+              {% endif %}
+            </a>
+            <div class="event-list-body">
+              <span>{{ event.get_status_display }}</span>
+              <h3>{{ event.title }}</h3>
+              <p>{{ event.short_description }}</p>
+              <small>
+                {{ event.public_date|date:"M j, Y" }}
+                {% if event.public_start_time %} at {{ event.public_start_time|time:"g:i A" }}{% endif %}
+                - {{ event.public_venue }}
+              </small>
+              <a href="{{ event.get_absolute_url }}">View details <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </article>
+        </div>
+      {% empty %}
+        <div class="col-md-6 col-xl-4"><article class="feature-card event-list-card"><a class="event-list-image" href="{% url 'events:detail' 'colour-festival' %}"><img src="{% static 'img/stitch/events-campus-pulse-2.png' %}" alt="Colour Fest"></a><div class="event-list-body"><span>Campus Wide</span><h3>Colour Fest</h3><p>A day of vibrant worship, games, and massive campus outreach. Wear white and expect joy.</p><small>Nov 12 - Sports Field</small><a href="{% url 'events:detail' 'colour-festival' %}">View Details <i class="bi bi-arrow-right"></i></a></div></article></div>
+        <div class="col-md-6 col-xl-4"><article class="feature-card event-list-card"><a class="event-list-image" href="{% url 'events:detail' 'christmas-carol' %}"><img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="Christmas Carol"></a><div class="event-list-body"><span>Worship</span><h3>Christmas Carol</h3><p>A worshipful celebration of Christ with music, scripture, and family.</p><small>Dec 18 - Main Auditorium</small><a href="{% url 'events:detail' 'christmas-carol' %}">View Schedule <i class="bi bi-arrow-right"></i></a></div></article></div>
+        <div class="col-md-6 col-xl-4"><article class="feature-card event-list-card"><a class="event-list-image" href="{% url 'core:pulse_blog_detail' 'mission-week-story' %}"><img src="{% static 'img/stitch/events-campus-pulse-3.png' %}" alt="Mission Week story"></a><div class="event-list-body"><span>Blog Story</span><h3>Mission Week Reflection</h3><p>Mission Week stories, photos, and ministry reflections now live under The Pulse blog.</p><small>The Pulse Blog</small><a href="{% url 'core:pulse_blog_detail' 'mission-week-story' %}">Read Story <i class="bi bi-arrow-right"></i></a></div></article></div>
+      {% endfor %}
+    </div>
+    <div class="row align-items-end g-4 mt-5 mb-4">
+      <div class="col-lg-8">
+        <p class="eyebrow">Moments Captured</p>
+        <h2 class="section-title mb-0">A glimpse of the movement.</h2>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-outline-light" href="{% url 'core:gallery' %}">View Full Gallery</a>
+      </div>
+    </div>
+    <div class="media-grid">
+      <img src="{% static 'img/stitch/events-campus-pulse-2.png' %}" alt="Colour Fest campus celebration">
+      <img src="{% static 'img/stitch/events-campus-pulse-4.png' %}" alt="Ndejje Week campus gathering">
+      <img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="Worship night on stage">
+      <img src="{% static 'img/stitch/events-campus-pulse-8.png' %}" alt="Praise band performing at Campus Pulse">
+    </div>
+  </div>
+</section>
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <article class="weekly-pulse">
+      <p class="eyebrow">Recurring Gatherings</p>
+      <h2>The Weekly Pulse</h2>
+      <p>Our Sunday services are the heartbeat of the movement. High energy worship, uncompromising truth, and authentic community.</p>
+      <div class="row g-4 mt-3">
+        <div class="col-md-6"><div class="service-card"><span>Morning Service</span><strong>Main Campus Auditorium</strong><small>Sunday 09:00 AM</small></div></div>
+        <div class="col-md-6"><div class="service-card"><span>Evening Service</span><strong>North Campus Chapel</strong><small>Sunday 05:00 PM</small></div></div>
+      </div>
+      <a class="btn btn-gold mt-4" href="{% url 'core:contact' %}">Plan Your Visit <i class="bi bi-arrow-right"></i></a>
+    </article>
+  </div>
+</section>
+{% endblock %}

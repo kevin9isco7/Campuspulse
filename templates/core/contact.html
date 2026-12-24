@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static content_blocks %}
+
+{% block title %}Contact Us - Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">{% content_block "contact.hero.eyebrow" "Reach Out" %}</p>
+    <h1>{% content_block "contact.hero.title" "The movement starts with a conversation." %}</h1>
+    <p>{% content_block "contact.hero.copy" "Whether you need prayer, have questions about our ministries, or are ready to step into leadership, we want to hear from you." %}</p>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <div class="contact-stack">
+          <article class="map-card"><img src="{% static 'img/stitch/contact-us-campus-pulse-1.png' %}" alt="Map showing Ndejje University area"></article>
+          <article><i class="bi bi-geo-alt"></i><span>Main Campus</span><p>Ndejje University Main Campus, Luweero, Uganda</p></article>
+          <article><i class="bi bi-clock"></i><span>Office Hours</span><p>Monday - Friday: 9am - 5pm<br>Saturday: By Appointment</p></article>
+          <article><i class="bi bi-at"></i><span>Social Pulse</span><p>Instagram · TikTok · YouTube · Facebook</p></article>
+          <article class="qr-contact-card">
+            <div>
+              <i class="bi bi-qr-code"></i>
+              <span>Scan Campus Pulse</span>
+              <p>Open the ministry website quickly from posters, flyers, and student invites.</p>
+              <a class="text-gold fw-bold text-uppercase" href="{% static 'img/campus-pulse-site-qr-card.png' %}" download>Download QR Card <i class="bi bi-download"></i></a>
+            </div>
+            <img src="{% static 'img/campus-pulse-site-qr.png' %}" alt="QR code linking to the Campus Pulse website">
+          </article>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="content-panel">
+          <div class="content-tabs mb-4"><span>General</span><span>Prayer</span><span>Join</span></div>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.name.id_for_label }}">Full Name</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.subject.id_for_label }}">Subject</label>
+                {{ form.subject }}
+                {% for error in form.subject.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.message.id_for_label }}">How can we help?</label>
+                {{ form.message }}
+                {% for error in form.message.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+            <button class="btn btn-gold mt-4" type="submit">Send Message <i class="bi bi-arrow-right"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section-pad pt-0">
+  <div class="container-fluid px-lg-5">
+    <div class="contact-campus-grid">
+      <div>
+        <p class="eyebrow">Find Us On Campus</p>
+        <h2 class="section-title">Come home this week.</h2>
+        <p class="muted-copy">Campus Pulse meets around Ndejje University through fellowships, services, leadership gatherings, and ministry rehearsals. Reach out before you come and a steward will guide you.</p>
+        <div class="hero-actions justify-content-start">
+          <a class="btn btn-gold" href="https://www.google.com/maps/search/?api=1&query=Ndejje%20University%20Main%20Campus%20Uganda" target="_blank" rel="noopener">Get Directions <i class="bi bi-box-arrow-up-right"></i></a>
+          {% if office_whatsapp_digits %}
+            <a class="btn btn-outline-light" href="https://wa.me/{{ office_whatsapp_digits }}?text=Hello%20Campus%20Pulse%2C%20I%20need%20help%20finding%20you%20on%20campus." target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp Office</a>
+          {% else %}
+            <a class="btn btn-outline-light" href="{% url 'core:contact' %}"><i class="bi bi-chat-dots"></i> Contact Office</a>
+          {% endif %}
+        </div>
+      </div>
+      <article class="map-card campus-map-card">
+        <img src="{% static 'img/stitch/contact-us-campus-pulse-1.png' %}" alt="Campus Pulse map and campus location">
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}
