@@ -38,6 +38,7 @@
 
     {% if helper_links %}
       <div class="page-helper-grid">
+
         {% for helper in helper_links %}
           <div class="dashboard-panel page-helper-card">
             <div>
@@ -61,10 +62,10 @@
             <input id="block_{{ block.pk }}" name="block_{{ block.pk }}" type="url" value="{{ block.value }}" placeholder="https://example.com/image.jpg">
             <div class="media-upload-control">
               <label class="btn btn-outline-dark media-upload-picker">
-                Choose image or video
-                <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v" data-media-upload data-target="block_{{ block.pk }}" data-token="{{ media_upload_token }}" {% if not media_upload_token %}disabled{% endif %}>
+                {% if block.key == "home.about.image" %}Upload About image{% else %}Choose image or video{% endif %}
+                <input type="file" accept="{% if block.key == 'home.about.image' %}image/*{% else %}image/*,video/mp4,video/webm,video/quicktime,video/x-m4v{% endif %}" data-media-upload data-target="block_{{ block.pk }}" data-token="{{ media_upload_token }}" {% if not media_upload_token %}disabled{% endif %}>
               </label>
-              <small data-upload-status>{% if media_upload_token %}Upload to Campus Pulse storage, then save this page.{% else %}Cloud uploads are not configured for this deployment yet.{% endif %}</small>
+              <small data-upload-status>{% if media_upload_token %}{% if block.key == "home.about.image" %}Choose the image that appears beside the About section text, then save the page.{% else %}Upload to Campus Pulse storage, then save this page.{% endif %}{% else %}Cloud uploads are not configured for this deployment yet.{% endif %}</small>
               <div class="media-upload-preview" data-upload-preview></div>
             </div>
             <small>Or paste a full hosted image or video URL here.</small>
@@ -78,6 +79,7 @@
         <div class="dashboard-panel empty-page-editor">
           <h3>No editable content yet</h3>
           <p>This page does not have content blocks yet. Run the seed data command or add blocks in Page Content.</p>
+
         </div>
       {% endfor %}
       {% if blocks %}
@@ -86,7 +88,4 @@
     </form>
   </div>
 </section>
-{% if media_upload_token %}
-  <script type="module" src="{% static 'js/dashboard-media-upload.js' %}"></script>
-{% endif %}
-{% endblock %}
+
