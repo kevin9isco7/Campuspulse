@@ -18,7 +18,13 @@
 
     {% if section.slug == "devotions" %}
       <div class="dashboard-info-note">
-        Add the scripture reference, scripture text, and full devotion. Set the status to Published to make it public; mark one published devotion as Featured to show it in the homepage popup.
+        Set Status to Scheduled and choose a publish time to queue a devotion. On the free Vercel schedule, queued items publish during the daily 7:00–8:00 AM East Africa time check. Published devotion rows also show likes, comments, and shares.
+      </div>
+    {% endif %}
+
+    {% if section.slug == "devotion-comments" %}
+      <div class="dashboard-info-note">
+        New comments are hidden from the public until reviewed. Edit a comment and change its status to Approved to publish it, or Rejected to keep it hidden.
       </div>
     {% endif %}
 
