@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ page_config.title }} - Dashboard{% endblock %}
 
@@ -58,7 +59,15 @@
             <textarea id="block_{{ block.pk }}" name="block_{{ block.pk }}" rows="5">{{ block.value }}</textarea>
           {% elif block.content_type == "url" %}
             <input id="block_{{ block.pk }}" name="block_{{ block.pk }}" type="url" value="{{ block.value }}" placeholder="https://example.com/image.jpg">
-            <small>Paste a full hosted image or link URL here.</small>
+            <div class="media-upload-control">
+              <label class="btn btn-outline-dark media-upload-picker">
+                Choose image or video
+                <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v" data-media-upload data-target="block_{{ block.pk }}" data-token="{{ media_upload_token }}" {% if not media_upload_token %}disabled{% endif %}>
+              </label>
+              <small data-upload-status>{% if media_upload_token %}Upload to Campus Pulse storage, then save this page.{% else %}Cloud uploads are not configured for this deployment yet.{% endif %}</small>
+              <div class="media-upload-preview" data-upload-preview></div>
+            </div>
+            <small>Or paste a full hosted image or video URL here.</small>
           {% else %}
             <input id="block_{{ block.pk }}" name="block_{{ block.pk }}" type="text" value="{{ block.value }}">
           {% endif %}
@@ -77,4 +86,7 @@
     </form>
   </div>
 </section>
+{% if media_upload_token %}
+  <script type="module" src="{% static 'js/dashboard-media-upload.js' %}"></script>
+{% endif %}
 {% endblock %}

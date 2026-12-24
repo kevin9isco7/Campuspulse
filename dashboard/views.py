@@ -7,6 +7,8 @@ from django import forms
 from django.db import DatabaseError
 from django.db import models
 from datetime import timedelta
+import hashlib
+import hmac
 from django.forms import modelform_factory
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -986,12 +988,20 @@ def birthday_leader_autofill_data(section):
 
 
 def section_form_context(request, section, config, form, mode, obj=None):
+    media_field_names = {
+        field_name
+        for field_name, field in form.fields.items()
+        if field.widget.input_type == "url"
+        and any(term in field_name.lower() for term in ("image", "photo", "poster", "banner", "video", "thumbnail", "logo", "favicon"))
+    }
     context = {
         **dashboard_context(section),
         "section": {"slug": section, **config},
         "form": form,
         "mode": mode,
         "birthday_leader_autofill": birthday_leader_autofill_data(section),
+        "media_field_names": media_field_names,
+        "media_upload_token": _media_upload_token(request.user),
     }
     if obj is not None:
         context["object"] = obj
@@ -1228,8 +1238,20 @@ def page_editor(request, page):
             "page_config": config,
             "blocks": blocks,
             "helper_links": PAGE_EDITOR_HELPERS.get(page, []),
+            "media_upload_token": _media_upload_token(request.user),
         },
     )
+
+
+def _media_upload_token(user):
+    """Issue a short-lived capability for the separate Vercel Blob upload route."""
+    secret = getattr(settings, "MEDIA_UPLOAD_SIGNING_KEY", "")
+    if not secret or not user.is_authenticated or not admin_has_access(user):
+        return ""
+    expires = int(timezone.now().timestamp()) + 900
+    payload = f"{user.pk}:{expires}"
+    signature = hmac.new(secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{user.pk}.{expires}.{signature}"
 
 
 @login_required

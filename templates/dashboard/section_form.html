@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ mode }} {{ section.title }} - Dashboard{% endblock %}
 
@@ -20,6 +21,16 @@
         <div class="dashboard-field">
           {{ field.label_tag }}
           {{ field }}
+          {% if field.name in media_field_names and media_upload_token %}
+            <div class="media-upload-control">
+              <label class="btn btn-outline-dark media-upload-picker">
+                Choose image or video
+                <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v" data-media-upload data-target="{{ field.id_for_label }}" data-token="{{ media_upload_token }}">
+              </label>
+              <small data-upload-status>Upload to Campus Pulse storage, then save this record.</small>
+              <div class="media-upload-preview" data-upload-preview></div>
+            </div>
+          {% endif %}
           {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
           {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
         </div>
@@ -31,6 +42,9 @@
     </form>
   </div>
 </section>
+{% if media_upload_token %}
+  <script type="module" src="{% static 'js/dashboard-media-upload.js' %}"></script>
+{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}

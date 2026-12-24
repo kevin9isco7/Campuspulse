@@ -184,6 +184,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = os.getenv("MEDIA_URL", "/media/")
 MEDIA_ROOT = BASE_DIR / "media"
 DASHBOARD_FILE_UPLOADS_ENABLED = os.getenv("DASHBOARD_FILE_UPLOADS_ENABLED", "False").lower() == "true"
+MEDIA_UPLOAD_SIGNING_KEY = os.getenv("MEDIA_UPLOAD_SIGNING_KEY", "")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "dashboard:login"

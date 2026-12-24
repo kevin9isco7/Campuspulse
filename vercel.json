@@ -5,11 +5,19 @@
       "use": "@vercel/python"
     },
     {
+      "src": "api/media-upload.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "static/**",
       "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/api/media-upload",
+      "dest": "api/media-upload.js"
+    },
     {
       "src": "/static/(.*)",
       "dest": "/static/$1"
