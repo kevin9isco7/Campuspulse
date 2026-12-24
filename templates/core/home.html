@@ -443,3 +443,14 @@
 </section>
 {% endblock %}
 
+{% block extra_scripts %}
+  {{ block.super }}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const devotionModal = document.getElementById("dailyDevotionModal");
+      if (devotionModal && window.bootstrap) {
+        window.bootstrap.Modal.getOrCreateInstance(devotionModal).show();
+      }
+    });
+  </script>
+{% endblock %}
