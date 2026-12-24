@@ -16,6 +16,12 @@
       {% endif %}
     </div>
 
+    {% if section.slug == "devotions" %}
+      <div class="dashboard-info-note">
+        Add the scripture reference, scripture text, and full devotion. Set the status to Published to make it public; mark one published devotion as Featured to show it in the homepage popup.
+      </div>
+    {% endif %}
+
     {% if section.slug == "birthday-gifts" %}
       <div class="dashboard-info-note">
         Birthday gift messages are saved here for monitoring. The delivery badges show whether the system has tried to send each message to the celebrant by Campus Pulse email and WhatsApp Business.
