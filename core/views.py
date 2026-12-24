@@ -1,6 +1,6 @@
 from django.conf import settings as django_settings
 from django.db import DatabaseError
-from django.db.models import Q
+from django.db.models import F, Q
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,7 +12,9 @@ from django.utils.text import slugify
 
 from alumni.forms import AlumniNetworkForm
 from alumni.models import AlumniProfile
-from devotions.models import Devotional
+from devotions.forms import DevotionalCommentForm
+from devotions.models import Devotional, DevotionalComment, DevotionalReaction
+from devotions.services import publish_due_devotions
 from events.models import Event
 from gallery.models import GalleryItem
 from leadership.models import Leader
@@ -346,8 +348,9 @@ def birthday_email_cron(request):
     if not django_settings.DEBUG and not is_authorized:
         return JsonResponse({"ok": False, "error": "Unauthorized birthday email cron request."}, status=401)
 
-    result = send_birthday_emails_for_today()
-    return JsonResponse({"ok": True, **result})
+    birthday_result = send_birthday_emails_for_today()
+    devotion_result = publish_due_devotions()
+    return JsonResponse({"ok": True, "birthdays": birthday_result, "devotions": devotion_result})
 
 
 def about(request):
@@ -602,14 +605,60 @@ def devotions(request):
 
 
 def devotional_detail(request, slug):
-    """Show the exact published devotion selected from the homepage or devotions list."""
+    """Show a published devotion with community reactions and comments."""
     devotional = get_object_or_404(Devotional, slug=slug, status="published")
     related_devotions = Devotional.objects.filter(status="published").exclude(pk=devotional.pk)[:3]
+    comment_form = DevotionalCommentForm(request.POST or None)
+    if request.method == "POST" and comment_form.is_valid():
+        comment = comment_form.save(commit=False)
+        comment.devotional = devotional
+        comment.status = "pending"
+        comment.save()
+        messages.success(request, "Thanks for sharing. Your comment will appear after a quick review.")
+        return redirect(f"{devotional.get_absolute_url()}#devotion-comments")
+
+    visitor_key = request.session.session_key
+    liked = bool(
+        visitor_key
+        and DevotionalReaction.objects.filter(devotional=devotional, visitor_key=visitor_key).exists()
+    )
     return render(
         request,
         "core/devotional_detail.html",
-        {"devotional": devotional, "related_devotions": related_devotions},
+        {
+            "devotional": devotional,
+            "related_devotions": related_devotions,
+            "comment_form": comment_form,
+            "approved_comments": devotional.comments.filter(status="approved"),
+            "like_count": devotional.reactions.count(),
+            "liked": liked,
+        },
     )
+
+
+@require_POST
+def devotional_like(request, slug):
+    devotional = get_object_or_404(Devotional, slug=slug, status="published")
+    if not request.session.session_key:
+        request.session.create()
+    visitor_key = request.session.session_key
+    reaction, created = DevotionalReaction.objects.get_or_create(
+        devotional=devotional,
+        visitor_key=visitor_key,
+    )
+    if not created:
+        reaction.delete()
+    return redirect(f"{devotional.get_absolute_url()}#devotion-engagement")
+
+
+@require_POST
+def devotional_share(request, slug):
+    devotional = get_object_or_404(Devotional, slug=slug, status="published")
+    Devotional.objects.filter(pk=devotional.pk).update(share_count=F("share_count") + 1)
+    devotional.refresh_from_db(fields=["share_count"])
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"ok": True, "share_count": devotional.share_count})
+    return redirect(f"{devotional.get_absolute_url()}#devotion-engagement")
 
 
 def gallery(request):
