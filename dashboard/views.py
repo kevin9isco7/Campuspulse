@@ -504,7 +504,7 @@ PAGE_CONTENT_DEFINITIONS = [
 
     ("Home", "home.hero.primary_button", "Hero primary button", ContentBlock.SHORT_TEXT, "Join the Family", 50),
     ("Home", "home.hero.secondary_button", "Hero secondary button", ContentBlock.SHORT_TEXT, "Discover Campus Pulse", 60),
-    ("Home", "home.about.image", "About section image URL", ContentBlock.URL, "", 70),
+    ("Home", "home.about.image", "About section image", ContentBlock.URL, "", 115),
     ("Home", "home.about.eyebrow", "About section eyebrow", ContentBlock.SHORT_TEXT, "Welcome Home", 80),
     ("Home", "home.about.title", "About section title", ContentBlock.SHORT_TEXT, "More than a ministry. We are family.", 90),
     ("Home", "home.about.lead", "About section lead", ContentBlock.LONG_TEXT, "Campus Pulse is more than a weekly gathering; it is a movement of young people passionately pursuing the presence of God.", 100),
