@@ -27,6 +27,13 @@
       </div>
     </section>
 
+    <form class="dashboard-info-note" method="post" action="{% url 'dashboard:apply_pending_migrations' %}">
+      {% csrf_token %}
+      <strong>Database updates</strong>
+      <span>Apply pending schema updates after a deployment.</span>
+      <button class="btn btn-outline-light" type="submit">Apply database updates</button>
+    </form>
+
     {# Shows actionable submissions immediately after login. Data comes from dashboard.views.overview(). #}
     <div class="attention-panel">
       <div class="attention-header">
