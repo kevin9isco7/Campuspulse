@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 21921)
-Total output lines: 1734
-
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -36,6 +33,7 @@ from ministries.models import Ministry, MinistryInterest
 from prayers.models import PrayerRequest
 from pulse_live.models import (
     LiveChatMessage,
+
     LiveMeeting,
     LiveMeetingAuditLog,
     LiveMeetingReminder,
@@ -71,6 +69,7 @@ def record_merch_order_income(order, user):
     if not transaction:
         transaction = TreasuryTransaction.objects.create(
             store_order=order,
+
             source="store",
             transaction_type="income",
             title=f"Store booking - {order}",
@@ -106,6 +105,7 @@ SECTIONS = {
         "model": SiteSetting,
         "list_fields": ["ministry_name", "slogan", "semester_theme", "email"],
         "singleton": True,
+
     },
     "access-requests": {
         "title": "Access Requests",
@@ -141,6 +141,7 @@ SECTIONS = {
     },
     "live-meetings": {
         "title": "Pulse Live Meetings",
+
         "model": LiveMeeting,
         "ordering": ["-start_datetime"],
         "fields": [
@@ -176,6 +177,7 @@ SECTIONS = {
             "key_prayer_themes",
             "main_discussion_points",
             "announcements",
+
             "follow_up_actions",
             "next_meeting",
         ],
@@ -211,6 +213,7 @@ SECTIONS = {
         "title": "Pulse Live Prayer Points",
         "model": LivePrayerPoint,
         "ordering": ["meeting", "order", "created_at"],
+
         "fields": ["meeting", "title", "content", "order", "active", "highlighted", "completed"],
         "list_fields": ["meeting", "title", "order", "active", "highlighted", "completed"],
     },
@@ -246,6 +249,7 @@ SECTIONS = {
         "title": "The Pulse",
         "model": PulseItem,
         "list_fields": ["label", "title", "detail", "image_url", "is_active"],
+
     },
     "merchandise": {
         "title": "Store Items",
@@ -281,6 +285,7 @@ SECTIONS = {
         "list_fields": ["celebrant", "giver_name", "giver_phone", "giver_email", "gift_type", "message", "status", "created_at"],
     },
     "game-scores": {
+
         "title": "Game Scores",
         "model": GameScore,
         "ordering": ["-score", "duration_seconds", "created_at"],
@@ -316,6 +321,7 @@ SECTIONS = {
         "list_fields": ["event", "full_name", "email", "phone", "status", "created_at"],
     },
     "ministries": {
+
         "title": "Ministries",
         "model": Ministry,
         "list_fields": ["name", "coordinator", "status", "is_active"],
@@ -351,6 +357,7 @@ SECTIONS = {
             "author",
             "publication_date",
             "scheduled_for",
+
             "status",
             "featured",
             "like_count",
@@ -386,6 +393,7 @@ SECTIONS = {
     },
     "alumni": {
         "title": "Alumni Profiles",
+
         "model": AlumniProfile,
         "list_fields": [
             "full_name",
@@ -421,6 +429,7 @@ PAGE_EDITORS = [
     {"slug": "pulse", "title": "The Pulse Page", "page": "Pulse Page", "public_url_name": "core:the_pulse"},
     {"slug": "devotions", "title": "Devotions Page", "page": "Devotions", "public_url_name": "core:devotions"},
     {"slug": "bible", "title": "Bible Page", "page": "Bible", "public_url_name": "core:bible"},
+
     {"slug": "notes", "title": "Notes Page", "page": "Notes", "public_url_name": "core:notes"},
     {"slug": "gallery", "title": "Gallery Page", "page": "Gallery", "public_url_name": "core:gallery"},
     {"slug": "leadership", "title": "Leadership Page", "page": "Leadership", "public_url_name": "core:leadership"},
@@ -456,6 +465,7 @@ PAGE_EDITOR_HELPERS = {
         {"label": "Events", "section": "events", "note": "Event posters, banners, videos, dates, descriptions, and registration settings."},
         {"label": "Event registrations", "section": "event-registrations", "note": "Students registered for events."},
     ],
+
     "pulse": [
         {"label": "Pulse strip items", "section": "pulse-items", "note": "Short announcements and movement updates."},
         {"label": "Testimonies", "section": "testimonies", "note": "Stories and approved testimonies shown around the site."},
@@ -491,6 +501,7 @@ PAGE_CONTENT_DEFINITIONS = [
     ("Home", "home.hero.label", "Hero label", ContentBlock.SHORT_TEXT, "Christian Union - Ndejje University", 20),
     ("Home", "home.hero.tagline", "Hero tagline", ContentBlock.SHORT_TEXT, "A generation set apart to make a difference.", 30),
     ("Home", "home.hero.copy", "Hero supporting copy", ContentBlock.LONG_TEXT, "A Christ-centered family raising students to encounter God, discover purpose, grow spiritually, and impact their generation.", 40),
+
     ("Home", "home.hero.primary_button", "Hero primary button", ContentBlock.SHORT_TEXT, "Join the Family", 50),
     ("Home", "home.hero.secondary_button", "Hero secondary button", ContentBlock.SHORT_TEXT, "Discover Campus Pulse", 60),
     ("Home", "home.about.image", "About section image URL", ContentBlock.URL, "", 70),
@@ -526,6 +537,7 @@ PAGE_CONTENT_DEFINITIONS = [
     ("Home", "home.birthdays.eyebrow", "Birthdays eyebrow", ContentBlock.SHORT_TEXT, "Family Celebrations", 390),
     ("Home", "home.birthdays.title", "Birthdays title", ContentBlock.SHORT_TEXT, "Celebrate the Pulse family.", 400),
     ("Home", "home.birthdays.copy", "Birthdays copy", ContentBlock.LONG_TEXT, "Honor Campus Pulse members on their birthday with a message, prayer, gift, airtime, or any blessing the team can help coordinate.", 410),
+
     ("Home", "home.birthdays.button", "Birthdays button", ContentBlock.SHORT_TEXT, "Send a birthday gift", 420),
     ("Home", "home.blog.eyebrow", "Blog section eyebrow", ContentBlock.SHORT_TEXT, "The Pulse Blog", 430),
     ("Home", "home.blog.title", "Blog section title", ContentBlock.SHORT_TEXT, "Stories, updates, and ministry life.", 440),
@@ -561,6 +573,7 @@ PAGE_CONTENT_DEFINITIONS = [
     ("Ministries", "ministries.featured.title", "Featured ministry title", ContentBlock.SHORT_TEXT, "Kinetic Praise", 70),
     ("Ministries", "ministries.featured.copy", "Featured ministry copy", ContentBlock.LONG_TEXT, "The Dance Ministry is a frontline expression of joy and warfare. We use urban choreography, contemporary movement, and raw energy to communicate the Gospel and set atmospheres ablaze.", 80),
     ("Ministries", "ministries.featured.button", "Featured ministry button", ContentBlock.SHORT_TEXT, "Join Movement", 90),
+
     ("Events", "events.colour.previous.image", "Colour Festival previous image URL", ContentBlock.URL, "", 10),
     ("Events", "events.colour.previous.title", "Colour Festival previous title", ContentBlock.SHORT_TEXT, "Colour Festival Highlights", 20),
     ("Events", "events.colour.previous.date", "Colour Festival previous date label", ContentBlock.SHORT_TEXT, "Previous Colour Festival", 30),
@@ -595,7 +608,264 @@ PAGE_CONTENT_DEFINITIONS = [
     ("Pulse Page", "pulse.blog.mission-week-story.read_time", "Mission Week read time", ContentBlock.SHORT_TEXT, "5 min read", 170),
     ("Pulse Page", "pulse.blog.mission-week-story.body", "Mission Week full story", ContentBlock.LONG_TEXT, "Mission Week is one of the ways Campus Pulse remembers that ministry does not end when the service closes. We pray, serve, speak, listen, and step into the real spaces where students need hope.\n\nDuring Mission Week, the family moves together through outreach, prayer walks, gospel conversations, practical service, and moments of encouragement. It trains students to carry compassion with courage and truth with love.\n\nEvery semester, Mission Week gives us a rhythm of obedience. We look back at what God has done, prepare for what is ahead, and welcome every willing student to participate in the work of reaching people with Christ.", 180),
     ("Pulse Page", "pulse.blog.ministry-stories.image", "Ministry stories image URL", ContentBlock.URL, "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-3.png", 190),
-    ("Pulse Page", "pulse.blog.ministry-stories.category", "Ministry …3921 tokens truncated…stance(obj, MerchandiseOrder)
+    ("Pulse Page", "pulse.blog.ministry-stories.category", "Ministry stories category", ContentBlock.SHORT_TEXT, "Ministry Stories", 200),
+
+    ("Pulse Page", "pulse.blog.ministry-stories.title", "Ministry stories title", ContentBlock.SHORT_TEXT, "Life Inside the Departments", 210),
+    ("Pulse Page", "pulse.blog.ministry-stories.excerpt", "Ministry stories excerpt", ContentBlock.LONG_TEXT, "Stories from dance, worship, hospitality, prayer, media, outreach, and leadership teams.", 220),
+    ("Pulse Page", "pulse.blog.ministry-stories.author", "Ministry stories author", ContentBlock.SHORT_TEXT, "Campus Pulse Ministries", 230),
+    ("Pulse Page", "pulse.blog.ministry-stories.read_time", "Ministry stories read time", ContentBlock.SHORT_TEXT, "6 min read", 240),
+    ("Pulse Page", "pulse.blog.ministry-stories.body", "Ministry stories full story", ContentBlock.LONG_TEXT, "Campus Pulse is one family with many serving hands. Every department carries a different expression of the same heartbeat: worship, discipleship, welcome, prayer, creativity, care, and leadership.\n\nDance helps students express worship through movement. Worship leads the room into surrender. Hospitality makes people feel seen. Media preserves the story. Outreach takes the family beyond itself. Leadership keeps the vision steady.\n\nThese ministry stories help students understand where they can serve, grow, and belong. Your gift has a place here, and your service can become part of someone else's testimony.", 250),
+    ("Devotions", "devotions.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
+    ("Devotions", "devotions.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Today's Word", 20),
+    ("Devotions", "devotions.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The Art of Stillness.", 30),
+    ("Devotions", "devotions.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Be still, and know that I am God. I will be exalted among the nations, I will be exalted in the earth!", 40),
+    ("Devotions", "devotions.hero.reference", "Hero scripture reference", ContentBlock.SHORT_TEXT, "Psalm 46:10", 50),
+    ("Bible", "bible.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "The Word", 10),
+    ("Bible", "bible.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Read scripture online.", 20),
+    ("Bible", "bible.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Open a passage, move chapter by chapter, or search the verse you need for prayer, devotion, and study.", 30),
+    ("Notes", "notes.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Personal Notes", 10),
+    ("Notes", "notes.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Write what God is saying.", 20),
+    ("Notes", "notes.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Capture sermon points, prayer burdens, meeting reminders, and personal reflections. Notes are saved on this device.", 30),
+    ("Gallery", "gallery.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
+    ("Gallery", "gallery.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Life at Campus Pulse", 20),
+    ("Gallery", "gallery.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Moments of Impact", 30),
+    ("Gallery", "gallery.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Witness the movement. A visual archive of transformed lives, dynamic worship, and kingdom impact across campuses worldwide.", 40),
+    ("Leadership", "leadership.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Our Stewards", 10),
+    ("Leadership", "leadership.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Guiding & serving the pulse.", 20),
+    ("Leadership", "leadership.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Meet the dedicated stewards committed to leading this generation into a deeper, authentic encounter with God. We lead from our knees.", 30),
+    ("Leadership", "leadership.leads.eyebrow", "Visionary leads eyebrow", ContentBlock.SHORT_TEXT, "Visionary Leads", 40),
+    ("Leadership", "leadership.leads.title", "Visionary leads title", ContentBlock.SHORT_TEXT, "Leading the charge.", 50),
+    ("Leadership", "leadership.team.eyebrow", "Core team eyebrow", ContentBlock.SHORT_TEXT, "The Core Team", 60),
+    ("Leadership", "leadership.team.title", "Core team title", ContentBlock.SHORT_TEXT, "Department stewards.", 70),
+    ("Ministry Leaders", "ministry_leaders.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
+    ("Ministry Leaders", "ministry_leaders.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Ministry Leaders", 20),
+    ("Ministry Leaders", "ministry_leaders.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The hands serving the house.", 30),
+    ("Ministry Leaders", "ministry_leaders.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Meet the students and stewards carrying Campus Pulse through worship, prayer, media, hospitality, outreach, and every department of the movement.", 40),
+    ("Alumni", "alumni.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
+    ("Alumni", "alumni.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "The Movement Continues", 20),
+    ("Alumni", "alumni.hero.kicker", "Hero family line", ContentBlock.SHORT_TEXT, "Once a Pulser, Always Family.", 30),
+    ("Alumni", "alumni.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The campus changes. The family remains.", 40),
+
+    ("Alumni", "alumni.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "You were formed here. Now, you lead out there. Reconnect with the movement, invest in the next generation, and ensure the pulse never stops.", 50),
+    ("Alumni", "alumni.story.eyebrow", "Story eyebrow", ContentBlock.SHORT_TEXT, "Our Alumni Story", 60),
+    ("Alumni", "alumni.story.title", "Story title", ContentBlock.SHORT_TEXT, "Graduation is not goodbye.", 70),
+    ("Alumni", "alumni.story.copy", "Story copy", ContentBlock.LONG_TEXT, "Graduation may mark the end of university life, but it should never mark the end of the relationships, spiritual family, and Kingdom purpose developed through Campus Pulse.", 80),
+    ("Alumni", "alumni.join.title", "Join section title", ContentBlock.SHORT_TEXT, "You may have left campus. But you never left the family.", 90),
+    ("Alumni", "alumni.join.copy", "Join section copy", ContentBlock.LONG_TEXT, "Stay connected. Share your journey. Mentor another generation. Continue carrying the Pulse.", 100),
+    ("Join", "join.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
+    ("Join", "join.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Join the Family", 20),
+    ("Join", "join.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Take your place in the movement.", 30),
+    ("Join", "join.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Tell us where you are and how you want to connect. A steward will reach out with the next steps.", 40),
+    ("Contact", "contact.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Reach Out", 10),
+    ("Contact", "contact.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The movement starts with a conversation.", 20),
+    ("Contact", "contact.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Whether you need prayer, have questions about our ministries, or are ready to step into leadership, we want to hear from you.", 30),
+]
+
+
+PULSE_BLOG_MEMORY_DEFAULTS = {
+    "welcome-september": {
+        "label": "Welcome September",
+        "intro": "A few simple memories from the month we are stepping into together.",
+        "photos": [
+            ("https://campus-pulse-lac.vercel.app/static/img/posters/welcome-september-2026.jpeg", "Welcome to September"),
+            ("https://campus-pulse-lac.vercel.app/static/img/posters/freshers-picnic-2026.jpg", "Freshers picnic invitation"),
+            ("https://campus-pulse-lac.vercel.app/static/img/posters/dance-class-2026.jpeg", "Dance class opening"),
+        ],
+        "videos": [
+            ("September welcome recap", "", "https://campus-pulse-lac.vercel.app/static/img/posters/welcome-september-2026.jpeg"),
+            ("Family moments", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/campus-pulse-home-2.png"),
+        ],
+    },
+    "mission-week-story": {
+        "label": "Mission Week",
+        "intro": "These memories help the story feel real, not just announced.",
+        "photos": [
+            ("https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-3.png", "Campus outreach"),
+
+            ("https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-4.png", "Prayer and fellowship"),
+            ("https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-5.png", "Serving together"),
+        ],
+        "videos": [
+            ("Mission Week highlights", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-3.png"),
+            ("Prayer walk moments", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-4.png"),
+        ],
+    },
+    "ministry-stories": {
+        "label": "Ministry stories",
+        "intro": "A look at the people, teams, and quiet work behind the ministry.",
+        "photos": [
+            ("https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-1.png", "Serving through movement"),
+            ("https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-2.png", "Prayer before ministry"),
+            ("https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-3.png", "Media and storytelling"),
+        ],
+        "videos": [
+            ("Ministry team moments", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-1.png"),
+            ("Behind the service", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-2.png"),
+        ],
+    },
+}
+
+memory_order = 260
+for slug, defaults in PULSE_BLOG_MEMORY_DEFAULTS.items():
+    label = defaults["label"]
+    PAGE_CONTENT_DEFINITIONS.append(
+        ("Pulse Page", f"pulse.blog.{slug}.memory_intro", f"{label} memory intro", ContentBlock.LONG_TEXT, defaults["intro"], memory_order)
+    )
+    memory_order += 10
+    for index, (image, caption) in enumerate(defaults["photos"], start=1):
+        PAGE_CONTENT_DEFINITIONS.extend(
+            [
+                ("Pulse Page", f"pulse.blog.{slug}.memory_photo_{index}.image", f"{label} memory photo {index} URL", ContentBlock.URL, image, memory_order),
+                ("Pulse Page", f"pulse.blog.{slug}.memory_photo_{index}.caption", f"{label} memory photo {index} caption", ContentBlock.SHORT_TEXT, caption, memory_order + 1),
+
+            ]
+        )
+        memory_order += 10
+    for index, (title, url, thumbnail) in enumerate(defaults["videos"], start=1):
+        PAGE_CONTENT_DEFINITIONS.extend(
+            [
+                ("Pulse Page", f"pulse.blog.{slug}.memory_video_{index}.title", f"{label} memory video {index} title", ContentBlock.SHORT_TEXT, title, memory_order),
+                ("Pulse Page", f"pulse.blog.{slug}.memory_video_{index}.url", f"{label} memory video {index} URL", ContentBlock.URL, url, memory_order + 1),
+                ("Pulse Page", f"pulse.blog.{slug}.memory_video_{index}.thumbnail", f"{label} memory video {index} thumbnail URL", ContentBlock.URL, thumbnail, memory_order + 2),
+            ]
+        )
+        memory_order += 10
+
+
+def dashboard_sections():
+    return [{"slug": slug, **config} for slug, config in SECTIONS.items() if config.get("show_in_sidebar", True)]
+
+
+def admin_has_access(user):
+    return user.is_authenticated and (user.is_staff or user.is_superuser)
+
+
+def dashboard_context(active="overview"):
+    return {
+        "dashboard_sections": dashboard_sections(),
+        "page_editors": PAGE_EDITORS,
+        "active_section": active,
+    }
+
+
+def page_editor_config(slug):
+    for item in PAGE_EDITORS:
+        if item["slug"] == slug:
+            return {**item, "public_url": reverse(item["public_url_name"])}
+    raise Http404("Page editor not found.")
+
+
+
+def ensure_page_content_blocks(page):
+    """Create any missing editable fields for a dashboard page editor."""
+    for block_page, key, label, content_type, value, order in PAGE_CONTENT_DEFINITIONS:
+        if block_page != page:
+            continue
+        block, created = ContentBlock.objects.get_or_create(
+            key=key,
+            defaults={
+                "page": block_page,
+                "label": label,
+                "content_type": content_type,
+                "value": value,
+                "display_order": order,
+            },
+        )
+        if not created:
+            updates = {}
+            if block.page != block_page:
+                updates["page"] = block_page
+            if block.label != label:
+                updates["label"] = label
+            if block.content_type != content_type:
+                updates["content_type"] = content_type
+            if block.display_order != order:
+                updates["display_order"] = order
+            if updates:
+                for field, field_value in updates.items():
+                    setattr(block, field, field_value)
+                block.save(update_fields=[*updates.keys(), "updated_at"])
+
+
+def attention_item(title, description, queryset, section, icon, tone="gold"):
+    """Build one card for the dashboard overview's Needs Attention panel."""
+
+    try:
+        count = queryset.count()
+        latest = queryset.order_by("-created_at").first()
+    except DatabaseError:
+        count = 0
+        latest = None
+    return {
+        "title": title,
+        "description": description,
+        "count": count,
+        "latest": latest,
+        "url": reverse("dashboard:section_list", kwargs={"section": section}),
+        "icon": icon,
+        "tone": tone,
+    }
+
+
+def safe_count(queryset):
+    """Count dashboard records without breaking overview if a new table is pending migration."""
+    try:
+        return queryset.count()
+    except DatabaseError:
+        return 0
+
+
+def section_config(slug):
+    try:
+        return SECTIONS[slug]
+    except KeyError as exc:
+        raise Http404("Dashboard section not found.") from exc
+
+
+def display_value(obj, field_name):
+    display_method = getattr(obj, f"get_{field_name}_display", None)
+    value = display_method() if callable(display_method) else getattr(obj, field_name)
+
+    if value is True:
+        return "Yes"
+    if value is False:
+        return "No"
+    if value is None or value == "":
+        return "-"
+    return value
+
+
+def object_visibility(obj):
+    """Return dashboard visibility metadata for models that support hiding."""
+    if not hasattr(obj, "is_active"):
+        return {"can_toggle": False}
+    visible = bool(obj.is_active)
+    return {
+        "can_toggle": True,
+        "visible": visible,
+        "label": "Hide" if visible else "Show",
+        "css_class": "warning" if visible else "success",
+    }
+
+
+def object_approval(obj):
+    """Return approval metadata for public request records."""
+    approval_map = {
+        JoinRequest: {"status": "approved", "label": "Approve"},
+        MinistryInterest: {"status": "Approved", "label": "Approve"},
+        EventRegistration: {"status": "approved", "label": "Approve"},
+        MerchandiseOrder: {"status": "confirmed", "label": "Confirm Order"},
+    }
+    config = approval_map.get(type(obj))
+    if not config or not hasattr(obj, "status"):
+        return {"can_approve": False}
+
+    current_status = (obj.status or "").strip().lower()
+
+    target_status = config["status"].strip().lower()
+    blocked_statuses = {"fulfilled", "cancelled", "inactive", "rejected"}
+    is_approved = current_status in {target_status, "joined", "confirmed"}
+    is_store_order = isinstance(obj, MerchandiseOrder)
     message_was_opened = bool(getattr(obj, "confirmation_sent_at", None))
     return {
         "can_approve": current_status not in blocked_statuses,
@@ -627,6 +897,7 @@ def object_live_meeting_action(obj):
     return {
         "show": True,
         "can_go_live": obj.status in {"draft", "scheduled", "waiting"},
+
         "can_end_live": obj.status == "live",
         "can_join": obj.status in {"waiting", "live"},
         "public_url": f"{obj.get_absolute_url()}?host=1",
@@ -662,6 +933,7 @@ def object_birthday_email(obj):
 
 def object_birthday_gift_forward(obj):
     """Return dashboard links for forwarding reviewed birthday gifts to the celebrant."""
+
     if not isinstance(obj, BirthdayGift):
         return {"can_forward": False}
     celebrant = obj.celebrant
@@ -699,6 +971,7 @@ def object_birthday_gift_delivery(obj):
     }
 
 
+
 def dashboard_form(config):
     """Create the generated model form used by dashboard CRUD pages."""
     exclude = list(config.get("exclude", []))
@@ -732,6 +1005,7 @@ def style_form(form):
             widget.input_type = "date"
             widget.format = "%Y-%m-%d"
         elif isinstance(field, forms.TimeField):
+
             field.input_formats = ["%H:%M", "%H:%M:%S"]
             widget.input_type = "time"
             widget.format = "%H:%M"
@@ -767,6 +1041,7 @@ def section_form_context(request, section, config, form, mode, obj=None):
         and any(term in field_name.lower() for term in ("image", "photo", "poster", "banner", "video", "thumbnail", "logo", "favicon"))
     }
     context = {
+
         **dashboard_context(section),
         "section": {"slug": section, **config},
         "form": form,
@@ -802,6 +1077,7 @@ class DashboardLoginView(LoginView):
 
 
 class DashboardLogoutView(LogoutView):
+
     pass
 
 
@@ -836,6 +1112,7 @@ def signup(request):
 def overview(request):
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)
+
 
     confirmed_income = (
         TreasuryTransaction.objects.filter(transaction_type="income", status__in=["confirmed", "reconciled"])
@@ -872,6 +1149,7 @@ def overview(request):
         "game_scores": GameScore.objects.count(),
         "pulse_live_meetings": safe_count(LiveMeeting.objects.all()),
         "pulse_live_attendance": safe_count(MeetingAttendance.objects.all()),
+
     }
     treasury_summary = {
         "approved_budgets": approved_budgets,
@@ -907,6 +1185,7 @@ def overview(request):
             "Messages from the public contact form are waiting.",
             ContactMessage.objects.filter(handled=False),
             "contact-messages",
+
             "bi-envelope",
             "gold",
         ),
@@ -942,6 +1221,7 @@ def overview(request):
             "bi-chat-quote",
             "red",
         ),
+
         attention_item(
             "Devotion comments to review",
             "Approve comments before they appear on devotion pages.",
@@ -977,6 +1257,7 @@ def overview(request):
         attention_item(
             "Pulse Live rooms active",
             "A live or waiting online gathering needs host attention.",
+
             LiveMeeting.objects.filter(status__in=["waiting", "live"]),
             "live-meetings",
             "bi-broadcast-pin",
@@ -1012,6 +1293,7 @@ def page_editor(request, page):
         key
         for block_page, key, _label, _content_type, _value, _order in PAGE_CONTENT_DEFINITIONS
         if block_page == config["page"]
+
     }
     blocks = list(ContentBlock.objects.filter(page=config["page"], key__in=allowed_keys).order_by("display_order", "label"))
     if request.method == "POST":
@@ -1047,6 +1329,7 @@ def _media_upload_token(user):
     expires = int(timezone.now().timestamp()) + 900
     payload = f"{user.pk}:{expires}"
     signature = hmac.new(secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
+
     return f"{user.pk}.{expires}.{signature}"
 
 
@@ -1082,6 +1365,7 @@ def section_list(request, section):
                 "visibility": object_visibility(obj),
                 "approval": object_approval(obj),
                 "game_award": object_game_award(obj),
+
                 "live_meeting": object_live_meeting_action(obj),
                 "birthday_email": object_birthday_email(obj),
                 "birthday_gift_forward": object_birthday_gift_forward(obj),
@@ -1118,6 +1402,7 @@ def section_toggle_visibility(request, section, pk):
     return redirect("dashboard:section_list", section=section)
 
 
+
 @login_required
 @require_http_methods(["POST"])
 def game_score_award(request, pk):
@@ -1152,6 +1437,7 @@ def live_meeting_go_live(request, pk):
         messages.error(request, "This Pulse Live meeting has already ended. Create or schedule a new meeting instead.")
         return redirect("dashboard:section_list", section="live-meetings")
     if meeting.end_datetime <= now:
+
         meeting.end_datetime = now + timedelta(hours=1)
     if meeting.start_datetime > now:
         meeting.start_datetime = now
@@ -1187,6 +1473,7 @@ def live_meeting_end_live(request, pk):
 @login_required
 @require_http_methods(["POST"])
 def birthday_email_send(request, pk):
+
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)
 
@@ -1222,6 +1509,7 @@ def birthday_gift_send_whatsapp(request, pk):
     if result == WHATSAPP_SENT:
         gift.status = "contacted"
         gift.save(update_fields=["status", "updated_at"])
+
         messages.success(request, f"WhatsApp message sent from the Campus Pulse WhatsApp Business number to {gift.celebrant.full_name}.")
     elif result == WHATSAPP_NOT_CONFIGURED:
         messages.error(request, "WhatsApp Business API is not configured yet. Add the WhatsApp env vars in Vercel first.")
@@ -1257,6 +1545,7 @@ def birthday_gift_send_email(request, pk):
             related_object_label=str(gift),
             error_message="SMTP email settings are not configured in Vercel production.",
             sent_by=request.user,
+
         )
         messages.error(request, "Email sending is not configured yet. Open Sent Emails to see the failure record.")
         return redirect("dashboard:section_list", section="birthday-gifts")
@@ -1292,6 +1581,7 @@ def birthday_gift_send_email(request, pk):
             sent_at=timezone.now(),
             sent_by=request.user,
         )
+
         gift.status = "contacted"
         gift.save(update_fields=["status", "updated_at"])
         messages.success(request, f"Birthday email sent from the Campus Pulse email to {gift.celebrant.full_name}.")
@@ -1327,6 +1617,7 @@ def section_approve(request, section, pk):
                 "recipient": recipient,
                 "subject": default_subject,
                 "body": default_body,
+
                 "official_email": OFFICIAL_MINISTRY_EMAIL,
                 "email_delivery_ready": email_delivery_ready(),
             },
@@ -1362,6 +1653,7 @@ def section_approve(request, section, pk):
             return redirect("dashboard:section_list", section=section)
         messages.error(
             request,
+
             f"{obj} was approved, but the email was not delivered. Open Sent Emails to see the failure reason.",
         )
         return redirect("dashboard:section_list", section=section)
@@ -1397,6 +1689,7 @@ def section_create(request, section):
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)
     config = section_config(section)
+
     if config.get("disable_create"):
         return redirect("dashboard:section_list", section=section)
     if config.get("singleton"):
@@ -1432,6 +1725,7 @@ def section_create(request, section):
 
 @login_required
 @require_http_methods(["GET", "POST"])
+
 def section_edit(request, section, pk):
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)
@@ -1467,6 +1761,7 @@ def section_edit(request, section, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def section_delete(request, section, pk):
+
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)
     config = section_config(section)
