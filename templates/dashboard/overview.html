@@ -15,6 +15,18 @@
       <a class="btn btn-gold" href="{% url 'dashboard:section_list' 'event-registrations' %}">Check Registrations</a>
     </div>
 
+    <section class="dashboard-panel daily-devotion-admin-card" aria-labelledby="daily-devotions-heading">
+      <div>
+        <p class="eyebrow">Daily Devotions</p>
+        <h3 id="daily-devotions-heading">Share today’s word with the family.</h3>
+        <p>Add the scripture and full devotion, then publish it. Mark one published devotion as featured to show it in the homepage popup.</p>
+      </div>
+      <div class="daily-devotion-admin-actions">
+        <a class="btn btn-gold" href="{% url 'dashboard:section_create' 'devotions' %}">Add Daily Devotion</a>
+        <a class="btn btn-outline-light" href="{% url 'dashboard:section_list' 'devotions' %}">Manage Devotions</a>
+      </div>
+    </section>
+
     {# Shows actionable submissions immediately after login. Data comes from dashboard.views.overview(). #}
     <div class="attention-panel">
       <div class="attention-header">
