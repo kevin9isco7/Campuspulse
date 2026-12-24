@@ -293,7 +293,6 @@ def home(request):
             birthday_form = None
             messages.error(request, "Birthday celebrations are being prepared. Please try again shortly.")
 
-    pulse_items = PulseItem.objects.filter(is_active=True)[:4]
     dance_ministry = Ministry.objects.filter(is_active=True, name__icontains="dance").first()
     events = list(
         Event.objects.filter(
@@ -303,6 +302,10 @@ def home(request):
         )
         .order_by("date")[:3]
     )
+    pulse_items = list(PulseItem.objects.filter(is_active=True).exclude(label="UP NEXT")[:3])
+    if events:
+        next_event = next((event for event in events if event.featured_event), None) or events[0]
+        pulse_items.append(PulseItem(label="UP NEXT", title=next_event.title, detail=next_event.short_description))
     merch_items = MerchandiseItem.objects.filter(is_active=True)[:6]
     try:
         birthday_celebrants = list(BirthdayCelebrant.objects.filter(**birthday_filter)[:6])
