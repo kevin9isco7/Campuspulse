@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.mail import send_mail
+from django.core.management import call_command
 from django import forms
 from django.db import DatabaseError
 from django.db import models
@@ -1048,6 +1049,20 @@ class DashboardLoginView(LoginView):
 
 class DashboardLogoutView(LogoutView):
     pass
+
+
+@login_required
+@require_http_methods(["POST"])
+def apply_pending_migrations(request):
+    if not admin_has_access(request.user):
+        return render(request, "errors/403.html", status=403)
+    try:
+        call_command("migrate", interactive=False, verbosity=0)
+    except Exception:
+        messages.error(request, "Database updates could not be applied. Check the deployment logs and database connection.")
+    else:
+        messages.success(request, "Database updates applied successfully.")
+    return redirect("dashboard:overview")
 
 
 @require_http_methods(["GET", "POST"])
