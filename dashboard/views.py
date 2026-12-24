@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 21893)
-Total output lines: 1732
+Warning: truncated output (original token count: 21921)
+Total output lines: 1734
 
 from django.conf import settings
 from django.contrib import messages
@@ -595,9 +595,7 @@ PAGE_CONTENT_DEFINITIONS = [
     ("Pulse Page", "pulse.blog.mission-week-story.read_time", "Mission Week read time", ContentBlock.SHORT_TEXT, "5 min read", 170),
     ("Pulse Page", "pulse.blog.mission-week-story.body", "Mission Week full story", ContentBlock.LONG_TEXT, "Mission Week is one of the ways Campus Pulse remembers that ministry does not end when the service closes. We pray, serve, speak, listen, and step into the real spaces where students need hope.\n\nDuring Mission Week, the family moves together through outreach, prayer walks, gospel conversations, practical service, and moments of encouragement. It trains students to carry compassion with courage and truth with love.\n\nEvery semester, Mission Week gives us a rhythm of obedience. We look back at what God has done, prepare for what is ahead, and welcome every willing student to participate in the work of reaching people with Christ.", 180),
     ("Pulse Page", "pulse.blog.ministry-stories.image", "Ministry stories image URL", ContentBlock.URL, "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-3.png", 190),
-    ("Pulse Page", "pulse.blog.ministry-stories.category", "Ministry …3893 tokens truncated…rejected"}
-    is_approved = current_status in {target_status, "joined", "confirmed"}
-    is_store_order = isinstance(obj, MerchandiseOrder)
+    ("Pulse Page", "pulse.blog.ministry-stories.category", "Ministry …3921 tokens truncated…stance(obj, MerchandiseOrder)
     message_was_opened = bool(getattr(obj, "confirmation_sent_at", None))
     return {
         "can_approve": current_status not in blocked_statuses,
@@ -808,10 +806,12 @@ class DashboardLogoutView(LogoutView):
 
 
 @login_required
-@require_http_methods(["POST"])
+@require_http_methods(["GET", "POST"])
 def apply_pending_migrations(request):
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)
+    if request.method == "GET":
+        return render(request, "dashboard/maintenance_migrations.html")
     try:
         call_command("migrate", interactive=False, verbosity=0)
     except Exception:
