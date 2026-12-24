@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% load static content_blocks %}
 
 {% block title %}Campus Pulse Ministry - Potter's Time{% endblock %}
@@ -37,10 +37,13 @@
       <h2>The Pulse</h2>
       <div class="pulse-items">
         {% for item in pulse_items %}
-          <article>
-            <span>{{ item.label }}</span>
-            <strong>{{ item.title }}</strong>
-            {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
+          <article class="pulse-item-card{% if item.image_url %} has-image{% endif %}">
+            {% if item.image_url %}<img class="pulse-item-image" src="{{ item.image_url }}" alt="" loading="lazy">{% endif %}
+            <div class="pulse-item-content">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.title }}</strong>
+              {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
+            </div>
           </article>
         {% empty %}
           <article><span>Next Gathering</span><strong>Sunday Fellowship</strong><small>9:00 AM</small></article>
@@ -454,3 +457,5 @@
     });
   </script>
 {% endblock %}
+
+
