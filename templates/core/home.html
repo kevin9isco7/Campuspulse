@@ -22,13 +22,10 @@
         </span>
       </strong>
     </h1>
-    <p class="scripture-line">{{ settings.slogan }} - {{ settings.scripture_reference }}</p>
     <h2>{% content_block "home.hero.tagline" "A generation set apart to make a difference." %}</h2>
-    <p class="hero-copy">{% content_block "home.hero.copy" "A Christ-centered family raising students to encounter God, discover purpose, grow spiritually, and impact their generation." %}</p>
     <div class="hero-actions">
       <a class="btn btn-gold btn-lg" href="{% url 'core:join' %}">{% content_block "home.hero.primary_button" "Join the Family" %} <i class="bi bi-arrow-right"></i></a>
       <a class="btn btn-outline-light btn-lg" href="{% url 'core:about' %}">{% content_block "home.hero.secondary_button" "Discover Campus Pulse" %}</a>
-      <a class="btn btn-outline-light btn-lg" href="{% url 'events:list' %}">View Next Event <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="pulse-line" aria-hidden="true"></div>
   </div>
