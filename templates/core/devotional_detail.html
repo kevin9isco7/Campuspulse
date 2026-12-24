@@ -31,6 +31,53 @@
             <a href="{% url 'core:bible' %}">Open Bible <i class="bi bi-arrow-right"></i></a>
           </div>
         </article>
+        <section class="content-panel devotion-engagement" id="devotion-engagement" aria-label="Devotion reactions">
+          <div class="devotion-reaction-actions">
+            <form method="post" action="{% url 'core:devotional_like' devotional.slug %}">
+              {% csrf_token %}
+              <button class="btn {% if liked %}btn-gold{% else %}btn-outline-light{% endif %}" type="submit">
+                <i class="bi bi-heart{% if liked %}-fill{% endif %}"></i> {% if liked %}Liked{% else %}Like{% endif %} · {{ like_count }}
+              </button>
+            </form>
+            <form method="post" action="{% url 'core:devotional_share' devotional.slug %}" data-devotion-share-form>
+              {% csrf_token %}
+              <input type="hidden" name="share_url" value="{{ request.build_absolute_uri }}">
+              <button class="btn btn-outline-light" type="button" data-devotion-share>
+                <i class="bi bi-share"></i> Share · <span data-share-count>{{ devotional.share_count }}</span>
+              </button>
+            </form>
+            <span class="devotion-reaction-note" data-share-feedback aria-live="polite"></span>
+          </div>
+        </section>
+
+        <section class="content-panel devotion-comments" id="devotion-comments">
+          <p class="eyebrow">Community</p>
+          <h2>Share a thought</h2>
+          <p class="muted-copy">Comments are reviewed before they appear publicly.</p>
+          <form method="post" class="devotion-comment-form">
+            {% csrf_token %}
+            {% for field in comment_form %}
+              <div class="dashboard-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            {% if comment_form.non_field_errors %}<div class="field-error">{{ comment_form.non_field_errors }}</div>{% endif %}
+            <button class="btn btn-gold" type="submit">Submit comment <i class="bi bi-arrow-right"></i></button>
+          </form>
+          <div class="devotion-comment-list">
+            {% for comment in approved_comments %}
+              <article class="devotion-comment">
+                <strong>{{ comment.name }}</strong>
+                <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M j, Y" }}</time>
+                <p>{{ comment.body|linebreaksbr }}</p>
+              </article>
+            {% empty %}
+              <p class="devotion-reaction-note">Be the first to share a thought.</p>
+            {% endfor %}
+          </div>
+        </section>
       </div>
       <div class="col-lg-4">
         <aside class="content-panel devotion-side-panel">
@@ -54,4 +101,42 @@
     </div>
   </div>
 </section>
+{% endblock %}
+{% block extra_scripts %}
+  {{ block.super }}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const shareButton = document.querySelector("[data-devotion-share]");
+      const shareForm = document.querySelector("[data-devotion-share-form]");
+      if (!shareButton || !shareForm) return;
+
+      shareButton.addEventListener("click", async function () {
+        const shareUrl = shareForm.querySelector("[name='share_url']").value;
+        const feedback = document.querySelector("[data-share-feedback]");
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: document.title, url: shareUrl });
+          } else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(shareUrl);
+            if (feedback) feedback.textContent = "Link copied.";
+          } else {
+            window.prompt("Copy this devotion link", shareUrl);
+          }
+          const response = await fetch(shareForm.action, {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": shareForm.querySelector("[name='csrfmiddlewaretoken']").value,
+              "X-Requested-With": "XMLHttpRequest"
+            }
+          });
+          if (!response.ok) throw new Error("Share count could not be saved");
+          const result = await response.json();
+          const count = document.querySelector("[data-share-count]");
+          if (count) count.textContent = result.share_count;
+        } catch (error) {
+          if (error.name !== "AbortError" && feedback) feedback.textContent = "Could not share this link. Please try again.";
+        }
+      });
+    });
+  </script>
 {% endblock %}
