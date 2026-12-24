@@ -70,7 +70,7 @@
     </div>
     <div class="poster-board-grid">
       {% for event in events %}
-        <article class="poster-board-card {% if forloop.first %}poster-featured{% endif %}">
+        <article class="poster-board-card {% if events|length == 1 %}poster-featured{% endif %}">
           <a class="poster-board-image" href="{{ event.get_absolute_url }}">
             {% if event.poster_src or event.banner_image_src %}
               <img src="{% firstof event.poster_src event.banner_image_src %}" alt="{{ event.title }}">
