@@ -38,6 +38,7 @@
       <div class="pulse-items">
         {% for item in pulse_items %}
           <article class="pulse-item-card{% if item.image_url %} has-image{% endif %}">
+
             {% if item.image_url %}<img class="pulse-item-image" src="{{ item.image_url }}" alt="" loading="lazy">{% endif %}
             <div class="pulse-item-content">
               <span>{{ item.label }}</span>
@@ -78,6 +79,7 @@
               <img src="{% static 'img/stitch/events-campus-pulse-5.png' %}" alt="{{ event.title }}">
             {% endif %}
           </a>
+
           <div>
             <span>{{ event.get_event_type_display }}</span>
             <h3>{{ event.title }}</h3>
@@ -118,6 +120,7 @@
           <a href="{% url 'ministries:list' %}">Find a Ministry <i class="bi bi-arrow-right"></i></a>
         </div>
       </div>
+
     </div>
   </div>
 </section>
@@ -158,6 +161,7 @@
 <section class="section-pad pt-0 sunday-fellowship-band">
   <div class="container-fluid px-lg-5">
     <article class="sunday-fellowship-card">
+
       <a class="sunday-fellowship-media" href="{% url 'core:contact' %}">
         <img src="{% if sunday_fellowship_image %}{{ sunday_fellowship_image }}{% else %}{% static 'img/stitch/campus-pulse-home-2.png' %}{% endif %}" alt="Campus Pulse Sunday fellowship">
       </a>
@@ -198,6 +202,7 @@
           </a>
           <a class="btn btn-outline-light" href="{% if dance_ministry %}{{ dance_ministry.get_absolute_url }}#interest-form{% else %}{% url 'ministries:list' %}{% endif %}">
             Register Interest
+
           </a>
         </div>
       </div>
@@ -238,6 +243,7 @@
             <a href="{{ event.get_absolute_url }}">
               <span>{{ event.title }}</span>
               <small>{{ event.short_description|truncatewords:10 }}</small>
+
             </a>
           {% empty %}
             <span class="muted-copy">More dates will be announced soon.</span>
@@ -278,6 +284,7 @@
                 <span>{{ celebrant.birthday_label }}</span>
                 <h3>{{ celebrant.full_name }}</h3>
                 {% if celebrant.ministry_role %}<strong>{{ celebrant.ministry_role }}</strong>{% endif %}
+
                 <p>{{ celebrant.celebration_note|default:"Help us celebrate this Campus Pulse family member with love, prayer, and a thoughtful blessing." }}</p>
                 {% if celebrant.allow_public_birthday_contact and celebrant.whatsapp_digits or celebrant.allow_public_birthday_contact and celebrant.email %}
                   <div class="birthday-direct-actions">
@@ -318,6 +325,7 @@
                       <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                       {{ field }}
                       {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+
                     </div>
                   {% endif %}
                 {% endfor %}
@@ -357,6 +365,7 @@
     </div>
   </div>
 </section>
+
 
 <section id="store" class="section-pad merch-store">
   <div class="container-fluid px-lg-5">
@@ -398,6 +407,7 @@
                   </div>
                 </div>
                 <div class="merch-card-body">
+
                   <span>{{ item.get_category_display }}</span>
                   <h3>{{ item.name }}</h3>
                   <p>{{ item.description|default:"Campus Pulse ministry wear available for booking." }}</p>
@@ -438,6 +448,7 @@
               {% endfor %}
             </div>
             <button class="btn btn-gold mt-4" type="submit">Send Booking <i class="bi bi-arrow-right"></i></button>
+
           </form>
         </div>
       </div>
@@ -452,7 +463,26 @@
     document.addEventListener("DOMContentLoaded", function () {
       const devotionModal = document.getElementById("dailyDevotionModal");
       if (devotionModal && window.bootstrap) {
-        window.bootstrap.Modal.getOrCreateInstance(devotionModal).show();
+        const devotionSlug = "{{ featured_devotional.slug|default:'daily-devotion'|escapejs }}";
+        const dayKey = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Kampala",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date());
+        const storageKey = `campusPulseDevotionPopup:${dayKey}:${devotionSlug}`;
+        let popupCount = 0;
+
+        try {
+          popupCount = Number(window.localStorage.getItem(storageKey) || 0);
+        } catch (error) {
+          return;
+        }
+
+        if (popupCount < 2) {
+          window.localStorage.setItem(storageKey, String(popupCount + 1));
+          window.bootstrap.Modal.getOrCreateInstance(devotionModal).show();
+        }
       }
     });
   </script>
