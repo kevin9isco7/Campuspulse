@@ -158,6 +158,13 @@ else:
         }
     }
 
+# Neon/Vercel's pooled Postgres connections use transaction pooling. Django's
+# server-side cursors can outlive the transaction on that pool and fail with
+# "portal does not exist" while rendering lazy querysets. Keep PostgreSQL
+# querysets on client-side cursors so they work across pooled connections.
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
