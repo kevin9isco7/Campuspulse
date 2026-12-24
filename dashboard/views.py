@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 21893)
+Total output lines: 1732
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -242,7 +245,7 @@ SECTIONS = {
     "pulse": {
         "title": "The Pulse",
         "model": PulseItem,
-        "list_fields": ["label", "title", "detail", "is_active"],
+        "list_fields": ["label", "title", "detail", "image_url", "is_active"],
     },
     "merchandise": {
         "title": "Store Items",
@@ -592,254 +595,7 @@ PAGE_CONTENT_DEFINITIONS = [
     ("Pulse Page", "pulse.blog.mission-week-story.read_time", "Mission Week read time", ContentBlock.SHORT_TEXT, "5 min read", 170),
     ("Pulse Page", "pulse.blog.mission-week-story.body", "Mission Week full story", ContentBlock.LONG_TEXT, "Mission Week is one of the ways Campus Pulse remembers that ministry does not end when the service closes. We pray, serve, speak, listen, and step into the real spaces where students need hope.\n\nDuring Mission Week, the family moves together through outreach, prayer walks, gospel conversations, practical service, and moments of encouragement. It trains students to carry compassion with courage and truth with love.\n\nEvery semester, Mission Week gives us a rhythm of obedience. We look back at what God has done, prepare for what is ahead, and welcome every willing student to participate in the work of reaching people with Christ.", 180),
     ("Pulse Page", "pulse.blog.ministry-stories.image", "Ministry stories image URL", ContentBlock.URL, "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-3.png", 190),
-    ("Pulse Page", "pulse.blog.ministry-stories.category", "Ministry stories category", ContentBlock.SHORT_TEXT, "Ministry Stories", 200),
-    ("Pulse Page", "pulse.blog.ministry-stories.title", "Ministry stories title", ContentBlock.SHORT_TEXT, "Life Inside the Departments", 210),
-    ("Pulse Page", "pulse.blog.ministry-stories.excerpt", "Ministry stories excerpt", ContentBlock.LONG_TEXT, "Stories from dance, worship, hospitality, prayer, media, outreach, and leadership teams.", 220),
-    ("Pulse Page", "pulse.blog.ministry-stories.author", "Ministry stories author", ContentBlock.SHORT_TEXT, "Campus Pulse Ministries", 230),
-    ("Pulse Page", "pulse.blog.ministry-stories.read_time", "Ministry stories read time", ContentBlock.SHORT_TEXT, "6 min read", 240),
-    ("Pulse Page", "pulse.blog.ministry-stories.body", "Ministry stories full story", ContentBlock.LONG_TEXT, "Campus Pulse is one family with many serving hands. Every department carries a different expression of the same heartbeat: worship, discipleship, welcome, prayer, creativity, care, and leadership.\n\nDance helps students express worship through movement. Worship leads the room into surrender. Hospitality makes people feel seen. Media preserves the story. Outreach takes the family beyond itself. Leadership keeps the vision steady.\n\nThese ministry stories help students understand where they can serve, grow, and belong. Your gift has a place here, and your service can become part of someone else's testimony.", 250),
-    ("Devotions", "devotions.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
-    ("Devotions", "devotions.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Today's Word", 20),
-    ("Devotions", "devotions.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The Art of Stillness.", 30),
-    ("Devotions", "devotions.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Be still, and know that I am God. I will be exalted among the nations, I will be exalted in the earth!", 40),
-    ("Devotions", "devotions.hero.reference", "Hero scripture reference", ContentBlock.SHORT_TEXT, "Psalm 46:10", 50),
-    ("Bible", "bible.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "The Word", 10),
-    ("Bible", "bible.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Read scripture online.", 20),
-    ("Bible", "bible.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Open a passage, move chapter by chapter, or search the verse you need for prayer, devotion, and study.", 30),
-    ("Notes", "notes.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Personal Notes", 10),
-    ("Notes", "notes.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Write what God is saying.", 20),
-    ("Notes", "notes.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Capture sermon points, prayer burdens, meeting reminders, and personal reflections. Notes are saved on this device.", 30),
-    ("Gallery", "gallery.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
-    ("Gallery", "gallery.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Life at Campus Pulse", 20),
-    ("Gallery", "gallery.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Moments of Impact", 30),
-    ("Gallery", "gallery.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Witness the movement. A visual archive of transformed lives, dynamic worship, and kingdom impact across campuses worldwide.", 40),
-    ("Leadership", "leadership.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Our Stewards", 10),
-    ("Leadership", "leadership.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Guiding & serving the pulse.", 20),
-    ("Leadership", "leadership.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Meet the dedicated stewards committed to leading this generation into a deeper, authentic encounter with God. We lead from our knees.", 30),
-    ("Leadership", "leadership.leads.eyebrow", "Visionary leads eyebrow", ContentBlock.SHORT_TEXT, "Visionary Leads", 40),
-    ("Leadership", "leadership.leads.title", "Visionary leads title", ContentBlock.SHORT_TEXT, "Leading the charge.", 50),
-    ("Leadership", "leadership.team.eyebrow", "Core team eyebrow", ContentBlock.SHORT_TEXT, "The Core Team", 60),
-    ("Leadership", "leadership.team.title", "Core team title", ContentBlock.SHORT_TEXT, "Department stewards.", 70),
-    ("Ministry Leaders", "ministry_leaders.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
-    ("Ministry Leaders", "ministry_leaders.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Ministry Leaders", 20),
-    ("Ministry Leaders", "ministry_leaders.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The hands serving the house.", 30),
-    ("Ministry Leaders", "ministry_leaders.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Meet the students and stewards carrying Campus Pulse through worship, prayer, media, hospitality, outreach, and every department of the movement.", 40),
-    ("Alumni", "alumni.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
-    ("Alumni", "alumni.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "The Movement Continues", 20),
-    ("Alumni", "alumni.hero.kicker", "Hero family line", ContentBlock.SHORT_TEXT, "Once a Pulser, Always Family.", 30),
-    ("Alumni", "alumni.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The campus changes. The family remains.", 40),
-    ("Alumni", "alumni.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "You were formed here. Now, you lead out there. Reconnect with the movement, invest in the next generation, and ensure the pulse never stops.", 50),
-    ("Alumni", "alumni.story.eyebrow", "Story eyebrow", ContentBlock.SHORT_TEXT, "Our Alumni Story", 60),
-    ("Alumni", "alumni.story.title", "Story title", ContentBlock.SHORT_TEXT, "Graduation is not goodbye.", 70),
-    ("Alumni", "alumni.story.copy", "Story copy", ContentBlock.LONG_TEXT, "Graduation may mark the end of university life, but it should never mark the end of the relationships, spiritual family, and Kingdom purpose developed through Campus Pulse.", 80),
-    ("Alumni", "alumni.join.title", "Join section title", ContentBlock.SHORT_TEXT, "You may have left campus. But you never left the family.", 90),
-    ("Alumni", "alumni.join.copy", "Join section copy", ContentBlock.LONG_TEXT, "Stay connected. Share your journey. Mentor another generation. Continue carrying the Pulse.", 100),
-    ("Join", "join.hero.image", "Hero background image URL", ContentBlock.URL, "", 10),
-    ("Join", "join.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Join the Family", 20),
-    ("Join", "join.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "Take your place in the movement.", 30),
-    ("Join", "join.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Tell us where you are and how you want to connect. A steward will reach out with the next steps.", 40),
-    ("Contact", "contact.hero.eyebrow", "Hero eyebrow", ContentBlock.SHORT_TEXT, "Reach Out", 10),
-    ("Contact", "contact.hero.title", "Hero title", ContentBlock.SHORT_TEXT, "The movement starts with a conversation.", 20),
-    ("Contact", "contact.hero.copy", "Hero copy", ContentBlock.LONG_TEXT, "Whether you need prayer, have questions about our ministries, or are ready to step into leadership, we want to hear from you.", 30),
-]
-
-
-PULSE_BLOG_MEMORY_DEFAULTS = {
-    "welcome-september": {
-        "label": "Welcome September",
-        "intro": "A few simple memories from the month we are stepping into together.",
-        "photos": [
-            ("https://campus-pulse-lac.vercel.app/static/img/posters/welcome-september-2026.jpeg", "Welcome to September"),
-            ("https://campus-pulse-lac.vercel.app/static/img/posters/freshers-picnic-2026.jpg", "Freshers picnic invitation"),
-            ("https://campus-pulse-lac.vercel.app/static/img/posters/dance-class-2026.jpeg", "Dance class opening"),
-        ],
-        "videos": [
-            ("September welcome recap", "", "https://campus-pulse-lac.vercel.app/static/img/posters/welcome-september-2026.jpeg"),
-            ("Family moments", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/campus-pulse-home-2.png"),
-        ],
-    },
-    "mission-week-story": {
-        "label": "Mission Week",
-        "intro": "These memories help the story feel real, not just announced.",
-        "photos": [
-            ("https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-3.png", "Campus outreach"),
-            ("https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-4.png", "Prayer and fellowship"),
-            ("https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-5.png", "Serving together"),
-        ],
-        "videos": [
-            ("Mission Week highlights", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-3.png"),
-            ("Prayer walk moments", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/events-campus-pulse-4.png"),
-        ],
-    },
-    "ministry-stories": {
-        "label": "Ministry stories",
-        "intro": "A look at the people, teams, and quiet work behind the ministry.",
-        "photos": [
-            ("https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-1.png", "Serving through movement"),
-            ("https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-2.png", "Prayer before ministry"),
-            ("https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-3.png", "Media and storytelling"),
-        ],
-        "videos": [
-            ("Ministry team moments", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-1.png"),
-            ("Behind the service", "", "https://campus-pulse-lac.vercel.app/static/img/stitch/ministries-campus-pulse-2.png"),
-        ],
-    },
-}
-
-memory_order = 260
-for slug, defaults in PULSE_BLOG_MEMORY_DEFAULTS.items():
-    label = defaults["label"]
-    PAGE_CONTENT_DEFINITIONS.append(
-        ("Pulse Page", f"pulse.blog.{slug}.memory_intro", f"{label} memory intro", ContentBlock.LONG_TEXT, defaults["intro"], memory_order)
-    )
-    memory_order += 10
-    for index, (image, caption) in enumerate(defaults["photos"], start=1):
-        PAGE_CONTENT_DEFINITIONS.extend(
-            [
-                ("Pulse Page", f"pulse.blog.{slug}.memory_photo_{index}.image", f"{label} memory photo {index} URL", ContentBlock.URL, image, memory_order),
-                ("Pulse Page", f"pulse.blog.{slug}.memory_photo_{index}.caption", f"{label} memory photo {index} caption", ContentBlock.SHORT_TEXT, caption, memory_order + 1),
-            ]
-        )
-        memory_order += 10
-    for index, (title, url, thumbnail) in enumerate(defaults["videos"], start=1):
-        PAGE_CONTENT_DEFINITIONS.extend(
-            [
-                ("Pulse Page", f"pulse.blog.{slug}.memory_video_{index}.title", f"{label} memory video {index} title", ContentBlock.SHORT_TEXT, title, memory_order),
-                ("Pulse Page", f"pulse.blog.{slug}.memory_video_{index}.url", f"{label} memory video {index} URL", ContentBlock.URL, url, memory_order + 1),
-                ("Pulse Page", f"pulse.blog.{slug}.memory_video_{index}.thumbnail", f"{label} memory video {index} thumbnail URL", ContentBlock.URL, thumbnail, memory_order + 2),
-            ]
-        )
-        memory_order += 10
-
-
-def dashboard_sections():
-    return [{"slug": slug, **config} for slug, config in SECTIONS.items() if config.get("show_in_sidebar", True)]
-
-
-def admin_has_access(user):
-    return user.is_authenticated and (user.is_staff or user.is_superuser)
-
-
-def dashboard_context(active="overview"):
-    return {
-        "dashboard_sections": dashboard_sections(),
-        "page_editors": PAGE_EDITORS,
-        "active_section": active,
-    }
-
-
-def page_editor_config(slug):
-    for item in PAGE_EDITORS:
-        if item["slug"] == slug:
-            return {**item, "public_url": reverse(item["public_url_name"])}
-    raise Http404("Page editor not found.")
-
-
-def ensure_page_content_blocks(page):
-    """Create any missing editable fields for a dashboard page editor."""
-    for block_page, key, label, content_type, value, order in PAGE_CONTENT_DEFINITIONS:
-        if block_page != page:
-            continue
-        block, created = ContentBlock.objects.get_or_create(
-            key=key,
-            defaults={
-                "page": block_page,
-                "label": label,
-                "content_type": content_type,
-                "value": value,
-                "display_order": order,
-            },
-        )
-        if not created:
-            updates = {}
-            if block.page != block_page:
-                updates["page"] = block_page
-            if block.label != label:
-                updates["label"] = label
-            if block.content_type != content_type:
-                updates["content_type"] = content_type
-            if block.display_order != order:
-                updates["display_order"] = order
-            if updates:
-                for field, field_value in updates.items():
-                    setattr(block, field, field_value)
-                block.save(update_fields=[*updates.keys(), "updated_at"])
-
-
-def attention_item(title, description, queryset, section, icon, tone="gold"):
-    """Build one card for the dashboard overview's Needs Attention panel."""
-    try:
-        count = queryset.count()
-        latest = queryset.order_by("-created_at").first()
-    except DatabaseError:
-        count = 0
-        latest = None
-    return {
-        "title": title,
-        "description": description,
-        "count": count,
-        "latest": latest,
-        "url": reverse("dashboard:section_list", kwargs={"section": section}),
-        "icon": icon,
-        "tone": tone,
-    }
-
-
-def safe_count(queryset):
-    """Count dashboard records without breaking overview if a new table is pending migration."""
-    try:
-        return queryset.count()
-    except DatabaseError:
-        return 0
-
-
-def section_config(slug):
-    try:
-        return SECTIONS[slug]
-    except KeyError as exc:
-        raise Http404("Dashboard section not found.") from exc
-
-
-def display_value(obj, field_name):
-    display_method = getattr(obj, f"get_{field_name}_display", None)
-    value = display_method() if callable(display_method) else getattr(obj, field_name)
-    if value is True:
-        return "Yes"
-    if value is False:
-        return "No"
-    if value is None or value == "":
-        return "-"
-    return value
-
-
-def object_visibility(obj):
-    """Return dashboard visibility metadata for models that support hiding."""
-    if not hasattr(obj, "is_active"):
-        return {"can_toggle": False}
-    visible = bool(obj.is_active)
-    return {
-        "can_toggle": True,
-        "visible": visible,
-        "label": "Hide" if visible else "Show",
-        "css_class": "warning" if visible else "success",
-    }
-
-
-def object_approval(obj):
-    """Return approval metadata for public request records."""
-    approval_map = {
-        JoinRequest: {"status": "approved", "label": "Approve"},
-        MinistryInterest: {"status": "Approved", "label": "Approve"},
-        EventRegistration: {"status": "approved", "label": "Approve"},
-        MerchandiseOrder: {"status": "confirmed", "label": "Confirm Order"},
-    }
-    config = approval_map.get(type(obj))
-    if not config or not hasattr(obj, "status"):
-        return {"can_approve": False}
-
-    current_status = (obj.status or "").strip().lower()
-    target_status = config["status"].strip().lower()
-    blocked_statuses = {"fulfilled", "cancelled", "inactive", "rejected"}
+    ("Pulse Page", "pulse.blog.ministry-stories.category", "Ministry …3893 tokens truncated…rejected"}
     is_approved = current_status in {target_status, "joined", "confirmed"}
     is_store_order = isinstance(obj, MerchandiseOrder)
     message_was_opened = bool(getattr(obj, "confirmation_sent_at", None))
@@ -1729,3 +1485,4 @@ def section_delete(request, section, pk):
             "object": obj,
         },
     )
+
