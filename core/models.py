@@ -81,6 +81,7 @@ class PulseItem(TimeStampedModel):
     label = models.CharField(max_length=40, choices=LABEL_CHOICES)
     title = models.CharField(max_length=120)
     detail = models.CharField(max_length=160, blank=True)
+    image_url = models.URLField(blank=True, help_text="Upload an image or paste its hosted image URL.")
     display_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -391,3 +392,4 @@ class ContentBlock(models.Model):
         if value == "" or value is None:
             return default
         return value
+
