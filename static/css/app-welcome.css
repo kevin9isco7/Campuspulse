@@ -358,6 +358,34 @@ body.app-auth-page #main {
     min-height: 210px;
   }
 }
+.app-push-bell {
+  display: none;
+  width: 42px;
+  height: 42px;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  border: 1px solid rgba(223, 189, 112, .27);
+  border-radius: 14px;
+  color: #dfbd70;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.standalone-app .app-push-bell {
+  display: inline-flex;
+}
+
+.app-push-bell:focus-visible {
+  outline: 2px solid #dfbd70;
+  outline-offset: 3px;
+}
+
+.standalone-app .pulse-nav .navbar-toggler {
+  margin-left: 10px;
+}
+
 .app-push-prompt[hidden] {
   display: none !important;
 }

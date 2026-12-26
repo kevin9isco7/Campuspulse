@@ -11,7 +11,7 @@
   <script>
     (function () {
       var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (standalone) document.documentElement.classList.add('standalone-app');
+      if (standalone || window.CampusPulseNative) document.documentElement.classList.add('standalone-app');
     }());
   </script>
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
@@ -38,6 +38,9 @@
       <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
         <img src="{% if site_settings.logo_src %}{{ site_settings.logo_src }}{% else %}{% static 'img/campus-pulse-logo.png' %}{% endif %}" alt="Campus Pulse logo" width="34" height="34">
         <span>Campus Pulse</span>
+      </a>
+      <a class="app-push-bell" href="{% url 'core:app_announcements' %}" aria-label="Notifications" title="Notifications">
+        <i class="bi bi-bell" aria-hidden="true"></i>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open navigation">
         <i class="bi bi-list"></i>
@@ -184,7 +187,6 @@
     }
   </script>
   <script src="{% url 'core:firebase_push_config' %}"></script>
-  <script type="module" src="{% static 'js/push-notifications.js' %}?v=20261227first-launch"></script>
   <script src="{% static 'js/app-notification-prompt.js' %}?v=20261227first-launch" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>

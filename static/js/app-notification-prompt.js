@@ -43,12 +43,9 @@
   laterButton.addEventListener("click", finishPrompt);
   window.addEventListener("campuspulsepushenabled", finishPrompt);
 
-  if (window.CampusPulsePush) {
-    window.setTimeout(showPrompt, 650);
-  } else {
-    window.addEventListener("campuspulsepushready", function () {
-      window.setTimeout(showPrompt, 650);
-    }, { once: true });
-    window.setTimeout(showPrompt, 2500);
-  }
+  if (!isInstalledApp()) return;
+
+  import("./push-notifications.js?v=20261227first-launch")
+    .then(function () { window.setTimeout(showPrompt, 650); })
+    .catch(function () { window.setTimeout(showPrompt, 650); });
 }());
