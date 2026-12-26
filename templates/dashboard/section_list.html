@@ -18,8 +18,12 @@
 
     {% if section.slug == "devotions" %}
       <div class="dashboard-info-note">
-        Set Status to Scheduled and choose a publish time to queue a devotion. On the free Vercel schedule, queued items publish during the daily 7:00–8:00 AM East Africa time check. Published devotion rows also show likes, comments, and shares.
+        AI devotions follow the semester theme. The daily 7:00 AM East Africa time check publishes due devotions, emails saved addresses, and schedules the next one. Published devotion rows also show likes, comments, and shares.
       </div>
+      <form method="post" action="{% url 'dashboard:devotion_schedule_next' %}" class="mb-4">
+        {% csrf_token %}
+        <button class="btn btn-gold" type="submit"><i class="bi bi-stars" aria-hidden="true"></i> Generate and schedule next devotion</button>
+      </form>
     {% endif %}
 
     {% if section.slug == "members" %}

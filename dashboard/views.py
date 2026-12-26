@@ -8,7 +8,7 @@ from django import forms
 from django.db import DatabaseError
 from django.db import models
 from django.db.models import Count
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 import hashlib
 import hmac
 from django.forms import modelform_factory
@@ -26,6 +26,7 @@ from core.birthday_delivery import birthday_gift_message
 from core.birthday_emails import send_birthday_email
 from core.models import BirthdayCelebrant, BirthdayGift, ContentBlock, GameScore, MerchandiseItem, MerchandiseOrder, PulseItem, SiteSetting
 from devotions.models import Devotional, DevotionalComment
+from devotions.services import generate_daily_devotion
 from events.models import Event, EventRegistration
 from gallery.models import GalleryItem
 from leadership.models import Leader
@@ -1550,6 +1551,44 @@ def announcement_test_push(request):
     else:
         messages.info(request, "No opted-in devices are registered for push alerts yet.")
     return redirect("dashboard:section_list", section="announcements")
+
+
+@login_required
+@require_http_methods(["POST"])
+def devotion_schedule_next(request):
+    if not admin_has_access(request.user):
+        return render(request, "errors/403.html", status=403)
+
+    target_date = timezone.localdate()
+    scheduled_for = timezone.make_aware(
+        datetime.combine(target_date, time(hour=7)),
+        timezone.get_current_timezone(),
+    )
+    if scheduled_for <= timezone.now():
+        target_date += timedelta(days=1)
+        scheduled_for = timezone.make_aware(
+            datetime.combine(target_date, time(hour=7)),
+            timezone.get_current_timezone(),
+        )
+
+    try:
+        result = generate_daily_devotion(today=target_date, scheduled_for=scheduled_for)
+    except RuntimeError:
+        messages.error(request, "AI could not create the devotion right now. Check the Vercel function logs and try again.")
+        return redirect("dashboard:section_list", section="devotions")
+
+    if result.get("created"):
+        messages.success(
+            request,
+            f"AI devotion scheduled for {scheduled_for:%A, %B %d at %I:%M %p} East Africa time.",
+        )
+    elif result.get("reason") == "already_exists":
+        messages.info(request, "A devotion is already scheduled or published for that date.")
+    elif result.get("reason") == "openai_not_configured":
+        messages.error(request, "AI devotion generation is not configured. Add OPENAI_API_KEY to the Vercel Production environment.")
+    else:
+        messages.error(request, "The AI devotion could not be scheduled.")
+    return redirect("dashboard:section_list", section="devotions")
 
 
 @login_required
