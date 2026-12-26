@@ -312,6 +312,7 @@ if (gameRoot) {
   let snakesTurn = 0;
   let snakesLastRoll = null;
   let snakesLastMove = 'Roll the die to begin.';
+  let snakesBusy = false;
   let ludoPieces = { player: [-1, -1, -1, -1], cpu: [-1, -1, -1, -1] };
   let ludoTurn = 0;
   let ludoMoves = 0;
@@ -325,6 +326,8 @@ if (gameRoot) {
   let onlineRoom = null;
   let onlinePollTimer = null;
   let onlineRevision = -1;
+  let onlineSnakeTurnSeen = -1;
+  let onlineSnakeAnimating = false;
   let onlineBlockSelected = -1;
   const roomStorageKey = 'campusPulseOnlineGameRoom';
   const playerStorageKey = 'campusPulseRegisteredGamePlayer';
@@ -631,6 +634,7 @@ if (gameRoot) {
       snakesTurn = 0;
       snakesLastRoll = null;
       snakesLastMove = 'Roll the die to begin.';
+      snakesBusy = false;
     } else if (game.type === 'ludo') {
       ludoPieces = { player: [-1, -1, -1, -1], cpu: [-1, -1, -1, -1] };
       ludoTurn = 0;
@@ -871,7 +875,7 @@ if (gameRoot) {
   }
 
   function renderSnakesBoard() {
-    categoryEl.textContent = `Turn ${snakesTurn + 1}`;
+    categoryEl.textContent = snakesBusy ? 'Computer turn' : `Your turn · Turn ${snakesTurn + 1}`;
     questionEl.textContent = 'Roll the die. Reach square 100 first.';
     feedbackEl.textContent = snakesLastMove;
     clearStage();
@@ -909,36 +913,55 @@ if (gameRoot) {
     answersEl.appendChild(guide);
     const actions = document.createElement('div');
     actions.className = 'board-actions';
-    const die = document.createElement('strong');
+    const die = document.createElement('div');
     die.className = 'board-die';
-    die.textContent = snakesLastRoll === null ? '🎲' : String(snakesLastRoll);
-    die.setAttribute('aria-label', snakesLastRoll === null ? 'Die not rolled yet' : `Last die roll: ${snakesLastRoll}`);
+    die.dataset.snakesDie = '';
+    setDieFace(die, snakesLastRoll);
     const roll = document.createElement('button');
     roll.type = 'button';
     roll.className = 'btn btn-gold snakes-roll-button';
-    roll.textContent = 'Roll dice';
-    roll.addEventListener('click', () => {
-      if (!active) return;
+    roll.textContent = snakesBusy ? 'Computer rolling…' : 'Roll dice';
+    roll.disabled = snakesBusy;
+    roll.addEventListener('click', async () => {
+      if (!active || snakesBusy) return;
+      snakesBusy = true;
       roll.disabled = true;
+      categoryEl.textContent = 'Your turn';
+      feedbackEl.textContent = 'Rolling the die…';
       const playerRoll = 1 + Math.floor(Math.random() * 6);
+      await animateDie(die, playerRoll, 760);
+      if (!active) return;
       snakesLastRoll = playerRoll;
-      die.textContent = String(playerRoll);
       snakesPositions.player = advanceSnakes(snakesPositions.player, playerRoll);
-      snakesLastMove = `You rolled ${playerRoll} and landed on square ${snakesPositions.player}. Computer is rolling…`;
-      feedbackEl.textContent = snakesLastMove;
       score += playerRoll * 5;
       updateStats();
-      if (snakesPositions.player === 100) return finishRace('You reached 100 and won!', true);
-      window.setTimeout(() => {
-        const cpuRoll = 1 + Math.floor(Math.random() * 6);
-        snakesPositions.cpu = advanceSnakes(snakesPositions.cpu, cpuRoll);
-        snakesTurn += 1;
-        current = Math.min(snakesTurn, total);
-        if (snakesPositions.cpu === 100) return finishRace(`The computer rolled ${cpuRoll} and reached 100.`);
-        snakesLastMove = `You rolled ${playerRoll} · Computer rolled ${cpuRoll}. Your turn.`;
-        renderSnakesBoard();
-        updateStats();
-      }, 500);
+      if (snakesPositions.player === 100) {
+        snakesBusy = false;
+        return finishRace('You reached 100 and won!', true);
+      }
+
+      snakesLastMove = `You rolled ${playerRoll} and landed on square ${snakesPositions.player}.`;
+      renderSnakesBoard();
+      categoryEl.textContent = 'Computer turn';
+      feedbackEl.textContent = 'The computer is rolling…';
+      const computerDie = answersEl.querySelector('[data-snakes-die]');
+      const cpuRoll = 1 + Math.floor(Math.random() * 6);
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      if (!active) return;
+      await animateDie(computerDie, cpuRoll, 900);
+      if (!active) return;
+      snakesPositions.cpu = advanceSnakes(snakesPositions.cpu, cpuRoll);
+      if (snakesPositions.cpu === 100) {
+        snakesBusy = false;
+        return finishRace(`The computer rolled ${cpuRoll} and reached 100.`);
+      }
+      snakesTurn += 1;
+      current = Math.min(snakesTurn, total);
+      snakesLastMove = `You rolled ${playerRoll}. The computer rolled ${cpuRoll}. Your turn.`;
+      snakesLastRoll = null;
+      snakesBusy = false;
+      renderSnakesBoard();
+      updateStats();
     });
     actions.append(die, roll);
     answersEl.appendChild(actions);
@@ -957,6 +980,48 @@ if (gameRoot) {
     label.appendChild(square);
     card.append(badge, label);
     return card;
+  }
+
+  const diePips = {
+    1: [[2, 2]],
+    2: [[1, 1], [3, 3]],
+    3: [[1, 1], [2, 2], [3, 3]],
+    4: [[1, 1], [1, 3], [3, 1], [3, 3]],
+    5: [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]],
+    6: [[1, 1], [2, 1], [3, 1], [1, 3], [2, 3], [3, 3]],
+  };
+
+  function setDieFace(die, value) {
+    if (!die) return;
+    die.replaceChildren();
+    die.classList.add('dice-face');
+    if (!value) {
+      die.textContent = '🎲';
+      die.setAttribute('aria-label', 'Dice ready to roll');
+      return;
+    }
+    die.setAttribute('aria-label', `Dice showing ${value}`);
+    diePips[value].forEach(([row, column]) => {
+      const pip = document.createElement('i');
+      pip.className = 'dice-pip';
+      pip.style.gridRow = String(row);
+      pip.style.gridColumn = String(column);
+      die.appendChild(pip);
+    });
+  }
+
+  function animateDie(die, result, duration = 850) {
+    if (!die) return Promise.resolve();
+    die.classList.add('dice-rolling');
+    const rollTimer = window.setInterval(() => setDieFace(die, 1 + Math.floor(Math.random() * 6)), 75);
+    return new Promise((resolve) => {
+      window.setTimeout(() => {
+        window.clearInterval(rollTimer);
+        setDieFace(die, result);
+        die.classList.remove('dice-rolling');
+        resolve();
+      }, duration);
+    });
   }
 
   function advanceSnakes(position, roll) {
@@ -1275,6 +1340,8 @@ if (gameRoot) {
 
   function startOnlinePolling() {
     stopOnlinePolling();
+    onlineSnakeTurnSeen = -1;
+    onlineSnakeAnimating = false;
     pollOnlineRoom();
     onlinePollTimer = window.setInterval(pollOnlineRoom, 1100);
   }
@@ -1369,6 +1436,11 @@ if (gameRoot) {
   function renderOnlineSnakes(data) {
     const state = data.state;
     const myTurn = state.turn === data.side;
+    const newRoll = state.die !== null && state.turn_count > onlineSnakeTurnSeen;
+    if (newRoll) {
+      onlineSnakeTurnSeen = state.turn_count;
+      onlineSnakeAnimating = true;
+    }
     categoryEl.textContent = myTurn ? 'Your turn' : `${data.opponent} is rolling`;
     questionEl.textContent = 'Race your friend to square 100.';
     feedbackEl.textContent = state.die ? `Last roll: ${state.die}. ${myTurn ? 'Roll when you are ready.' : 'Waiting for your friend.'}` : 'Take turns rolling. First to square 100 wins.';
@@ -1393,18 +1465,35 @@ if (gameRoot) {
     answersEl.appendChild(guide);
     const actions = document.createElement('div');
     actions.className = 'board-actions';
-    const die = document.createElement('strong');
+    const die = document.createElement('div');
     die.className = 'board-die';
-    die.textContent = state.die ?? '🎲';
+    setDieFace(die, state.die);
     const roll = document.createElement('button');
     roll.type = 'button';
     roll.className = 'btn btn-gold snakes-roll-button';
-    roll.textContent = myTurn ? 'Roll dice' : 'Waiting for your friend…';
-    roll.disabled = !myTurn;
-    roll.addEventListener('click', () => sendOnlineAction({ action: 'roll' }));
+    roll.textContent = onlineSnakeAnimating ? 'Dice rolling…' : myTurn ? 'Roll dice' : 'Waiting for your friend…';
+    roll.disabled = !myTurn || onlineSnakeAnimating;
+    roll.addEventListener('click', async () => {
+      if (!myTurn || onlineSnakeAnimating || roll.disabled) return;
+      roll.disabled = true;
+      roll.textContent = 'Sending roll…';
+      await sendOnlineAction({ action: 'roll' });
+      if (roll.isConnected && !onlineSnakeAnimating) {
+        roll.disabled = false;
+        roll.textContent = 'Roll dice';
+      }
+    });
     actions.append(die, roll);
     answersEl.appendChild(actions);
     updateStats();
+    if (newRoll) {
+      const renderedRevision = data.revision;
+      animateDie(die, state.die, 900).then(() => {
+        if (onlineRevision !== renderedRevision) return;
+        onlineSnakeAnimating = false;
+        renderOnlineSnakes(data);
+      });
+    }
   }
 
   function renderOnlineLudo(data) {

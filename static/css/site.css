@@ -10478,6 +10478,10 @@ body:has(.treasury-shell) .floating-whatsapp {
 .cpu-token { background: #6fc9de; }
 .board-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; width: 100%; }
 .board-die { display: grid; min-width: 3.3rem; min-height: 3.3rem; place-items: center; border: 1px solid rgba(230, 189, 99, .5); border-radius: 12px; background: rgba(230, 189, 99, .12); color: var(--text); font-size: 1.55rem; }
+.board-die.dice-face { display: grid; width: 3.8rem; height: 3.8rem; min-width: 3.8rem; min-height: 3.8rem; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: .2rem; padding: .55rem; border: 1px solid rgba(255, 255, 255, .8); border-radius: 14px; background: linear-gradient(145deg, #fffdf6, #e9e4d7); color: #17221a; box-shadow: 0 6px 16px rgba(0, 0, 0, .25), inset 0 1px 0 white; font-size: 1.8rem; }
+.dice-pip { width: .48rem; height: .48rem; align-self: center; justify-self: center; border-radius: 50%; background: #1b2b20; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25); }
+.board-die.dice-rolling { animation: dice-shake .12s ease-in-out infinite alternate; }
+@keyframes dice-shake { from { transform: rotate(-9deg) translateY(-2px); } to { transform: rotate(9deg) translateY(2px); } }
 .snakes-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; width: min(100%, 760px); }
 .snakes-players > div { display: flex; align-items: center; gap: .65rem; padding: .65rem .8rem; border: 1px solid rgba(230, 189, 99, .2); border-radius: 12px; background: rgba(230, 189, 99, .06); }
 .snakes-players > div:nth-child(2) { border-color: rgba(111, 201, 222, .22); background: rgba(111, 201, 222, .06); }
@@ -10549,6 +10553,10 @@ body:has(.treasury-shell) .floating-whatsapp {
 @media (max-width: 575px) {
   .online-room-actions { grid-template-columns: 1fr; }
   .online-block-boards { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-die.dice-rolling { animation: none; }
 }
 
 .games-hero { min-height: 0; padding: 2.5rem 0 1rem; }
