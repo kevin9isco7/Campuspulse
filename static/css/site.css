@@ -10585,7 +10585,7 @@ body:has(.treasury-shell) .floating-whatsapp {
   .games-leaderboard { padding: .9rem; }
 }
 
-/* Christmas and New Year finish: subtle evergreen, berry, and warm gold details. */
+/* Christmas and New Year finish: evergreen, berry, and warm gold details. */
 .pulse-nav { border-bottom-color: rgba(230, 189, 99, .22); }
 .pulse-nav::after {
   position: absolute;
@@ -10605,24 +10605,77 @@ body:has(.treasury-shell) .floating-whatsapp {
     linear-gradient(to bottom, rgba(0, 0, 0, .2), rgba(14, 25, 19, .96) 88%),
     rgba(0, 0, 0, .35);
 }
-.hero-seasonal-greeting {
+.seasonal-ribbon {
+  position: relative;
+  z-index: 5;
+  margin-top: 76px;
+  padding: .65rem clamp(1rem, 4vw, 3rem);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(230, 189, 99, .28);
+  background:
+    radial-gradient(circle at 12% 50%, rgba(230, 189, 99, .12), transparent 16rem),
+    linear-gradient(105deg, #123827 0%, #172b20 54%, #3a1b24 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .16);
+}
+.seasonal-ribbon::before,
+.seasonal-ribbon::after {
+  position: absolute;
+  top: 50%;
+  width: .38rem;
+  height: .38rem;
+  border-radius: 50%;
+  background: #e6bd63;
+  box-shadow: 0 0 14px rgba(230, 189, 99, .65);
+  content: "";
+}
+.seasonal-ribbon::before { left: 1.1rem; }
+.seasonal-ribbon::after { right: 1.1rem; background: #d97a76; box-shadow: 0 0 14px rgba(217, 122, 118, .55); }
+.seasonal-ribbon-inner {
+  display: flex;
+  width: min(100%, 1320px);
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  margin: 0 auto;
+}
+.seasonal-ribbon-icon {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(230, 189, 99, .35);
+  border-radius: 50%;
+  background: rgba(7, 20, 13, .45);
+  color: #f0d27f;
+}
+.seasonal-ribbon p { display: grid; gap: .12rem; margin: 0; }
+.seasonal-ribbon p strong { color: #fff7e7; font-size: .84rem; letter-spacing: .015em; }
+.seasonal-ribbon p span { color: rgba(255, 247, 231, .7); font-size: .72rem; }
+.seasonal-ribbon a {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  margin: 0 0 1rem;
-  padding: .5rem .85rem;
-  border: 1px solid rgba(230, 189, 99, .32);
+  gap: .4rem;
+  margin-left: auto;
+  padding: .55rem .8rem;
+  border: 1px solid rgba(230, 189, 99, .38);
   border-radius: 999px;
-  background: rgba(15, 35, 25, .74);
-  color: #f5dfaa;
-  font-size: .76rem;
-  font-weight: 750;
-  letter-spacing: .045em;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+  background: rgba(7, 20, 13, .3);
+  color: #f3d98f;
+  font-size: .72rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
-.hero-seasonal-greeting i { color: #e6bd63; }
-.hero-seasonal-greeting span { color: #d6b96d; }
+.seasonal-ribbon a:hover,
+.seasonal-ribbon a:focus-visible { border-color: #f3d98f; background: rgba(230, 189, 99, .13); color: #fff7e7; }
 
 @media (max-width: 575px) {
-  .hero-seasonal-greeting { margin-bottom: .75rem; font-size: .68rem; }
+  .seasonal-ribbon { padding: .65rem 1.2rem; }
+  .seasonal-ribbon::before { left: .45rem; }
+  .seasonal-ribbon::after { right: .45rem; }
+  .seasonal-ribbon-inner { gap: .55rem; }
+  .seasonal-ribbon-icon { width: 2rem; height: 2rem; }
+  .seasonal-ribbon p strong { font-size: .7rem; }
+  .seasonal-ribbon p span { max-width: 14rem; font-size: .63rem; }
+  .seasonal-ribbon a { gap: .25rem; padding: .45rem .55rem; font-size: .64rem; }
 }
