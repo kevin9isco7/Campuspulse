@@ -1,10 +1,13 @@
 from django.conf import settings as django_settings
+from datetime import timedelta
 import json
 import secrets
 
 from django.db import DatabaseError, transaction
 from django.db.models import F, Q
 from django.contrib import messages
+from django.contrib.auth.hashers import check_password, make_password
+from django.core.mail import send_mail
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -30,6 +33,7 @@ from .forms import BirthdayGiftForm, ContactMessageForm, JoinRequestForm, Mercha
 from .birthday_emails import send_birthday_emails_for_today
 from .models import BirthdayCelebrant, ContentBlock, GameRoom, GameScore, MerchandiseItem, PulseItem, SiteSetting
 from .game_rooms import ROOM_GAMES, apply_room_action, make_room_code, new_room_state, player_side, room_payload, token_hash
+from members.models import MemberLoginCode
 
 
 def pwa_service_worker(request):
@@ -388,6 +392,115 @@ def birthday_email_cron(request):
 
 def app_download(request):
     return render(request, "core/app_download.html")
+
+
+def app_profile(request):
+    return render(request, "core/app_profile.html")
+
+
+@ensure_csrf_cookie
+def app_login(request):
+    member_id = request.session.get("campus_pulse_member_id")
+    if member_id:
+        member = JoinRequest.objects.filter(
+            pk=member_id, status__in=("new", "contacted", "approved", "joined")
+        ).first()
+        if member:
+            return redirect("core:home")
+        request.session.pop("campus_pulse_member_id", None)
+        request.session.pop("campus_pulse_member_name", None)
+    return render(request, "core/app_login.html")
+
+
+@require_POST
+def app_request_login_code(request):
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({"ok": False, "message": "Enter a valid email address."}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({"ok": False, "message": "Enter a valid email address."}, status=400)
+
+    email = str(payload.get("email", "")).strip().lower()[:254]
+    if "@" not in email or len(email) < 5:
+        return JsonResponse({"ok": False, "message": "Enter a valid email address."}, status=400)
+
+    member = JoinRequest.objects.filter(
+        email__iexact=email, status__in=("new", "contacted", "approved", "joined")
+    ).order_by("-created_at").first()
+    generic_response = {
+        "ok": True,
+        "message": "If this email is registered with Campus Pulse, a sign-in code will arrive shortly.",
+    }
+    if not member:
+        return JsonResponse(generic_response)
+
+    now = timezone.now()
+    MemberLoginCode.objects.filter(expires_at__lt=now - timedelta(days=1)).delete()
+    recent_codes = MemberLoginCode.objects.filter(email__iexact=email, created_at__gte=now - timedelta(hours=1))
+    if recent_codes.filter(created_at__gte=now - timedelta(seconds=60)).exists() or recent_codes.count() >= 5:
+        return JsonResponse(generic_response)
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    login_code = MemberLoginCode.objects.create(
+        email=email,
+        code_hash=make_password(code),
+        expires_at=now + timedelta(minutes=10),
+    )
+    try:
+        send_mail(
+            subject="Your Campus Pulse sign-in code",
+            message=(
+                f"Hello {member.full_name},\n\nYour Campus Pulse sign-in code is {code}. "
+                "It expires in 10 minutes. If you did not request this code, you can ignore this email."
+            ),
+            from_email=django_settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception:
+        login_code.delete()
+        return JsonResponse({"ok": False, "message": "We could not send a sign-in code right now. Please try again later."}, status=503)
+    return JsonResponse(generic_response)
+
+
+@require_POST
+def app_verify_login_code(request):
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({"ok": False, "message": "Enter the code from your email."}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({"ok": False, "message": "Enter the code from your email."}, status=400)
+
+    email = str(payload.get("email", "")).strip().lower()[:254]
+    code = str(payload.get("code", "")).strip()
+    now = timezone.now()
+    with transaction.atomic():
+        login_code = MemberLoginCode.objects.select_for_update().filter(
+            email__iexact=email,
+            expires_at__gt=now,
+            consumed_at__isnull=True,
+            attempts__lt=5,
+        ).order_by("-created_at").first()
+        member = JoinRequest.objects.filter(
+            email__iexact=email, status__in=("new", "contacted", "approved", "joined")
+        ).order_by("-created_at").first()
+        if not login_code or not member or not check_password(code, login_code.code_hash):
+            if login_code:
+                login_code.attempts += 1
+                login_code.save(update_fields=["attempts"])
+            return JsonResponse({"ok": False, "message": "That sign-in code is invalid or expired. Request a new code and try again."}, status=400)
+        login_code.verified_at = now
+        login_code.consumed_at = now
+        login_code.save(update_fields=["verified_at", "consumed_at"])
+
+    request.session.cycle_key()
+    request.session["campus_pulse_member_id"] = member.pk
+    request.session["campus_pulse_member_email"] = member.email
+    request.session["campus_pulse_member_name"] = member.full_name
+    request.session.set_expiry(60 * 60 * 24 * 30)
+    return JsonResponse({"ok": True, "name": member.full_name})
 
 
 def about(request):

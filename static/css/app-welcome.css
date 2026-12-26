@@ -6,7 +6,7 @@
   place-items: center;
   padding: 24px;
   color: #f8f4e8;
-  background: #101817;
+  background: linear-gradient(rgba(10, 13, 13, .5), rgba(10, 13, 13, .82)), url('/static/img/campus-pulse-app-splash.jpg') center / cover no-repeat, #101817;
 }
 
 .app-welcome-screen[hidden] {
@@ -122,6 +122,142 @@
   margin-top: 24px;
 }
 
+.app-bottom-nav {
+  display: none;
+}
+
+.app-home-devotion {
+  padding: 20px 0 32px;
+  background: #101817;
+}
+
+.app-home-devotion-card {
+  position: relative;
+  min-height: 260px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr);
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(223, 189, 112, .25);
+  border-radius: 24px;
+  background: linear-gradient(118deg, #171d1c 0%, #171d1c 52%, #30301f 100%);
+}
+
+.app-home-devotion-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(24px, 5vw, 48px);
+}
+
+.app-home-devotion-copy h2 {
+  margin: 0 0 12px;
+  color: #f8f4e8;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: 800;
+}
+
+.app-home-devotion-copy .scripture-chip {
+  color: #dfbd70;
+  font-weight: 700;
+}
+
+.app-home-devotion-art {
+  align-self: stretch;
+  min-height: 260px;
+  overflow: hidden;
+}
+
+.app-home-devotion-art img {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+  opacity: .9;
+}
+
+.app-profile-card {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+body.app-auth-page {
+  min-height: 100vh;
+  padding-bottom: 0;
+  background: #101817;
+}
+
+body.app-auth-page .pulse-nav,
+body.app-auth-page .site-footer,
+body.app-auth-page .floating-whatsapp,
+body.app-auth-page .app-bottom-nav,
+body.app-auth-page .message-stack {
+  display: none;
+}
+
+body.app-auth-page #main {
+  min-height: 100vh;
+}
+
+.app-auth-page {
+  display: grid;
+  min-height: 100vh;
+  align-items: center;
+  justify-items: center;
+  padding: 38px 20px;
+  background: linear-gradient(rgba(10, 13, 13, .55), rgba(10, 13, 13, .9)), url('/static/img/campus-pulse-app-splash.jpg') center / cover no-repeat;
+}
+
+.app-auth-card {
+  width: min(100%, 470px);
+  padding: clamp(22px, 6vw, 38px);
+  border: 1px solid rgba(223, 189, 112, .35);
+  border-radius: 24px;
+  background: rgba(16, 24, 23, .94);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .45);
+}
+
+.app-auth-logo {
+  display: block;
+  width: 160px;
+  height: 100px;
+  margin: 0 auto 22px;
+  object-fit: contain;
+}
+
+.app-auth-card h1 {
+  margin-bottom: 12px;
+  color: #f8f4e8;
+  font-size: clamp(1.8rem, 7vw, 2.4rem);
+  font-weight: 800;
+}
+
+.app-auth-card .form-label {
+  margin-top: 14px;
+  color: #f8f4e8;
+  font-weight: 700;
+}
+
+.app-auth-card .form-control {
+  min-height: 50px;
+}
+
+.app-code-input {
+  letter-spacing: .3em;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.app-auth-join {
+  margin: 22px 0 0;
+  color: #d4d9d7;
+  text-align: center;
+}
+
+.app-auth-join a {
+  color: #dfbd70;
+  font-weight: 700;
+}
+
 @media (max-width: 700px) {
   .app-download-page {
     padding-top: 118px;
@@ -133,5 +269,71 @@
 
   .app-download-card {
     padding: 22px;
+  }
+
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  .app-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(16, 20, 21, .98);
+    backdrop-filter: blur(16px);
+  }
+
+  .app-bottom-nav a {
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 14px;
+    color: #8f9591;
+    font-size: clamp(.62rem, 2.5vw, .75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-decoration: none;
+  }
+
+  .app-bottom-nav a i {
+    font-size: 1.2rem;
+  }
+
+  .app-bottom-nav a[aria-current="page"] {
+    color: #dfbd70;
+    background: rgba(223, 189, 112, .12);
+  }
+
+  .app-home-devotion {
+    padding: 14px 0 22px;
+  }
+
+  .app-home-devotion-card {
+    min-height: 210px;
+    grid-template-columns: 1.1fr .8fr;
+    border-radius: 20px;
+  }
+
+  .app-home-devotion-copy {
+    padding: 20px 14px 20px 20px;
+  }
+
+  .app-home-devotion-copy h2 {
+    font-size: clamp(1.2rem, 5vw, 1.8rem);
+  }
+
+  .app-home-devotion-art,
+  .app-home-devotion-art img {
+    min-height: 210px;
   }
 }

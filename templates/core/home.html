@@ -55,27 +55,36 @@
   </div>
 </section>
 
-<section class="pulse-strip" aria-label="The Pulse">
+<section class="app-home-devotion" aria-label="Daily devotion">
   <div class="container-fluid px-lg-5">
-    <div class="pulse-strip-inner">
-      <h2>The Pulse</h2>
-      <div class="pulse-items">
-        {% for item in pulse_items %}
-          <article class="pulse-item-card{% if item.image_url %} has-image{% endif %}">
-
-            {% if item.image_url %}<img class="pulse-item-image" src="{{ item.image_url }}" alt="" loading="lazy">{% endif %}
-            <div class="pulse-item-content">
-              <span>{{ item.label }}</span>
-              <strong>{{ item.title }}</strong>
-              {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
-            </div>
-          </article>
-        {% empty %}
-          <article><span>Next Gathering</span><strong>Sunday Fellowship</strong><small>9:00 AM</small></article>
-          <article><span>Current Theme</span><strong>Kingdom Alignment</strong></article>
-          <article><span>Scripture</span><strong>1 Timothy 4:12</strong></article>
-          <article><span>Up Next</span><strong>New dates coming soon</strong></article>
-        {% endfor %}
+    <article class="app-home-devotion-card">
+      <div class="app-home-devotion-copy">
+        <p class="eyebrow">Today’s Morning Devotion</p>
+        <h2>{% if featured_devotional %}{{ featured_devotional.title }}{% else %}A moment in the Word{% endif %}</h2>
+        <p class="scripture-chip">{% if featured_devotional %}{{ featured_devotional.scripture_reference }}{% else %}1 Timothy 4:12{% endif %}</p>
+        <p class="muted-copy">{% if featured_devotional %}{{ featured_devotional.scripture_text|truncatewords:24 }}{% else %}Start your day grounded in God’s Word and ready to live out your faith on campus.{% endif %}</p>
+        <a class="btn btn-gold" href="{% if featured_devotional %}{{ featured_devotional.get_absolute_url }}{% else %}{% url 'core:devotions' %}{% endif %}">Read devotion <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="app-home-devotion-art" aria-hidden="true">
+        <img src="{% if featured_devotional and featured_devotional.featured_image_src %}{{ featured_devotional.featured_image_src }}{% else %}{% static 'img/hero-worship.png' %}{% endif %}" alt="" fetchpriority="low">
+      </div>
+    </article>
+    <div class="modal fade daily-devotion-modal" id="dailyDevotionModal" tabindex="-1" aria-labelledby="dailyDevotionModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <p class="eyebrow">Daily Devotion</p>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <h2 id="dailyDevotionModalLabel">{% if featured_devotional %}{{ featured_devotional.title }}{% else %}The Art of Stillness{% endif %}</h2>
+            <p class="scripture-chip">{% if featured_devotional %}{{ featured_devotional.scripture_reference }}{% else %}Psalm 46:10{% endif %}</p>
+            <p>{% if featured_devotional %}{{ featured_devotional.scripture_text|truncatewords:34 }}{% else %}Be still, and know that I am God. Take a quiet moment before the rush of campus life and let His voice steady your heart.{% endif %}</p>
+          </div>
+          <div class="modal-footer">
+            <a class="btn btn-gold" href="{% if featured_devotional %}{{ featured_devotional.get_absolute_url }}{% else %}{% url 'core:devotions' %}{% endif %}">Read the full devotion <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -145,39 +154,6 @@
         </div>
       </div>
 
-    </div>
-  </div>
-</section>
-
-<section class="section-pad pt-0 daily-devotion-band">
-  <div class="container-fluid px-lg-5">
-    <article class="daily-devotion-prompt">
-      <div class="daily-devotion-prompt-copy">
-        <p class="eyebrow">A moment in the Word</p>
-        <h2>Take a pause for today’s devotion.</h2>
-      </div>
-      <button class="btn btn-gold" type="button" data-bs-toggle="modal" data-bs-target="#dailyDevotionModal">
-        Open Today’s Devotion <i class="bi bi-arrow-up-right"></i>
-      </button>
-    </article>
-
-    <div class="modal fade daily-devotion-modal" id="dailyDevotionModal" tabindex="-1" aria-labelledby="dailyDevotionModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <p class="eyebrow">Daily Devotion</p>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <h2 id="dailyDevotionModalLabel">{% if featured_devotional %}{{ featured_devotional.title }}{% else %}The Art of Stillness{% endif %}</h2>
-            <p class="scripture-chip">{% if featured_devotional %}{{ featured_devotional.scripture_reference }}{% else %}Psalm 46:10{% endif %}</p>
-            <p>{% if featured_devotional %}{{ featured_devotional.scripture_text|truncatewords:34 }}{% else %}Be still, and know that I am God. Take a quiet moment before the rush of campus life and let His voice steady your heart.{% endif %}</p>
-          </div>
-          <div class="modal-footer">
-            <a class="btn btn-gold" href="{% if featured_devotional %}{{ featured_devotional.get_absolute_url }}{% else %}{% url 'core:devotions' %}{% endif %}">Read the full devotion <i class="bi bi-arrow-right"></i></a>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>

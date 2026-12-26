@@ -25,7 +25,7 @@
   <link href="{% static 'css/design-refresh.css' %}?v=20261224f" rel="stylesheet">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body{% if request.path == '/app/login/' %} class="app-auth-page"{% endif %}>
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="navbar navbar-expand-xl fixed-top pulse-nav" aria-label="Primary navigation">
     <div class="container-fluid px-lg-5">
@@ -120,6 +120,15 @@
       <span>WhatsApp</span>
     </a>
   {% endif %}
+
+  <nav class="app-bottom-nav" aria-label="App navigation">
+    <a href="{% url 'core:home' %}"{% if request.path == '/' %} aria-current="page"{% endif %}><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>Home</span></a>
+    <a href="{% url 'core:bible' %}"{% if request.path|slice:':7' == '/bible/' %} aria-current="page"{% endif %}><i class="bi bi-book-half" aria-hidden="true"></i><span>Bible</span></a>
+    <a href="{% url 'core:notes' %}"{% if request.path|slice:':7' == '/notes/' %} aria-current="page"{% endif %}><i class="bi bi-journal-text" aria-hidden="true"></i><span>Notes</span></a>
+    <a href="{% url 'pulse_live:landing' %}"{% if request.path|slice:':6' == '/live/' %} aria-current="page"{% endif %}><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>Live</span></a>
+    <a href="{% url 'core:app_profile' %}"{% if request.path|slice:':13' == '/app/profile/' %} aria-current="page"{% endif %}><i class="bi bi-person-circle" aria-hidden="true"></i><span>You</span></a>
+    <a href="{% url 'core:games' %}"{% if request.path|slice:':7' == '/games/' %} aria-current="page"{% endif %}><i class="bi bi-dice-5-fill" aria-hidden="true"></i><span>Games</span></a>
+  </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{% static 'js/site.js' %}?v=20260814birthday"></script>

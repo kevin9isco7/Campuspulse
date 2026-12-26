@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 from core.models import TimeStampedModel
 
@@ -29,3 +30,19 @@ class JoinRequest(TimeStampedModel):
 
     def __str__(self):
         return self.full_name
+
+
+class MemberLoginCode(models.Model):
+    email = models.EmailField(db_index=True)
+    code_hash = models.CharField(max_length=256)
+    expires_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Campus Pulse sign-in code for {self.email}"

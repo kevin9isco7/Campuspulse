@@ -13,12 +13,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.text.InputType;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -26,6 +23,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import org.json.JSONTokener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +32,7 @@ public class MainActivity extends Activity {
     private static final int FILE_PICKER_REQUEST = 1001;
     private static final int MEDIA_PERMISSION_REQUEST = 1002;
     private static final String SITE_HOST = "campus-pulse-lac.vercel.app";
-    private static final String SITE_URL = "https://" + SITE_HOST + "/";
+    private static final String SITE_URL = "https://" + SITE_HOST + "/app/login/";
     private static final String PREFERENCES = "campus_pulse_app";
     private static final String USER_NAME = "user_name";
 
@@ -50,10 +48,25 @@ public class MainActivity extends Activity {
 
         SharedPreferences preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE);
         String savedName = preferences.getString(USER_NAME, "").trim();
-        showWelcomeScreen(savedName, preferences);
+        showSplashScreen(savedName, preferences);
     }
 
-    private void showWelcomeScreen(String savedName, SharedPreferences preferences) {
+    private void showSplashScreen(String savedName, SharedPreferences preferences) {
+        ImageView splash = new ImageView(this);
+        splash.setImageResource(R.drawable.app_splash);
+        splash.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        splash.setContentDescription("Campus Pulse gathering");
+        getWindow().setStatusBarColor(0xFF101817);
+        setContentView(splash, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (isFinishing()) return;
+            if (savedName.isEmpty()) openWebsite();
+            else showWelcomeScreen(savedName);
+        }, 1900);
+    }
+
+    private void showWelcomeScreen(String savedName) {
         LinearLayout screen = new LinearLayout(this);
         screen.setOrientation(LinearLayout.VERTICAL);
         screen.setGravity(Gravity.CENTER);
@@ -83,57 +96,11 @@ public class MainActivity extends Activity {
         screen.addView(message, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        if (savedName.isEmpty()) {
-            title.setText("Welcome to Campus Pulse");
-            message.setText("Enter your name so we can welcome you back next time.");
-
-            EditText nameInput = new EditText(this);
-            nameInput.setSingleLine(true);
-            nameInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
-            nameInput.setHint("Your name");
-            nameInput.setTextColor(0xFF101817);
-            nameInput.setHintTextColor(0xFF6A6A6A);
-            nameInput.setPadding(dp(14), dp(8), dp(14), dp(8));
-            nameInput.setBackgroundColor(0xFFFFFDF7);
-            LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
-            inputParams.setMargins(0, dp(22), 0, dp(12));
-            screen.addView(nameInput, inputParams);
-
-            Button continueButton = welcomeButton("Continue");
-            screen.addView(continueButton, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(54)));
-            continueButton.setOnClickListener(view -> {
-                String name = nameInput.getText().toString().trim();
-                if (name.isEmpty()) {
-                    nameInput.setError("Enter your name");
-                    return;
-                }
-                preferences.edit().putString(USER_NAME, name).apply();
-                title.setText("Welcome, " + name);
-                message.setText("We’re glad you’re here with the Campus Pulse family.");
-                nameInput.setVisibility(android.view.View.GONE);
-                continueButton.setVisibility(android.view.View.GONE);
-                new Handler(Looper.getMainLooper()).postDelayed(this::openWebsite, 1300);
-            });
-        } else {
-            title.setText("Welcome back, " + savedName);
-            message.setText("We’re glad you’re here with the Campus Pulse family.");
-            new Handler(Looper.getMainLooper()).postDelayed(this::openWebsite, 1700);
-        }
+        title.setText("Welcome back, " + savedName);
+        message.setText("We’re glad you’re here with the Campus Pulse family.");
+        new Handler(Looper.getMainLooper()).postDelayed(this::openWebsite, 1400);
 
         setContentView(screen);
-    }
-
-    private Button welcomeButton(String label) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setTextColor(0xFF101817);
-        button.setTextSize(16);
-        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        button.setAllCaps(false);
-        button.setBackgroundColor(0xFFDFBD70);
-        return button;
     }
 
     private int dp(int value) {
@@ -153,6 +120,24 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                view.evaluateJavascript(
+                        "(function(){try{return localStorage.getItem('campusPulseAppName')}catch(e){return null}})()",
+                        result -> {
+                            try {
+                                Object value = new JSONTokener(result).nextValue();
+                                if (value instanceof String && !((String) value).trim().isEmpty()) {
+                                    getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                                            .putString(USER_NAME, ((String) value).trim()).apply();
+                                }
+                            } catch (Exception ignored) {
+                                // A page without a saved app name needs no native profile update.
+                            }
+                        });
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();

@@ -8,9 +8,9 @@ Download the latest APK from [Campus Pulse Releases](https://github.com/kevin9is
 
 Open [Campus Pulse](https://campus-pulse-lac.vercel.app/) in Safari, tap **Share**, then **Add to Home Screen**. Open the new home screen icon to use the standalone app. The icon and welcome screen are included. iOS uses an installed web app because iPhones cannot install Android APK files.
 
-## First launch and return visits
+## Sign-in and return visits
 
-On first launch, the app asks for a name and saves it only on that device. Later launches greet the person by that saved name.
+After the splash image, enter the email saved in your Campus Pulse join request. Campus Pulse sends a one-time code to that email. The code expires after ten minutes and works once. The app remembers the verified member session and greets them by name on later launches.
 
 ## Android signing
 
