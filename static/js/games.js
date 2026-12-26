@@ -1,12 +1,10 @@
 const gameRoot = document.querySelector('[data-game-root]');
 
 if (gameRoot) {
-  const DEVICE_COOLDOWN_MS = 2 * 60 * 60 * 1000;
   const submitUrl = gameRoot.dataset.scoreSubmitUrl;
   const gameCards = [...document.querySelectorAll('[data-game-select]')];
   const scoreEl = gameRoot.querySelector('[data-game-score]');
   const streakEl = gameRoot.querySelector('[data-game-streak]');
-  const timeEl = gameRoot.querySelector('[data-game-time]');
   const indexEl = gameRoot.querySelector('[data-game-index]');
   const totalEl = gameRoot.querySelector('[data-game-total]');
   const labelEl = gameRoot.querySelector('[data-game-label]');
@@ -36,10 +34,9 @@ if (gameRoot) {
     verse_rush: {
       label: 'Verse Rush',
       title: 'Verse Rush',
-      description: 'Answer hard Bible and Campus Pulse questions before time runs out. Speed and streaks matter.',
-      rule: '70 seconds. Wrong answers break your streak. Scores auto-save when the round ends.',
+      description: 'Answer Bible and Campus Pulse questions. Keep your streak going.',
+      rule: 'Finish the question set. Wrong answers break your streak.',
       total: 12,
-      time: 70,
       type: 'quiz',
       items: [
         ['Scripture', 'Who was told, "Let no one despise your youth"?', ['Timothy', 'Titus', 'Silas', 'Mark'], 0],
@@ -60,9 +57,8 @@ if (gameRoot) {
       label: 'Memory Chain',
       title: 'Memory Chain',
       description: 'Watch the growing pattern, then repeat it. Each correct round adds a new step.',
-      rule: '60 seconds. The sequence grows every round. Scores auto-save when the chain ends.',
+      rule: 'Keep matching the sequence until the chain ends.',
       total: 10,
-      time: 60,
       type: 'memory',
       pads: ['Prayer', 'Word', 'Worship', 'Mission'],
     },
@@ -70,9 +66,8 @@ if (gameRoot) {
       label: 'Scripture Cipher',
       title: 'Scripture Cipher',
       description: 'Unscramble the pressure. Choose the phrase that correctly completes the verse or thought.',
-      rule: '75 seconds. Every decoded phrase is worth more when answered quickly. Scores auto-save.',
+      rule: 'Decode each phrase to finish the round.',
       total: 10,
-      time: 75,
       type: 'cipher',
       items: [
         ['HOPE LORD THE IN', 'Therefore I have hope...', ['in the Lord', 'in the crowd', 'in the storm', 'in myself'], 0],
@@ -91,9 +86,8 @@ if (gameRoot) {
       label: 'Mission Logic',
       title: 'Mission Logic',
       description: 'Solve ministry strategy puzzles. Read the clues and choose the best next move.',
-      rule: '80 seconds. These are judgment puzzles, not memory questions. Scores auto-save.',
+      rule: 'Work through each judgment puzzle at your own pace.',
       total: 8,
-      time: 80,
       type: 'logic',
       items: [
         ['Mission Week starts tomorrow. The poster is ready, but no follow-up team is assigned. What should happen first?', ['Assign follow-up stewards before posting wider', 'Post and hope people remember', 'Cancel the outreach', 'Only tell close friends'], 0],
@@ -110,9 +104,8 @@ if (gameRoot) {
       label: 'Pulse Grid',
       title: 'Pulse Grid',
       description: 'Arrange ministry moves in the right order. It is part puzzle, part leadership instinct.',
-      rule: '75 seconds. Click the tiles in the correct order. Scores auto-save.',
+      rule: 'Click the tiles in the correct order.',
       total: 8,
-      time: 75,
       type: 'sequence',
       items: [
         ['New member care flow', ['Welcome', 'Collect contact', 'Assign steward', 'Follow up']],
@@ -128,10 +121,9 @@ if (gameRoot) {
     word_lock: {
       label: 'Word Lock',
       title: 'Word Lock',
-      description: 'Use scrambled letters to unlock the hidden Bible or ministry word before the clock wins.',
-      rule: '65 seconds. Build each answer from the letter bank. Scores auto-save.',
+      description: 'Use scrambled letters to unlock the hidden Bible or ministry word.',
+      rule: 'Build each answer from the letter bank.',
       total: 10,
-      time: 65,
       type: 'wordlock',
       items: [
         ['Lamentations 3:24 says our expectation rests here.', 'HOPE'],
@@ -152,7 +144,6 @@ if (gameRoot) {
       description: 'Race to square 100. Play against the computer or invite a friend.',
       rule: 'Roll the die and reach square 100. Land exactly on the finish to win.',
       total: 24,
-      time: 150,
       type: 'snakes',
     },
     ludo: {
@@ -161,7 +152,6 @@ if (gameRoot) {
       description: 'Race four pieces around the board, send rivals home, and bring every piece safely in.',
       rule: 'Roll a six to leave base. Tap one of your playable pieces after each roll.',
       total: 24,
-      time: 180,
       type: 'ludo',
     },
     block_blast: {
@@ -170,7 +160,6 @@ if (gameRoot) {
       description: 'Place colorful shapes, complete full rows and columns, and keep the board open.',
       rule: 'Choose a shape, then tap a starting square. Clear rows and columns for bonus points.',
       total: 30,
-      time: 120,
       type: 'blockblast',
     },
   };
@@ -254,38 +243,38 @@ if (gameRoot) {
 
   const roundModes = {
     quiz: [
-      { label: 'Rapid Fire', note: 'Shorter timer, higher speed reward.', timeDelta: -10, totalDelta: 0, multiplier: 1.15 },
-      { label: 'Deep Cut', note: 'More questions, more room to climb.', timeDelta: 15, totalDelta: 3, multiplier: 1 },
-      { label: 'Clean Run', note: 'Balanced round with normal scoring.', timeDelta: 0, totalDelta: 0, multiplier: 1 },
+      { label: 'Focused Round', note: 'A compact question set.', totalDelta: 0, multiplier: 1.15 },
+      { label: 'Deep Cut', note: 'More questions, more room to climb.', totalDelta: 3, multiplier: 1 },
+      { label: 'Clean Run', note: 'Balanced round with normal scoring.', totalDelta: 0, multiplier: 1 },
     ],
     cipher: [
-      { label: 'Decode Sprint', note: 'Fast phrases and stronger time pressure.', timeDelta: -12, totalDelta: 0, multiplier: 1.18 },
-      { label: 'Verse Trail', note: 'More decoded phrases in one attempt.', timeDelta: 15, totalDelta: 2, multiplier: 1 },
-      { label: 'Steady Decode', note: 'Balanced cipher round.', timeDelta: 0, totalDelta: 0, multiplier: 1 },
+      { label: 'Decode Set', note: 'A compact set of phrases.', totalDelta: 0, multiplier: 1.18 },
+      { label: 'Verse Trail', note: 'More decoded phrases in one attempt.', totalDelta: 2, multiplier: 1 },
+      { label: 'Steady Decode', note: 'Balanced cipher round.', totalDelta: 0, multiplier: 1 },
     ],
     logic: [
-      { label: 'Pressure Council', note: 'Harder timing for leadership decisions.', timeDelta: -10, totalDelta: 1, multiplier: 1.18 },
-      { label: 'Strategy Table', note: 'More scenarios, steady scoring.', timeDelta: 15, totalDelta: 2, multiplier: 1 },
-      { label: 'Wisdom Round', note: 'Balanced judgment puzzles.', timeDelta: 0, totalDelta: 0, multiplier: 1 },
+      { label: 'Pressure Council', note: 'A focused set of leadership decisions.', totalDelta: 1, multiplier: 1.18 },
+      { label: 'Strategy Table', note: 'More scenarios, steady scoring.', totalDelta: 2, multiplier: 1 },
+      { label: 'Wisdom Round', note: 'Balanced judgment puzzles.', totalDelta: 0, multiplier: 1 },
     ],
     sequence: [
-      { label: 'Order Sprint', note: 'Sequence puzzles with tighter time.', timeDelta: -10, totalDelta: 0, multiplier: 1.15 },
-      { label: 'Flow Builder', note: 'More ministry flows in one round.', timeDelta: 12, totalDelta: 2, multiplier: 1 },
-      { label: 'Clean Sequence', note: 'Balanced order puzzles.', timeDelta: 0, totalDelta: 0, multiplier: 1 },
+      { label: 'Order Set', note: 'A focused set of sequence puzzles.', totalDelta: 0, multiplier: 1.15 },
+      { label: 'Flow Builder', note: 'More ministry flows in one round.', totalDelta: 2, multiplier: 1 },
+      { label: 'Clean Sequence', note: 'Balanced order puzzles.', totalDelta: 0, multiplier: 1 },
     ],
     wordlock: [
-      { label: 'Word Sprint', note: 'Unlock words under tighter pressure.', timeDelta: -10, totalDelta: 0, multiplier: 1.18 },
-      { label: 'Long Lock', note: 'More hidden words to solve.', timeDelta: 14, totalDelta: 2, multiplier: 1 },
-      { label: 'Steady Lock', note: 'Balanced word puzzle round.', timeDelta: 0, totalDelta: 0, multiplier: 1 },
+      { label: 'Word Set', note: 'A focused word set.', totalDelta: 0, multiplier: 1.18 },
+      { label: 'Long Lock', note: 'More hidden words to solve.', totalDelta: 2, multiplier: 1 },
+      { label: 'Steady Lock', note: 'Balanced word puzzle round.', totalDelta: 0, multiplier: 1 },
     ],
     memory: [
-      { label: 'Fast Pattern', note: 'Shorter timer with a stronger score boost.', timeDelta: -8, totalDelta: 0, multiplier: 1.15 },
-      { label: 'Long Chain', note: 'More rounds and more memory pressure.', timeDelta: 12, totalDelta: 2, multiplier: 1 },
-      { label: 'Steady Chain', note: 'Balanced memory round.', timeDelta: 0, totalDelta: 0, multiplier: 1 },
+      { label: 'Focused Pattern', note: 'A compact memory chain.', totalDelta: 0, multiplier: 1.15 },
+      { label: 'Long Chain', note: 'More rounds to remember.', totalDelta: 2, multiplier: 1 },
+      { label: 'Steady Chain', note: 'Balanced memory round.', totalDelta: 0, multiplier: 1 },
     ],
-    snakes: [{ label: 'Race to 100', note: 'Take turns with the computer.', timeDelta: 0, totalDelta: 0, multiplier: 1 }],
-    ludo: [{ label: 'Classic Ludo', note: 'Race all four pieces home.', timeDelta: 0, totalDelta: 0, multiplier: 1 }],
-    blockblast: [{ label: 'Block Blast', note: 'Clear rows and columns to build your score.', timeDelta: 0, totalDelta: 0, multiplier: 1 }],
+    snakes: [{ label: 'Race to 100', note: 'Take turns with the computer.', totalDelta: 0, multiplier: 1 }],
+    ludo: [{ label: 'Classic Ludo', note: 'Race all four pieces home.', totalDelta: 0, multiplier: 1 }],
+    blockblast: [{ label: 'Block Blast', note: 'Clear rows and columns to build your score.', totalDelta: 0, multiplier: 1 }],
   };
 
   let selectedGame = 'verse_rush';
@@ -295,10 +284,8 @@ if (gameRoot) {
   let streak = 0;
   let current = 0;
   let total = 0;
-  let timeLeft = 0;
   let startedAt = 0;
   let attemptId = '';
-  let timer = null;
   let order = [];
   let memorySequence = [];
   let memoryInput = [];
@@ -362,7 +349,7 @@ if (gameRoot) {
   }
 
   function pickRoundMode(game) {
-    return chooseRandom(roundModes[game.type] || [{ label: 'Fresh Round', note: 'Randomized attempt.', timeDelta: 0, totalDelta: 0, multiplier: 1 }]);
+    return chooseRandom(roundModes[game.type] || [{ label: 'Fresh Round', note: 'Randomized attempt.', totalDelta: 0, multiplier: 1 }]);
   }
 
   function roundLimit(game, mode) {
@@ -376,42 +363,6 @@ if (gameRoot) {
 
   function localKey() {
     return 'campusPulseGameLeaders';
-  }
-
-  function activeKey() {
-    return 'campusPulseActiveGameAttempt';
-  }
-
-  function cooldownKey() {
-    return 'campusPulseGameCooldownUntil';
-  }
-
-  function cooldownRemainingMs() {
-    const lockedUntil = Number(localStorage.getItem(cooldownKey()) || 0);
-    return Math.max(0, lockedUntil - Date.now());
-  }
-
-  function formatDuration(ms) {
-    const totalMinutes = Math.ceil(ms / 60000);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    if (hours <= 0) return `${minutes} min`;
-    return `${hours} hr ${minutes} min`;
-  }
-
-  function lockDeviceForNextRound() {
-    localStorage.setItem(cooldownKey(), String(Date.now() + DEVICE_COOLDOWN_MS));
-    updateCooldownState();
-  }
-
-  function updateCooldownState() {
-    const remaining = cooldownRemainingMs();
-    if (!startButton || active) return remaining;
-    startButton.disabled = remaining > 0;
-    if (remaining > 0) {
-      feedbackEl.textContent = `This device can play again in ${formatDuration(remaining)}.`;
-    }
-    return remaining;
   }
 
   function readLeaders() {
@@ -472,11 +423,10 @@ if (gameRoot) {
     if (submitted || !attemptId) return;
     submitted = true;
     active = false;
-    window.clearInterval(timer);
-    localStorage.removeItem(activeKey());
-    lockDeviceForNextRound();
     const name = saveLocalScore();
-    if (!quiet) feedbackEl.textContent = reason === 'page_left' ? 'Attempt locked because the page was left.' : 'Auto-saving your score for reward review...';
+    startButton.disabled = false;
+    startButton.innerHTML = 'Play again <i class="bi bi-arrow-repeat"></i>';
+    if (!quiet) feedbackEl.textContent = reason === 'page_left' ? 'Your round was saved.' : 'Auto-saving your score for reward review...';
     if (!submitUrl) return;
 
     try {
@@ -506,7 +456,6 @@ if (gameRoot) {
   function updateStats() {
     scoreEl.textContent = score;
     streakEl.textContent = streak;
-    timeEl.textContent = timeLeft;
     indexEl.textContent = Math.min(current, total);
     totalEl.textContent = total;
   }
@@ -538,9 +487,7 @@ if (gameRoot) {
     categoryEl.textContent = 'Ready';
     questionEl.textContent = `Start ${game.title} when you are ready.`;
     feedbackEl.textContent = 'No reporting needed. The system saves the score when your round ends.';
-    updateCooldownState();
     totalEl.textContent = game.total;
-    timeEl.textContent = game.time;
     clearStage();
     gameCards.forEach((card) => card.classList.toggle('active', card.dataset.gameSelect === gameKey));
     const supportsRooms = ['snakes_ladders', 'ludo', 'block_blast'].includes(gameKey);
@@ -581,44 +528,22 @@ if (gameRoot) {
     }
   }
 
-  function startTimer() {
-    window.clearInterval(timer);
-    timer = window.setInterval(() => {
-      if (!active) return;
-      timeLeft -= 1;
-      updateStats();
-      if (timeLeft <= 0) {
-        endRound('time_up');
-      }
-    }, 1000);
-  }
-
   function startRound() {
-    const cooldownMs = cooldownRemainingMs();
-    if (cooldownMs > 0) {
-      feedbackEl.textContent = `This device already played. Try again in ${formatDuration(cooldownMs)}.`;
-      updateCooldownState();
-      return;
-    }
-    const previousAttempt = localStorage.getItem(activeKey());
-    if (previousAttempt) {
-      localStorage.removeItem(activeKey());
-      lockDeviceForNextRound();
-      feedbackEl.textContent = `Your previous live attempt was locked. This device can play again in ${formatDuration(cooldownRemainingMs())}.`;
+    if (active && !submitted) {
+      feedbackEl.textContent = 'Finish this round before starting another.';
       return;
     }
     const game = games[selectedGame];
     selectedMode = pickRoundMode(game);
     active = true;
+    startButton.textContent = 'Game in progress';
     submitted = false;
     score = 0;
     streak = 0;
     current = 0;
     total = roundLimit(game, selectedMode);
-    timeLeft = Math.max(30, game.time + selectedMode.timeDelta);
     startedAt = Date.now();
     attemptId = `${selectedGame}-${startedAt}-${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(activeKey(), attemptId);
     if (game.type === 'memory') {
       activeMemoryPads = shuffle(chooseRandom(game.padSets || [game.pads]));
       memorySequence = [];
@@ -650,13 +575,12 @@ if (gameRoot) {
       order = shuffle(game.items).slice(0, total);
     }
     updateStats();
-    startTimer();
     renderStep();
   }
 
   function endRound(reason = 'completed') {
     if (!active || submitted) return;
-    categoryEl.textContent = reason === 'time_up' ? 'Time Up' : reason === 'page_left' ? 'Attempt Locked' : 'Round Complete';
+    categoryEl.textContent = reason === 'page_left' ? 'Round saved' : 'Round Complete';
     questionEl.textContent = selectedGame === 'block_blast' && playMode === 'ai'
       ? (score === blockCpuScore ? `Tie game · ${score} points each` : score > blockCpuScore ? `You beat the AI · ${score} to ${blockCpuScore}` : `AI wins · ${blockCpuScore} to ${score}`)
       : `Final score: ${score} points`;
@@ -666,7 +590,7 @@ if (gameRoot) {
 
   function points(base = 100) {
     const multiplier = selectedMode?.multiplier || 1;
-    return Math.round((base + streak * 20 + Math.max(0, timeLeft) * 2) * multiplier);
+    return Math.round((base + streak * 20) * multiplier);
   }
 
   function renderStep() {
@@ -1264,7 +1188,7 @@ if (gameRoot) {
   function finishRace(message, playerWon = false) {
     if (!active) return;
     if (selectedGame === 'snakes_ladders') streak = playerWon ? 1 : 0;
-    score += playerWon ? Math.max(100, timeLeft * 10) : 0;
+    score += playerWon ? 100 : 0;
     current = total;
     categoryEl.textContent = 'Round complete';
     questionEl.textContent = message;
@@ -1446,7 +1370,6 @@ if (gameRoot) {
     feedbackEl.textContent = state.die ? `Last roll: ${state.die}. ${myTurn ? 'Roll when you are ready.' : 'Waiting for your friend.'}` : 'Take turns rolling. First to square 100 wins.';
     score = state.positions[data.side] * 10;
     streak = state.winner === data.side ? 1 : 0;
-    timeLeft = 0;
     current = state.turn_count;
     total = 24;
     clearStage();
@@ -1507,7 +1430,6 @@ if (gameRoot) {
     streak = state.pieces[side].filter((piece) => piece === 28).length;
     current = state.moves;
     total = 24;
-    timeLeft = 0;
     clearStage();
     answersEl.classList.add('ludo-game');
     const board = document.createElement('div');
@@ -1568,14 +1490,12 @@ if (gameRoot) {
   function renderOnlineBlockBlast(data) {
     const state = data.state;
     const side = data.side;
-    const elapsed = Math.floor(Date.now() / 1000) - state.started_at;
     score = state.scores[side];
     streak = 0;
-    timeLeft = Math.max(0, state.duration - elapsed);
     current = state.moves;
     total = 30;
     categoryEl.textContent = `Live score race · ${data.opponent}: ${state.scores[1 - side]}`;
-    questionEl.textContent = 'Clear rows and columns before the clock runs out.';
+    questionEl.textContent = 'Clear rows and columns. Play until neither board has a move.';
     feedbackEl.textContent = state.blocked?.[side]
       ? `Your board is locked. You: ${state.scores[side]} · ${data.opponent}: ${state.scores[1 - side]}`
       : `Your score: ${state.scores[side]} · ${data.opponent}: ${state.scores[1 - side]}`;
@@ -1718,12 +1638,8 @@ if (gameRoot) {
     }
   });
   if (submitButton) submitButton.addEventListener('click', () => endRound('manual_submit'));
-  window.setInterval(updateCooldownState, 30000);
   window.addEventListener('pagehide', autoSubmitForLeaving);
   window.addEventListener('beforeunload', autoSubmitForLeaving);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') autoSubmitForLeaving();
-  });
 
   const pageUrl = new URL(window.location.href);
   const requestedGame = pageUrl.searchParams.get('game');
@@ -1754,5 +1670,4 @@ if (gameRoot) {
     startOnlinePolling();
   }
   renderLeaderboard(null, true);
-  updateCooldownState();
 }

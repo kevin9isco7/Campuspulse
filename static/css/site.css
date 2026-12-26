@@ -10586,6 +10586,7 @@ body:has(.treasury-shell) .floating-whatsapp {
 }
 
 /* Christmas and New Year scene: evergreen, berry, warm lights, and snowfall. */
+.game-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pulse-nav { border-bottom-color: rgba(230, 189, 99, .3); }
 .holiday-garland {
   position: absolute;

@@ -29,7 +29,7 @@ from .birthday_delivery import forward_birthday_gift
 from .forms import BirthdayGiftForm, ContactMessageForm, JoinRequestForm, MerchandiseOrderForm
 from .birthday_emails import send_birthday_emails_for_today
 from .models import BirthdayCelebrant, ContentBlock, GameRoom, GameScore, MerchandiseItem, PulseItem, SiteSetting
-from .game_rooms import ROOM_GAMES, apply_room_action, expire_block_match, make_room_code, new_room_state, player_side, room_payload, token_hash
+from .game_rooms import ROOM_GAMES, apply_room_action, make_room_code, new_room_state, player_side, room_payload, token_hash
 
 
 # Fallback profiles used before real Leader records are added in the dashboard.
@@ -713,7 +713,6 @@ def game_room_state(request, code):
         side = player_side(room, _game_room_token(request))
         if side is None:
             return JsonResponse({"ok": False, "error": "This room link is private to its players."}, status=403)
-        room = expire_block_match(room)
         result = room_payload(room, side)
     return JsonResponse(result)
 

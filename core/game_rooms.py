@@ -2,7 +2,6 @@
 
 import random
 
-from django.db import transaction
 from django.utils import timezone
 
 from .models import GameRoom, GameScore
@@ -30,7 +29,6 @@ def new_room_state(game):
         state.update({
             "boards": [[0] * 64, [0] * 64],
             "pieces": [[random.randrange(len(BLOCK_SHAPES)) for _ in range(3)] for _ in range(2)],
-            "duration": 120,
             "blocked": [False, False],
         })
     return state
@@ -229,7 +227,7 @@ def apply_room_action(room, side, payload):
             for start_row in range(8)
             for start_col in range(8)
         )
-        if int(timezone.now().timestamp()) >= state["started_at"] + state["duration"]:
+        if all(state["blocked"]):
             state["winner"] = None if state["scores"][0] == state["scores"][1] else int(state["scores"][1] > state["scores"][0])
             finish_room(room)
     else:
@@ -243,16 +241,3 @@ def apply_room_action(room, side, payload):
 
 def lock_room(code):
     return GameRoom.objects.select_for_update().filter(code=code).first()
-
-
-@transaction.atomic
-def expire_block_match(room):
-    if room.game == "block_blast" and room.status == "playing":
-        deadline = int(room.state.get("started_at") or 0) + int(room.state.get("duration", 120))
-        if int(timezone.now().timestamp()) >= deadline:
-            scores = room.state.get("scores", [0, 0])
-            room.state["winner"] = None if scores[0] == scores[1] else int(scores[1] > scores[0])
-            finish_room(room)
-            room.revision += 1
-            room.save(update_fields=["state", "status", "revision", "updated_at"])
-    return room

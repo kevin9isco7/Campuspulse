@@ -18,7 +18,7 @@
       <button class="game-picker-card active" type="button" data-game-select="verse_rush">
         <i class="bi bi-lightning-charge-fill"></i>
         <strong>Verse Rush</strong>
-        <em>Hard Bible speed quiz</em>
+        <em>Bible quiz and Campus Pulse knowledge</em>
       </button>
       <button class="game-picker-card" type="button" data-game-select="memory_chain">
         <i class="bi bi-grid-3x3-gap-fill"></i>
@@ -66,7 +66,7 @@
       <aside class="games-panel">
         <p class="eyebrow" data-game-label>Verse Rush</p>
         <h2 data-game-title>Verse Rush</h2>
-        <p data-game-description>Answer hard Bible and Campus Pulse questions before time runs out. Speed and streaks matter.</p>
+        <p data-game-description>Answer Bible and Campus Pulse questions. Keep your streak going.</p>
         <label for="player-name">Registered name</label>
         <input id="player-name" class="form-control" type="text" maxlength="120" placeholder="Enter your registered name" data-player-name autocomplete="name" required>
         <label for="player-email">Registered email</label>
@@ -97,7 +97,6 @@
         <div class="game-stat-row">
           <article><span>Score</span><strong data-game-score>0</strong></article>
           <article><span>Streak</span><strong data-game-streak>0</strong></article>
-          <article><span>Time</span><strong><b data-game-time>0</b>s</strong></article>
           <article><span>Progress</span><strong><b data-game-index>0</b>/<b data-game-total>0</b></strong></article>
         </div>
 
@@ -129,5 +128,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-  <script src="{% static 'js/games.js' %}?v=20261226snakes-dice"></script>
+  <script src="{% static 'js/games.js' %}?v=20261226play-free"></script>
 {% endblock %}
