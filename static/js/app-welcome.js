@@ -4,6 +4,8 @@
 
   var savedName = '';
   try {
+    if (window.sessionStorage.getItem('campusPulseWelcomedThisSession') === 'yes') return;
+    window.sessionStorage.setItem('campusPulseWelcomedThisSession', 'yes');
     savedName = (window.localStorage.getItem('campusPulseAppName') || '').trim();
   } catch (error) {
     return;
@@ -29,14 +31,14 @@
     screen.remove();
   }
 
-  function showWelcomeBack(name) {
-    title.textContent = 'Welcome back, ' + name;
+  function showWelcome(name, returning) {
+    title.textContent = (returning ? 'Welcome back, ' : 'Welcome, ') + name;
     copy.textContent = 'We’re glad you’re here with the Campus Pulse family.';
     window.setTimeout(closeScreen, 1800);
   }
 
   if (savedName) {
-    showWelcomeBack(savedName);
+    showWelcome(savedName, true);
   } else {
     title.textContent = 'Welcome to Campus Pulse';
     copy.textContent = 'What should we call you?';
@@ -63,7 +65,7 @@
         // The welcome still works for this visit if storage is unavailable.
       }
       form.remove();
-      showWelcomeBack(name);
+      showWelcome(name, false);
     });
     card.append(form);
   }

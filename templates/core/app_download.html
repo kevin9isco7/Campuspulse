@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Get Campus Pulse{% endblock %}
+{% block description %}Install the Campus Pulse Android app or add Campus Pulse to your iPhone Home Screen.{% endblock %}
+
+{% block content %}
+<section class="section-pad app-download-page">
+  <div class="container">
+    <p class="eyebrow">Campus Pulse app</p>
+    <h1 class="section-title">Take Campus Pulse with you.</h1>
+    <p class="muted-copy app-device-message" id="appDeviceMessage" role="status">Choose the install option for your phone.</p>
+    <div class="app-download-grid">
+      <article class="app-download-card" id="androidInstallCard">
+        <img src="{% static 'img/campus-pulse-user-icon-512.png' %}" alt="Campus Pulse app icon">
+        <p class="eyebrow">Android</p>
+        <h2>Install the Android app</h2>
+        <p class="muted-copy" id="androidInstallMessage">Install Campus Pulse on your Android phone.</p>
+        <button class="btn btn-gold" id="androidInstallButton" type="button" hidden>Install Campus Pulse</button>
+        <a class="btn btn-gold" id="androidApkLink" href="https://github.com/kevin9isco7/Campuspulse/releases/latest/download/CampusPulse.apk">Download Android APK</a>
+      </article>
+      <article class="app-download-card" id="iosInstallCard">
+        <img src="{% static 'img/campus-pulse-user-icon-512.png' %}" alt="Campus Pulse app icon">
+        <p class="eyebrow">iPhone and iPad</p>
+        <h2>Add it to your Home Screen</h2>
+        <ol class="app-install-steps">
+          <li>Open Campus Pulse in Safari.</li>
+          <li>Tap <strong>Share</strong>.</li>
+          <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+        </ol>
+        <a class="btn btn-gold" href="https://campus-pulse-lac.vercel.app/">Open Campus Pulse</a>
+      </article>
+    </div>
+    <p class="muted-copy app-live-note">The app opens the live website, so site updates appear without downloading another app version.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    var userAgent = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(userAgent);
+    var message = document.getElementById('appDeviceMessage');
+    var androidCard = document.getElementById('androidInstallCard');
+    var iosCard = document.getElementById('iosInstallCard');
+    var androidInstallButton = document.getElementById('androidInstallButton');
+    var androidInstallMessage = document.getElementById('androidInstallMessage');
+    var androidApkLink = document.getElementById('androidApkLink');
+    var installPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      androidInstallButton.hidden = false;
+      androidApkLink.hidden = true;
+      androidInstallMessage.textContent = 'Install Campus Pulse directly from your browser.';
+    });
+
+    androidInstallButton.addEventListener('click', async function () {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      androidInstallButton.hidden = true;
+    });
+
+    if (isIOS) {
+      message.textContent = /Safari/i.test(userAgent) && !/CriOS|FxiOS|EdgiOS/i.test(userAgent)
+        ? 'iPhone detected. Follow the steps below to add Campus Pulse to your Home Screen.'
+        : 'iPhone detected. Open this page in Safari, then use Share → Add to Home Screen.';
+      iosCard.classList.add('app-device-recommended');
+      iosCard.setAttribute('aria-current', 'true');
+    } else if (isAndroid) {
+      message.textContent = 'Android detected. Install directly if your browser offers it, or download the APK.';
+      androidCard.classList.add('app-device-recommended');
+      androidCard.setAttribute('aria-current', 'true');
+    } else {
+      message.textContent = 'Choose Android for the APK, or iPhone/iPad to add the web app to your Home Screen.';
+    }
+  }());
+</script>
+{% endblock %}

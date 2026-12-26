@@ -386,6 +386,10 @@ def birthday_email_cron(request):
     })
 
 
+def app_download(request):
+    return render(request, "core/app_download.html")
+
+
 def about(request):
     return render(request, "core/about.html", {"stewards": about_steward_profiles()})
 

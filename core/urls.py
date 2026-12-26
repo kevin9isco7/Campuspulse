@@ -6,6 +6,7 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("app/", views.app_download, name="app_download"),
     path("about/", views.about, name="about"),
     path("the-pulse/", views.the_pulse, name="the_pulse"),
     path("the-pulse/<slug:slug>/", views.pulse_blog_detail, name="pulse_blog_detail"),
