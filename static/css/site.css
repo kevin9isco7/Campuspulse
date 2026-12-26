@@ -10585,97 +10585,146 @@ body:has(.treasury-shell) .floating-whatsapp {
   .games-leaderboard { padding: .9rem; }
 }
 
-/* Christmas and New Year finish: evergreen, berry, and warm gold details. */
-.pulse-nav { border-bottom-color: rgba(230, 189, 99, .22); }
-.pulse-nav::after {
+/* Christmas and New Year scene: evergreen, berry, warm lights, and snowfall. */
+.pulse-nav { border-bottom-color: rgba(230, 189, 99, .3); }
+.holiday-garland {
   position: absolute;
   right: 0;
-  bottom: -1px;
+  bottom: -4px;
   left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #47775b 0%, #d7b45f 34%, #8d3942 67%, #47775b 100%);
-  content: "";
-  opacity: .85;
+  display: flex;
+  height: 13px;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding: 0 2.5%;
+  pointer-events: none;
 }
+.holiday-garland::before {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  left: 0;
+  height: 7px;
+  border-bottom: 1px solid rgba(102, 153, 103, .7);
+  border-radius: 0 0 50% 50%;
+  content: "";
+}
+.holiday-garland i {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(255, 255, 255, .48);
+  border-radius: 50%;
+  background: #e5c566;
+  box-shadow: 0 0 10px rgba(229, 197, 102, .85);
+  animation: holiday-light-glow 2.8s ease-in-out infinite alternate;
+}
+.holiday-garland i:nth-child(3n + 2) { background: #c75258; box-shadow: 0 0 10px rgba(199, 82, 88, .8); animation-delay: .7s; }
+.holiday-garland i:nth-child(3n) { background: #63ba79; box-shadow: 0 0 10px rgba(99, 186, 121, .8); animation-delay: 1.4s; }
+@keyframes holiday-light-glow { from { filter: brightness(.75); } to { filter: brightness(1.28); } }
 .hero-section .hero-scrim {
   background:
-    radial-gradient(ellipse at 12% 75%, rgba(34, 92, 58, .3), transparent 36%),
-    radial-gradient(ellipse at 88% 24%, rgba(126, 42, 50, .2), transparent 32%),
-    radial-gradient(circle at 50% 38%, rgba(255, 215, 0, .14), transparent 30%),
-    linear-gradient(to bottom, rgba(0, 0, 0, .2), rgba(14, 25, 19, .96) 88%),
-    rgba(0, 0, 0, .35);
+    radial-gradient(ellipse at 12% 75%, rgba(30, 101, 59, .42), transparent 38%),
+    radial-gradient(ellipse at 88% 24%, rgba(146, 42, 53, .3), transparent 34%),
+    radial-gradient(circle at 50% 38%, rgba(255, 215, 0, .15), transparent 30%),
+    linear-gradient(to bottom, rgba(0, 0, 0, .1), rgba(11, 26, 18, .93) 88%),
+    rgba(0, 0, 0, .28);
 }
-.seasonal-ribbon {
-  position: relative;
-  z-index: 5;
-  margin-top: 76px;
-  padding: .65rem clamp(1rem, 4vw, 3rem);
-  overflow: hidden;
-  border-bottom: 1px solid rgba(230, 189, 99, .28);
-  background:
-    radial-gradient(circle at 12% 50%, rgba(230, 189, 99, .12), transparent 16rem),
-    linear-gradient(105deg, #123827 0%, #172b20 54%, #3a1b24 100%);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .16);
-}
-.seasonal-ribbon::before,
-.seasonal-ribbon::after {
+.hero-section .hero-bg { filter: saturate(1.08) contrast(1.06); opacity: .7; }
+.hero-section::before {
   position: absolute;
-  top: 50%;
-  width: .38rem;
-  height: .38rem;
-  border-radius: 50%;
-  background: #e6bd63;
-  box-shadow: 0 0 14px rgba(230, 189, 99, .65);
+  z-index: 1;
+  inset: -90% -20%;
+  background-image:
+    radial-gradient(2px 2px at 30px 40px, rgba(255, 255, 255, .76) 50%, transparent 100%),
+    radial-gradient(2px 2px at 120px 130px, rgba(255, 255, 255, .55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 190px 70px, rgba(255, 255, 255, .66) 50%, transparent 100%);
+  background-size: 230px 190px, 310px 260px, 170px 220px;
   content: "";
+  opacity: .4;
+  pointer-events: none;
+  animation: holiday-snowfall 22s linear infinite;
 }
-.seasonal-ribbon::before { left: 1.1rem; }
-.seasonal-ribbon::after { right: 1.1rem; background: #d97a76; box-shadow: 0 0 14px rgba(217, 122, 118, .55); }
-.seasonal-ribbon-inner {
-  display: flex;
-  width: min(100%, 1320px);
-  align-items: center;
-  justify-content: center;
-  gap: .8rem;
-  margin: 0 auto;
-}
-.seasonal-ribbon-icon {
-  display: grid;
-  width: 2.35rem;
-  height: 2.35rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid rgba(230, 189, 99, .35);
+@keyframes holiday-snowfall { to { transform: translate3d(35px, 190px, 0); } }
+.hero-content { z-index: 3; }
+.holiday-firework {
+  position: absolute;
+  z-index: 2;
+  top: 24%;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
-  background: rgba(7, 20, 13, .45);
-  color: #f0d27f;
+  background:
+    radial-gradient(circle at 50% 50%, #fff3c9 0 2px, transparent 3px),
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg 11deg, rgba(242, 202, 103, .7) 11.5deg 12.5deg, transparent 13deg 30deg);
+  mask-image: radial-gradient(circle, #000 4%, transparent 72%);
+  opacity: .64;
+  pointer-events: none;
+  animation: firework-glow 3.8s ease-in-out infinite alternate;
 }
-.seasonal-ribbon p { display: grid; gap: .12rem; margin: 0; }
-.seasonal-ribbon p strong { color: #fff7e7; font-size: .84rem; letter-spacing: .015em; }
-.seasonal-ribbon p span { color: rgba(255, 247, 231, .7); font-size: .72rem; }
-.seasonal-ribbon a {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  margin-left: auto;
-  padding: .55rem .8rem;
-  border: 1px solid rgba(230, 189, 99, .38);
-  border-radius: 999px;
-  background: rgba(7, 20, 13, .3);
-  color: #f3d98f;
-  font-size: .72rem;
-  font-weight: 800;
-  white-space: nowrap;
+.firework-left { left: 17%; }
+.firework-right { top: 34%; right: 16%; width: 94px; height: 94px; background:
+    radial-gradient(circle at 50% 50%, #fff3c9 0 2px, transparent 3px),
+    repeating-conic-gradient(from 9deg at 50% 50%, transparent 0deg 14deg, rgba(205, 93, 95, .66) 14.5deg 15.5deg, transparent 16deg 32deg); animation-delay: 1.2s; }
+@keyframes firework-glow { from { opacity: .32; transform: scale(.86); } to { opacity: .72; transform: scale(1.06); } }
+.holiday-tree {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(2rem, 6vh, 5rem);
+  left: clamp(1rem, 5vw, 5rem);
+  width: 148px;
+  height: 236px;
+  opacity: .9;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .4));
 }
-.seasonal-ribbon a:hover,
-.seasonal-ribbon a:focus-visible { border-color: #f3d98f; background: rgba(230, 189, 99, .13); color: #fff7e7; }
+.holiday-tree-small { right: clamp(1rem, 5vw, 5rem); left: auto; width: 100px; height: 164px; opacity: .68; }
+.tree-star { position: absolute; z-index: 5; top: 0; left: 50%; color: #f5d778; font-size: 1.8rem; text-shadow: 0 0 18px rgba(255, 218, 120, .9); transform: translateX(-50%); }
+.tree-branch { position: absolute; left: 50%; display: block; background: linear-gradient(135deg, #28734b, #0c4029 72%); clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: translateX(-50%); }
+.branch-top { top: 22px; width: 58%; height: 82px; }
+.branch-middle { top: 58px; width: 80%; height: 104px; }
+.branch-bottom { top: 98px; width: 100%; height: 116px; }
+.tree-trunk { position: absolute; bottom: 7px; left: calc(50% - 10px); width: 20px; height: 30px; border-radius: 2px; background: linear-gradient(90deg, #58361f, #96633a, #58361f); }
+.tree-bauble { position: absolute; z-index: 3; width: 12px; height: 12px; border: 1px solid rgba(255, 255, 255, .38); border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.bauble-one { top: 82px; left: 45px; color: #d75f5f; background: #d75f5f; }
+.bauble-two { top: 117px; right: 37px; color: #f1d06a; background: #f1d06a; }
+.bauble-three { top: 152px; left: 31px; color: #72c894; background: #72c894; }
+.bauble-four { top: 178px; right: 28px; color: #d75f5f; background: #d75f5f; }
+.holiday-tree-small .tree-star { font-size: 1.3rem; }
+.holiday-tree-small .branch-top { top: 18px; height: 58px; }
+.holiday-tree-small .branch-middle { top: 43px; height: 72px; }
+.holiday-tree-small .branch-bottom { top: 72px; height: 82px; }
+.holiday-tree-small .tree-trunk { bottom: 5px; width: 14px; height: 22px; left: calc(50% - 7px); }
+.holiday-tree-small .tree-bauble { width: 9px; height: 9px; }
+.holiday-tree-small .bauble-one { top: 62px; left: 31px; }
+.holiday-tree-small .bauble-two { top: 91px; right: 25px; }
+.tree-gift { position: absolute; z-index: 4; bottom: 0; width: 31px; height: 24px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 3px; background: #9c3d47; }
+.tree-gift::before { position: absolute; top: 0; bottom: 0; left: 42%; width: 5px; background: #e8c863; content: ""; }
+.gift-one { left: 17px; }
+.gift-two { right: 13px; bottom: 2px; width: 26px; height: 20px; background: #28734b; }
+.site-footer { position: relative; border-top: 1px solid rgba(230, 189, 99, .16); }
+.site-footer::before { position: absolute; top: -1px; right: 0; left: 0; height: 2px; background: linear-gradient(90deg, #28734b, #e2c36c, #9c3d47, #28734b); content: ""; opacity: .7; }
 
-@media (max-width: 575px) {
-  .seasonal-ribbon { padding: .65rem 1.2rem; }
-  .seasonal-ribbon::before { left: .45rem; }
-  .seasonal-ribbon::after { right: .45rem; }
-  .seasonal-ribbon-inner { gap: .55rem; }
-  .seasonal-ribbon-icon { width: 2rem; height: 2rem; }
-  .seasonal-ribbon p strong { font-size: .7rem; }
-  .seasonal-ribbon p span { max-width: 14rem; font-size: .63rem; }
-  .seasonal-ribbon a { gap: .25rem; padding: .45rem .55rem; font-size: .64rem; }
+@media (max-width: 767px) {
+  .holiday-firework { top: 15%; left: 5%; width: 64px; height: 64px; opacity: .34; }
+  .firework-right { top: 27%; right: 6%; left: auto; width: 54px; height: 54px; }
+  .holiday-tree { left: .5rem; bottom: 1.5rem; width: 72px; height: 118px; opacity: .58; }
+  .holiday-tree .tree-star { font-size: 1.1rem; }
+  .holiday-tree .branch-top { top: 16px; height: 40px; }
+  .holiday-tree .branch-middle { top: 34px; height: 52px; }
+  .holiday-tree .branch-bottom { top: 54px; height: 59px; }
+  .holiday-tree .tree-trunk { bottom: 4px; left: calc(50% - 5px); width: 10px; height: 16px; }
+  .holiday-tree .tree-bauble { width: 7px; height: 7px; }
+  .holiday-tree .bauble-one { top: 46px; left: 22px; }
+  .holiday-tree .bauble-two { top: 65px; right: 18px; }
+  .holiday-tree .bauble-three { top: 80px; left: 16px; }
+  .holiday-tree .bauble-four { top: 92px; right: 15px; }
+  .holiday-tree .tree-gift { display: none; }
+  .holiday-tree-small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-garland i { animation: none; }
+  .hero-section::before,
+  .holiday-firework { animation: none; }
 }

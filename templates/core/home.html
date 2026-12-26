@@ -11,6 +11,30 @@
 <section class="hero-section">
   <div class="hero-bg" style="background-image: url('{% if home_hero_background %}{{ home_hero_background }}{% else %}{% static 'img/hero-worship.png' %}{% endif %}')"></div>
   <div class="hero-scrim"></div>
+  <div class="holiday-firework firework-left" aria-hidden="true"></div>
+  <div class="holiday-firework firework-right" aria-hidden="true"></div>
+  <div class="holiday-tree" aria-hidden="true">
+    <span class="tree-star">✦</span>
+    <span class="tree-branch branch-top"></span>
+    <span class="tree-branch branch-middle"></span>
+    <span class="tree-branch branch-bottom"></span>
+    <span class="tree-bauble bauble-one"></span>
+    <span class="tree-bauble bauble-two"></span>
+    <span class="tree-bauble bauble-three"></span>
+    <span class="tree-bauble bauble-four"></span>
+    <span class="tree-trunk"></span>
+    <span class="tree-gift gift-one"></span>
+    <span class="tree-gift gift-two"></span>
+  </div>
+  <div class="holiday-tree holiday-tree-small" aria-hidden="true">
+    <span class="tree-star">✦</span>
+    <span class="tree-branch branch-top"></span>
+    <span class="tree-branch branch-middle"></span>
+    <span class="tree-branch branch-bottom"></span>
+    <span class="tree-bauble bauble-one"></span>
+    <span class="tree-bauble bauble-two"></span>
+    <span class="tree-trunk"></span>
+  </div>
   <div class="container-fluid px-lg-5 hero-content">
     <div class="hero-label">{% content_block "home.hero.label" "Christian Union - Ndejje University" %}</div>
     <h1 class="hero-title">
