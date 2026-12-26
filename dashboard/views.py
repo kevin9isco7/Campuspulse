@@ -1531,6 +1531,29 @@ def announcement_publish(request, pk):
 
 @login_required
 @require_http_methods(["POST"])
+def announcement_test_push(request):
+    if not admin_has_access(request.user):
+        return render(request, "errors/403.html", status=403)
+
+    app_link = request.build_absolute_uri(reverse("core:app_announcements"))
+    push_configured, sent_count, failed_count = send_push_to_all_members(
+        "Campus Pulse test notification",
+        "This is a test of Campus Pulse notifications. No action is needed.",
+        app_link,
+    )
+    if not push_configured:
+        messages.error(request, "Push delivery is not configured. Check the Firebase settings in Vercel.")
+    elif failed_count:
+        messages.warning(request, f"Test push sent to {sent_count} device(s); {failed_count} failed.")
+    elif sent_count:
+        messages.success(request, f"Test push sent to {sent_count} opted-in device(s).")
+    else:
+        messages.info(request, "No opted-in devices are registered for push alerts yet.")
+    return redirect("dashboard:section_list", section="announcements")
+
+
+@login_required
+@require_http_methods(["POST"])
 def section_toggle_visibility(request, section, pk):
     if not admin_has_access(request.user):
         return render(request, "errors/403.html", status=403)

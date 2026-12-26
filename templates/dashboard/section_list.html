@@ -30,8 +30,12 @@
 
     {% if section.slug == "announcements" %}
       <div class="dashboard-info-note">
-        Save a draft, then publish it to show it in the signed-in app and email the selected registered members. Use All registered people for everyone, or choose One registered person. Phone push alerts need separate Firebase and Apple setup.
+        Save a draft, then publish it to show it in the app and email the selected registered members. Push alerts go only to devices that enabled notifications. The test button sends a push alert without emailing anyone.
       </div>
+      <form method="post" action="{% url 'dashboard:announcement_test_push' %}" class="mb-4">
+        {% csrf_token %}
+        <button class="btn btn-outline-light" type="submit"><i class="bi bi-bell" aria-hidden="true"></i> Send test push</button>
+      </form>
     {% endif %}
 
     {% if section.slug == "devotion-comments" %}
