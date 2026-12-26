@@ -88,7 +88,16 @@ Write for university students in a Christian Union community. Keep it biblically
         with urlopen(request, timeout=60) as response:
             response_data = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
-        raise RuntimeError(f"OpenAI returned HTTP {exc.code} while creating today's devotion.") from exc
+        error_code = ""
+        try:
+            error_data = json.loads(exc.read().decode("utf-8"))
+            error_info = error_data.get("error", {})
+            if isinstance(error_info, dict):
+                error_code = str(error_info.get("code") or error_info.get("type") or "")
+        except (AttributeError, UnicodeDecodeError, json.JSONDecodeError):
+            pass
+        detail = f" ({error_code})" if error_code else ""
+        raise RuntimeError(f"OpenAI returned HTTP {exc.code}{detail} while creating the devotion.") from exc
     except (URLError, TimeoutError, OSError) as exc:
         raise RuntimeError("OpenAI could not be reached while creating today's devotion.") from exc
 

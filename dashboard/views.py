@@ -9,6 +9,7 @@ from django.db import DatabaseError
 from django.db import models
 from django.db.models import Count
 from datetime import datetime, time, timedelta
+import logging
 import hashlib
 import hmac
 from django.forms import modelform_factory
@@ -49,6 +50,8 @@ from testimonies.models import Testimony
 from treasury.models import StoreLedger, TreasuryBudget, TreasuryTransaction
 
 from .notifications import approval_email_preview
+
+logger = logging.getLogger(__name__)
 from .notifications import SENT, email_delivery_ready, send_approval_confirmation
 from .forms import AdminAccessRequestForm, AnnouncementForm
 from .models import AdminAccessRequest, EmailLog, WhatsAppLog
@@ -1575,7 +1578,7 @@ def devotion_schedule_next(request):
         result = generate_daily_devotion(today=target_date, scheduled_for=scheduled_for)
     except RuntimeError as exc:
         logger.exception("Could not generate an AI devotion from the dashboard")
-        messages.error(request, f"AI devotion generation failed: {exc}")
+        messages.error(request, f"AI devotion generation failed: {exc}. No devotion was saved.")
         return redirect("dashboard:section_list", section="devotions")
 
     if result.get("created"):
