@@ -26,8 +26,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Use Android SDK on hosted runner
+        run: |
+          echo "Android SDK root: ${ANDROID_HOME:-${ANDROID_SDK_ROOT:-not found}}"
+          test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-35"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
