@@ -1,0 +1,137 @@
+.app-welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #f8f4e8;
+  background: #101817;
+}
+
+.app-welcome-screen[hidden] {
+  display: none;
+}
+
+.app-welcome-card {
+  width: min(100%, 440px);
+  padding: 32px;
+  border: 1px solid rgba(223, 189, 112, .35);
+  border-radius: 24px;
+  background: #171d1c;
+  text-align: center;
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .4);
+}
+
+.app-welcome-logo {
+  width: min(100%, 260px);
+  height: 160px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+
+.app-welcome-card h1 {
+  margin: 0 0 10px;
+  color: #dfbd70;
+  font-size: clamp(1.8rem, 7vw, 2.5rem);
+  font-weight: 800;
+}
+
+.app-welcome-card p {
+  margin: 0 0 22px;
+  color: #d4d9d7;
+}
+
+.app-welcome-card input {
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #5b5648;
+  border-radius: 12px;
+  color: #101817;
+  background: #fffdf7;
+  font: inherit;
+}
+
+.app-welcome-card button {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 12px;
+  color: #101817;
+  background: #dfbd70;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.app-download-page {
+  min-height: 70vh;
+  padding-top: 150px;
+}
+
+.app-device-message {
+  max-width: 700px;
+  margin: 18px 0 32px;
+  font-size: 1.15rem;
+}
+
+.app-download-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.app-download-card {
+  padding: 28px;
+  border: 1px solid rgba(223, 189, 112, .25);
+  border-radius: 22px;
+  background: #171d1c;
+}
+
+.app-download-card.app-device-recommended {
+  border-color: #dfbd70;
+  box-shadow: 0 0 0 2px rgba(223, 189, 112, .14);
+}
+
+.app-download-card > img {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 20px;
+  border-radius: 22px;
+}
+
+.app-download-card h2 {
+  margin-bottom: 12px;
+  color: #f8f4e8;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 800;
+}
+
+.app-install-steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.3rem;
+  margin: 0 0 22px;
+  color: #d4d9d7;
+}
+
+.app-live-note {
+  margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  .app-download-page {
+    padding-top: 118px;
+  }
+
+  .app-download-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-download-card {
+    padding: 22px;
+  }
+}
