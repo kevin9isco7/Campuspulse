@@ -14,7 +14,7 @@ from alumni.forms import AlumniNetworkForm
 from alumni.models import AlumniProfile
 from devotions.forms import DevotionalCommentForm
 from devotions.models import Devotional, DevotionalComment, DevotionalReaction
-from devotions.services import publish_due_devotions
+from devotions.services import generate_daily_devotion, publish_due_devotions, send_daily_devotion_emails
 from events.models import Event
 from gallery.models import GalleryItem
 from leadership.models import Leader
@@ -350,7 +350,25 @@ def birthday_email_cron(request):
 
     birthday_result = send_birthday_emails_for_today()
     devotion_result = publish_due_devotions()
-    return JsonResponse({"ok": True, "birthdays": birthday_result, "devotions": devotion_result})
+    try:
+        generated_devotion = generate_daily_devotion()
+    except RuntimeError as exc:
+        generated_devotion = {"created": False, "reason": str(exc)}
+    daily_email_result = {"sent": 0, "failed": 0, "skipped": 0}
+    if generated_devotion.get("devotion_id"):
+        devotional = Devotional.objects.filter(pk=generated_devotion["devotion_id"]).first()
+        if devotional:
+            daily_email_result = send_daily_devotion_emails(
+                devotional,
+                request.build_absolute_uri(devotional.get_absolute_url()),
+            )
+    return JsonResponse({
+        "ok": True,
+        "birthdays": birthday_result,
+        "devotions": devotion_result,
+        "daily_devotion": generated_devotion,
+        "devotion_emails": daily_email_result,
+    })
 
 
 def about(request):
