@@ -31,7 +31,7 @@ def publish_due_devotions():
             devotional.scripture_reference,
             devotional.get_absolute_url(),
         )
-    return {"published": len(due_devotions)}
+    return {"published": len(due_devotions), "devotion_ids": [devotional.pk for devotional in due_devotions]}
 def _response_text(response_data):
     parts = []
     for item in response_data.get("output", []):
@@ -43,10 +43,12 @@ def _response_text(response_data):
     return "\n".join(part for part in parts if part).strip()
 
 
-def generate_daily_devotion(today=None):
-    """Create one theme-led devotion for today using the OpenAI Responses API."""
+def generate_daily_devotion(today=None, scheduled_for=None):
+    """Create one theme-led devotion, optionally scheduled for a future publication time."""
     today = today or timezone.localdate()
-    existing = Devotional.objects.filter(status="published", publication_date=today).first()
+    existing = Devotional.objects.filter(
+        status__in=("published", "scheduled"), publication_date=today
+    ).first()
     if existing:
         return {"created": False, "reason": "already_exists", "devotion_id": existing.pk}
     if not settings.OPENAI_API_KEY:
@@ -60,7 +62,7 @@ def generate_daily_devotion(today=None):
         .values_list("title", "scripture_reference")[:14]
     )
     recent_text = "\n".join(f"- {title} ({reference})" for title, reference in recent) or "None yet."
-    prompt = f"""Create today's Campus Pulse morning devotion for {today.isoformat()}.
+    prompt = f"""Create the Campus Pulse morning devotion for {today.isoformat()}.
 Semester theme: {theme}
 Recent title and scripture references to avoid repeating:
 {recent_text}
@@ -118,16 +120,24 @@ Write for university students in a Christian Union community. Keep it biblically
         content=str(generated["content"]).strip(),
         author="Campus Pulse Devotional Team",
         publication_date=today,
+        scheduled_for=scheduled_for,
         category=theme[:80],
-        status="published",
+        status="scheduled" if scheduled_for else "published",
         featured=True,
     )
-    send_push_to_all_members(
-        f"Morning devotion: {devotional.title}",
-        devotional.scripture_reference,
-        devotional.get_absolute_url(),
-    )
-    return {"created": True, "devotion_id": devotional.pk, "title": devotional.title}
+    if not scheduled_for:
+        send_push_to_all_members(
+            f"Morning devotion: {devotional.title}",
+            devotional.scripture_reference,
+            devotional.get_absolute_url(),
+        )
+    return {
+        "created": True,
+        "devotion_id": devotional.pk,
+        "title": devotional.title,
+        "status": devotional.status,
+        "scheduled_for": devotional.scheduled_for.isoformat() if devotional.scheduled_for else None,
+    }
 
 
 def saved_email_addresses():

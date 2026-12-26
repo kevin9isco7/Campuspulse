@@ -1,5 +1,6 @@
 from django.conf import settings as django_settings
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+import logging
 import json
 import secrets
 
@@ -35,6 +36,8 @@ from .birthday_emails import send_birthday_emails_for_today
 from .models import BirthdayCelebrant, ContentBlock, GameRoom, GameScore, MerchandiseItem, PulseItem, SiteSetting
 from .game_rooms import ROOM_GAMES, apply_room_action, make_room_code, new_room_state, player_side, room_payload, token_hash
 from members.models import MemberLoginCode
+
+logger = logging.getLogger(__name__)
 
 
 def pwa_service_worker(request):
@@ -361,7 +364,7 @@ def home(request):
 
 @require_GET
 def birthday_email_cron(request):
-    """Protected Vercel Cron endpoint for automatic birthday celebration emails."""
+    """Publish today's devotion, schedule tomorrow's, and send their emails."""
     expected_secret = getattr(django_settings, "CRON_SECRET", "")
     auth_header = request.headers.get("Authorization", "")
     is_authorized = bool(expected_secret and auth_header == f"Bearer {expected_secret}")
@@ -370,24 +373,61 @@ def birthday_email_cron(request):
 
     birthday_result = send_birthday_emails_for_today()
     devotion_result = publish_due_devotions()
-    try:
-        generated_devotion = generate_daily_devotion()
-    except RuntimeError as exc:
-        generated_devotion = {"created": False, "reason": str(exc)}
-    daily_email_result = {"sent": 0, "failed": 0, "skipped": 0}
-    if generated_devotion.get("devotion_id"):
-        devotional = Devotional.objects.filter(pk=generated_devotion["devotion_id"]).first()
+    devotion_email_results = []
+    for devotion_id in devotion_result.get("devotion_ids", []):
+        devotional = Devotional.objects.filter(pk=devotion_id).first()
         if devotional:
-            daily_email_result = send_daily_devotion_emails(
+            devotion_email_results.append(send_daily_devotion_emails(
                 devotional,
                 request.build_absolute_uri(devotional.get_absolute_url()),
-            )
+            ))
+
+    today = timezone.localdate()
+    try:
+        published_today = Devotional.objects.filter(status="published", publication_date=today).first()
+        if published_today:
+            today_devotion = {
+                "created": False,
+                "reason": "already_published",
+                "devotion_id": published_today.pk,
+                "title": published_today.title,
+            }
+        else:
+            today_devotion = generate_daily_devotion(today=today)
+        today_devotional = Devotional.objects.filter(pk=today_devotion.get("devotion_id")).first()
+        if today_devotional and today_devotional.status == "published":
+            devotion_email_results.append(send_daily_devotion_emails(
+                today_devotional,
+                request.build_absolute_uri(today_devotional.get_absolute_url()),
+            ))
+    except RuntimeError as exc:
+        today_devotion = {"created": False, "reason": str(exc)}
+        logger.exception("Could not create today's Campus Pulse devotion")
+
+    tomorrow = today + timedelta(days=1)
+    scheduled_for = timezone.make_aware(
+        datetime.combine(tomorrow, time(hour=7)),
+        timezone.get_current_timezone(),
+    )
+    try:
+        next_day_devotion = generate_daily_devotion(today=tomorrow, scheduled_for=scheduled_for)
+    except RuntimeError as exc:
+        next_day_devotion = {"created": False, "reason": str(exc)}
+        logger.exception("Could not schedule tomorrow's Campus Pulse devotion")
+
+    logger.info(
+        "Daily devotion automation completed: published=%s today_created=%s next_day_created=%s",
+        devotion_result.get("published", 0),
+        today_devotion.get("created", False),
+        next_day_devotion.get("created", False),
+    )
     return JsonResponse({
         "ok": True,
         "birthdays": birthday_result,
         "devotions": devotion_result,
-        "daily_devotion": generated_devotion,
-        "devotion_emails": daily_email_result,
+        "daily_devotion": today_devotion,
+        "next_day_devotion": next_day_devotion,
+        "devotion_emails": devotion_email_results,
     })
 
 
