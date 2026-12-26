@@ -3,12 +3,27 @@ import { getMessaging, getToken, onMessage, isSupported } from "https://www.gsta
 
 (function () {
   var button = document.getElementById("enablePushNotifications");
-  var status = document.getElementById("pushNotificationStatus");
-  if (!button || !status) return;
+  var profileStatus = document.getElementById("pushNotificationStatus");
+  var promptStatus = document.getElementById("pushNotificationPromptStatus");
+  if (!button && !promptStatus) return;
+
+  function setStatus(message) {
+    if (profileStatus) profileStatus.textContent = message;
+    if (promptStatus) promptStatus.textContent = message;
+  }
 
   function csrfToken() {
     var match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
     return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function savePendingToken(token, platform) {
+    try {
+      localStorage.setItem("campusPulsePendingPushToken", JSON.stringify({ token: token, platform: platform }));
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   async function registerToken(token, platform) {
@@ -19,32 +34,50 @@ import { getMessaging, getToken, onMessage, isSupported } from "https://www.gsta
       body: JSON.stringify({ token: token, platform: platform })
     });
     var result = await response.json();
+    if (response.status === 401 && savePendingToken(token, platform)) {
+      setStatus("Notifications are allowed. Sign in to connect them to your account.");
+      window.dispatchEvent(new CustomEvent("campuspulsepushenabled"));
+      return;
+    }
     if (!response.ok) throw new Error(result.message || "Could not save notification settings.");
-    status.textContent = result.message;
+    try { localStorage.removeItem("campusPulsePendingPushToken"); } catch (error) { /* Registration still succeeded. */ }
+    setStatus(result.message);
+    window.dispatchEvent(new CustomEvent("campuspulsepushenabled"));
   }
 
   window.CampusPulsePush = {
     registerNativeToken: function (token) {
       if (!token) return;
-      registerToken(token, "android").catch(function (error) { status.textContent = error.message; });
-    }
+      registerToken(token, "android").catch(function (error) { setStatus(error.message); });
+    },
+    permissionDenied: function () {
+      setStatus("Notifications are off. You can allow them in your device settings or try again here.");
+    },
+    enable: enableNotifications
   };
 
   var nativeBridge = window.CampusPulseNative;
+  var pendingToken = null;
+  try { pendingToken = JSON.parse(localStorage.getItem("campusPulsePendingPushToken") || "null"); } catch (error) { /* Ignore invalid cached data. */ }
   if (nativeBridge && nativeBridge.getPushToken()) {
-    window.CampusPulsePush.registerNativeToken(nativeBridge.getPushToken());
-    status.textContent = "Notifications are enabled on this Android device.";
+    var nativeToken = nativeBridge.getPushToken();
+    window.CampusPulsePush.registerNativeToken(nativeToken);
+    if (!pendingToken || pendingToken.token !== nativeToken) {
+      setStatus("Notifications are enabled on this Android device.");
+    }
+  } else if (pendingToken && pendingToken.token && pendingToken.platform) {
+    registerToken(pendingToken.token, pendingToken.platform).catch(function (error) { setStatus(error.message); });
   }
 
-  button.addEventListener("click", async function () {
-    button.disabled = true;
+  async function enableNotifications() {
+    if (button) button.disabled = true;
     try {
       if (nativeBridge) {
         if (!nativeBridge.isPushConfigured()) {
-          status.textContent = "Android push is waiting for Campus Pulse Firebase setup.";
+          setStatus("Notifications need the latest Campus Pulse app update. Please install the newest version and try again.");
         } else {
           nativeBridge.requestPushPermission();
-          status.textContent = "Allow notifications in the Android prompt to finish setup.";
+          setStatus("Choose Allow in the Android prompt to finish setup.");
         }
         return;
       }
@@ -78,12 +111,15 @@ import { getMessaging, getToken, onMessage, isSupported } from "https://www.gsta
       await registerToken(token, "web");
       onMessage(messaging, function (payload) {
         var note = payload.notification || {};
-        status.textContent = (note.title || "Campus Pulse") + (note.body ? ": " + note.body : "");
+        setStatus((note.title || "Campus Pulse") + (note.body ? ": " + note.body : ""));
       });
     } catch (error) {
-      status.textContent = error.message || "Could not enable notifications on this device.";
+      setStatus(error.message || "Could not enable notifications on this device.");
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
-  });
+  }
+
+  if (button) button.addEventListener("click", enableNotifications);
+  window.dispatchEvent(new Event("campuspulsepushready"));
 }());

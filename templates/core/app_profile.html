@@ -28,7 +28,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% url 'core:firebase_push_config' %}"></script>
 <script>
   (function () {
     var form = document.getElementById('appProfileForm');
@@ -48,5 +47,4 @@
     });
   }());
 </script>
-<script type="module" src="{% static 'js/push-notifications.js' %}"></script>
 {% endblock %}

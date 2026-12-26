@@ -1,10 +1,11 @@
 # Campus Pulse push notifications
 
 Campus Pulse uses Firebase Cloud Messaging for Android APK notifications and for
-the installable website app on Android and iPhone/iPad. Members opt in from the
-app's **You → Enable notifications** button. Dashboard announcements, newly
-published devotions, and public events/live meetings alert members who enabled
-notifications on that device.
+the installable website app on Android and iPhone/iPad. On the first launch of an
+installed app, a member sees an in-app prompt to enable notifications. They can
+also opt in later from **You → Enable notifications**. Dashboard announcements,
+newly published devotions, and public events/live meetings alert members who
+enabled notifications on that device.
 
 ## Firebase project setup
 
@@ -28,8 +29,8 @@ send notifications. These values are separate from Android APK signing secrets.
 ## iPhone and iPad
 
 Apple devices use web push through the installed Campus Pulse Home Screen app.
-The member must add the website to the Home Screen, open that installed app, sign
-in, and tap **Enable notifications**. iOS/iPadOS 16.4 or later is required. The
-browser asks permission after the member taps the button. This setup does not
-create a native iOS IPA; native iOS push would require an Xcode project and Apple
-push credentials.
+The member must add the website to the Home Screen and open that installed app.
+The first-launch prompt can collect notification permission before sign-in; the
+device token is linked to the member after sign-in. iOS/iPadOS 16.4 or later is
+required. This setup does not create a native iOS IPA; native iOS push would
+require an Xcode project and Apple push credentials.

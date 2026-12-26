@@ -358,3 +358,85 @@ body.app-auth-page #main {
     min-height: 210px;
   }
 }
+.app-push-prompt[hidden] {
+  display: none !important;
+}
+
+.app-push-prompt {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 10, 10, .76);
+  backdrop-filter: blur(9px);
+}
+
+.app-push-prompt__card {
+  width: min(100%, 430px);
+  padding: clamp(24px, 7vw, 38px);
+  border: 1px solid rgba(223, 189, 112, .45);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #1c2422, #101817 72%);
+  color: #f6f3eb;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .42);
+  text-align: center;
+}
+
+.app-push-prompt__icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  place-items: center;
+  border: 1px solid rgba(223, 189, 112, .42);
+  border-radius: 18px;
+  background: rgba(223, 189, 112, .12);
+  color: #dfbd70;
+  font-size: 1.45rem;
+}
+
+.app-push-prompt .eyebrow {
+  margin-bottom: 9px;
+  color: #dfbd70;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.app-push-prompt__card h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  font-weight: 850;
+  letter-spacing: -.04em;
+}
+
+.app-push-prompt__copy {
+  margin: 12px 0 23px;
+  color: #c5ceca;
+  line-height: 1.55;
+}
+
+.app-push-prompt__enable {
+  width: 100%;
+  min-height: 50px;
+}
+
+.app-push-prompt__later {
+  display: block;
+  margin: 13px auto 0;
+  padding: 8px 18px;
+  border: 0;
+  background: transparent;
+  color: #b9c2be;
+  font-weight: 700;
+}
+
+.app-push-prompt__status {
+  min-height: 1.25em;
+  margin: 12px 0 0;
+  color: #dfbd70;
+  font-size: .88rem;
+}

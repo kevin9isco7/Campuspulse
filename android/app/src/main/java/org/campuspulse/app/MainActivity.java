@@ -284,9 +284,13 @@ public class MainActivity extends Activity {
             if (granted) pendingWebPermission.grant(pendingWebPermission.getResources());
             else pendingWebPermission.deny();
             pendingWebPermission = null;
-        } else if (requestCode == PUSH_PERMISSION_REQUEST && grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            retrievePushToken();
+        } else if (requestCode == PUSH_PERMISSION_REQUEST && grantResults.length > 0) {
+            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                retrievePushToken();
+            } else if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.CampusPulsePush && window.CampusPulsePush.permissionDenied();", null);
+            }
         }
     }
 

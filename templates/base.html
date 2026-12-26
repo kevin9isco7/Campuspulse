@@ -17,7 +17,7 @@
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="icon" href="{% static 'img/campus-pulse-user-icon-192.png' %}" type="image/png">
   <link rel="apple-touch-icon" href="{% static 'img/campus-pulse-user-icon-192.png' %}">
-  <link href="{% static 'css/app-welcome.css' %}?v=20261227app-nav" rel="stylesheet">
+  <link href="{% static 'css/app-welcome.css' %}?v=20261227app-push" rel="stylesheet">
   <title>{% block title %}Campus Pulse Ministry{% endblock %}</title>
   <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.{% endblock %}">
   <meta property="og:title" content="Campus Pulse Ministry">
@@ -129,6 +129,18 @@
     </a>
   {% endif %}
 
+  <section class="app-push-prompt" id="appPushPrompt" role="dialog" aria-modal="true" aria-labelledby="appPushPromptTitle" aria-describedby="appPushPromptCopy" hidden>
+    <div class="app-push-prompt__card">
+      <div class="app-push-prompt__icon" aria-hidden="true"><i class="bi bi-bell-fill"></i></div>
+      <p class="eyebrow">Campus Pulse updates</p>
+      <h2 id="appPushPromptTitle">Stay close to the family</h2>
+      <p class="app-push-prompt__copy" id="appPushPromptCopy">Get a heads-up when a new morning devotion or important announcement is ready.</p>
+      <button class="btn btn-gold app-push-prompt__enable" id="appPushPromptEnable" type="button">Enable notifications</button>
+      <button class="app-push-prompt__later" id="appPushPromptLater" type="button">Not now</button>
+      <p class="app-push-prompt__status" id="pushNotificationPromptStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
   <nav class="app-bottom-nav" aria-label="App navigation">
     <a href="{% url 'core:home' %}"{% if request.path == '/' %} aria-current="page"{% endif %}><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>Home</span></a>
     <a href="{% url 'core:bible' %}"{% if request.path|slice:':7' == '/bible/' %} aria-current="page"{% endif %}><i class="bi bi-book-half" aria-hidden="true"></i><span>Bible</span></a>
@@ -171,6 +183,9 @@
       });
     }
   </script>
+  <script src="{% url 'core:firebase_push_config' %}"></script>
+  <script type="module" src="{% static 'js/push-notifications.js' %}?v=20261227first-launch"></script>
+  <script src="{% static 'js/app-notification-prompt.js' %}?v=20261227first-launch" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
