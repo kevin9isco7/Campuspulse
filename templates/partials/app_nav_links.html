@@ -1,0 +1,20 @@
+<ul class="navbar-nav align-items-xl-center gap-xl-1">
+  <li class="nav-item"><a class="nav-link" href="{% url 'core:about' %}">About</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'ministries:list' %}">Ministries</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'events:list' %}">Events</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'core:the_pulse' %}">Pulse</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'core:devotions' %}">Devotions</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'core:contact' %}">Contact</a></li>
+  <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">More</a>
+    <ul class="dropdown-menu dropdown-menu-end pulse-dropdown">
+      <li><a class="dropdown-item" href="{% url 'core:gallery' %}">Gallery</a></li>
+      <li><a class="dropdown-item" href="{% url 'core:leadership' %}">Leadership</a></li>
+      <li><a class="dropdown-item" href="{% url 'core:alumni' %}">Alumni</a></li>
+      {% if request.user.is_staff or request.user.is_superuser %}
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'dashboard:overview' %}">Dashboard</a></li>
+      {% endif %}
+    </ul>
+  </li>
+</ul>
