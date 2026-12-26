@@ -13,3 +13,4 @@ android/.gradle/
 android/app/build/
 android/signing-key.jks
 *.jks
+*.apk
