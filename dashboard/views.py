@@ -21,7 +21,7 @@ from django.views.decorators.http import require_http_methods
 
 from alumni.models import AlumniProfile
 from communications.models import Announcement, ContactMessage
-from communications.push import send_push_to_all_members, send_push_to_members
+from communications.push import firebase_push_setup_issue, send_push_to_all_members, send_push_to_members
 from core.birthday_delivery import birthday_gift_message
 from core.birthday_emails import send_birthday_email
 from core.models import BirthdayCelebrant, BirthdayGift, ContentBlock, GameScore, MerchandiseItem, MerchandiseOrder, PulseItem, SiteSetting
@@ -1542,7 +1542,7 @@ def announcement_test_push(request):
         app_link,
     )
     if not push_configured:
-        messages.error(request, "Push delivery is not configured. Check the Firebase settings in Vercel.")
+        messages.error(request, "Push delivery is not configured. " + firebase_push_setup_issue())
     elif failed_count:
         messages.warning(request, f"Test push sent to {sent_count} device(s); {failed_count} failed.")
     elif sent_count:

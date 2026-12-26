@@ -34,6 +34,30 @@ def _firebase_app():
         return None
 
 
+def firebase_push_setup_issue():
+    """Return a safe, non-secret explanation when Firebase Admin cannot start."""
+    service_account_json = getattr(settings, "FIREBASE_SERVICE_ACCOUNT_JSON", "")
+    project_id = getattr(settings, "FIREBASE_PROJECT_ID", "")
+    if not project_id:
+        return "FIREBASE_PROJECT_ID is missing from this Vercel deployment."
+    if not service_account_json:
+        return "FIREBASE_SERVICE_ACCOUNT_JSON is not available to this Vercel deployment."
+
+    try:
+        from firebase_admin import credentials
+    except ImportError:
+        return "The Firebase Admin SDK is missing from the deployed Python dependencies."
+
+    try:
+        account = json.loads(service_account_json)
+        if not isinstance(account, dict) or account.get("project_id") != project_id:
+            return "The service-account JSON is invalid or belongs to a different Firebase project."
+        credentials.Certificate(account)
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return "The service-account JSON could not be read. Re-save the complete JSON downloaded from Firebase."
+    return "Firebase Admin could not initialize from the saved service-account settings."
+
+
 def send_push_to_members(member_ids, title, body, link):
     """Send one FCM notification per enrolled device. Returns configured, sent, failed."""
     app = _firebase_app()
