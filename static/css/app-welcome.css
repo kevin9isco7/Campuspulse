@@ -1,0 +1,67 @@
+.app-welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #f8f4e8;
+  background: #101817;
+}
+
+.app-welcome-screen[hidden] {
+  display: none;
+}
+
+.app-welcome-card {
+  width: min(100%, 440px);
+  padding: 32px;
+  border: 1px solid rgba(223, 189, 112, .35);
+  border-radius: 24px;
+  background: #171d1c;
+  text-align: center;
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .4);
+}
+
+.app-welcome-logo {
+  width: min(100%, 260px);
+  height: 160px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+
+.app-welcome-card h1 {
+  margin: 0 0 10px;
+  color: #dfbd70;
+  font-size: clamp(1.8rem, 7vw, 2.5rem);
+  font-weight: 800;
+}
+
+.app-welcome-card p {
+  margin: 0 0 22px;
+  color: #d4d9d7;
+}
+
+.app-welcome-card input {
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #5b5648;
+  border-radius: 12px;
+  color: #101817;
+  background: #fffdf7;
+  font: inherit;
+}
+
+.app-welcome-card button {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 12px;
+  color: #101817;
+  background: #dfbd70;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
