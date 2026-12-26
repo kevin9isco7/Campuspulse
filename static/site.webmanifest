@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Campus Pulse",
+  "short_name": "Campus Pulse",
+  "description": "Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101817",
+  "theme_color": "#101817",
+  "icons": [
+    {
+      "src": "/static/img/campus-pulse-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img/campus-pulse-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

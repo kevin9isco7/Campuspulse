@@ -3,7 +3,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from core.views import pwa_service_worker
+
 urlpatterns = [
+    path("service-worker.js", pwa_service_worker, name="pwa_service_worker"),
     path("admin/", admin.site.urls),
     path("", include("core.urls")),
     path("ministries/", include("ministries.urls")),

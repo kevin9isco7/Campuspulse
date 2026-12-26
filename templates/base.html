@@ -4,6 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101817">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
+  <link rel="icon" href="{% static 'img/campus-pulse-app-icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'img/campus-pulse-icon-192.png' %}">
   <title>{% block title %}Campus Pulse Ministry{% endblock %}</title>
   <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.{% endblock %}">
   <meta property="og:title" content="Campus Pulse Ministry">
@@ -30,6 +37,7 @@
       </button>
       <div class="collapse navbar-collapse justify-content-end">
         {% include "partials/nav_links.html" %}
+        <button class="btn btn-outline-light ms-xl-2" type="button" data-install-pwa hidden>Install app</button>
         <a class="btn btn-gold ms-xl-3" href="{% url 'core:join' %}">Join the Family</a>
       </div>
     </div>
@@ -45,6 +53,7 @@
     </div>
     <div class="offcanvas-body">
       {% include "partials/nav_links.html" %}
+      <button class="btn btn-outline-light w-100 mt-3" type="button" data-install-pwa hidden>Install Campus Pulse app</button>
       <a class="btn btn-gold w-100 mt-4" href="{% url 'core:join' %}">Join the Family</a>
     </div>
   </div>
@@ -112,6 +121,36 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{% static 'js/site.js' %}?v=20260814birthday"></script>
+  <script>
+    (function () {
+      var installPrompt = null;
+      var installButtons = document.querySelectorAll('[data-install-pwa]');
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        installPrompt = event;
+        installButtons.forEach(function (button) { button.hidden = false; });
+      });
+      installButtons.forEach(function (button) {
+        button.addEventListener('click', async function () {
+          if (!installPrompt) return;
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          installButtons.forEach(function (item) { item.hidden = true; });
+        });
+      });
+      window.addEventListener('appinstalled', function () {
+        installButtons.forEach(function (button) { button.hidden = true; });
+      });
+    }());
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(function (error) {
+          console.warn('Campus Pulse app support could not start.', error);
+        });
+      });
+    }
+  </script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
