@@ -28,6 +28,12 @@
       </div>
     {% endif %}
 
+    {% if section.slug == "announcements" %}
+      <div class="dashboard-info-note">
+        Save a draft, then publish it to show it in the signed-in app and email the selected registered members. Use All registered people for everyone, or choose One registered person. Phone push alerts need separate Firebase and Apple setup.
+      </div>
+    {% endif %}
+
     {% if section.slug == "devotion-comments" %}
       <div class="dashboard-info-note">
         New comments are hidden from the public until reviewed. Edit a comment and change its status to Approved to publish it, or Rejected to keep it hidden.
@@ -56,6 +62,12 @@
               {% for value in row.values %}<td data-label="Detail {{ forloop.counter }}">{{ value|truncatechars:130 }}</td>{% endfor %}
               <td class="table-actions" data-label="Actions">
                 <a href="{% url 'dashboard:section_edit' section.slug row.object.pk %}">Edit</a>
+                {% if section.slug == "announcements" and not row.object.is_published %}
+                  <form method="post" action="{% url 'dashboard:announcement_publish' row.object.pk %}" class="inline-action-form">
+                    {% csrf_token %}
+                    <button class="success" type="submit">Publish &amp; notify</button>
+                  </form>
+                {% endif %}
                 {% if row.approval.can_approve %}
                   <a class="{% if row.approval.message_was_opened %}sent{% elif row.approval.is_resend %}warning{% else %}success{% endif %}" href="{% url 'dashboard:section_approve' section.slug row.object.pk %}">{{ row.approval.label }}</a>
                 {% endif %}

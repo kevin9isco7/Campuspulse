@@ -20,7 +20,7 @@ from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods
 
 from alumni.models import AlumniProfile
-from communications.models import ContactMessage
+from communications.models import Announcement, ContactMessage
 from core.birthday_delivery import birthday_gift_message
 from core.birthday_emails import send_birthday_email
 from core.models import BirthdayCelebrant, BirthdayGift, ContentBlock, GameScore, MerchandiseItem, MerchandiseOrder, PulseItem, SiteSetting
@@ -48,7 +48,7 @@ from treasury.models import StoreLedger, TreasuryBudget, TreasuryTransaction
 
 from .notifications import approval_email_preview
 from .notifications import SENT, email_delivery_ready, send_approval_confirmation
-from .forms import AdminAccessRequestForm
+from .forms import AdminAccessRequestForm, AnnouncementForm
 from .models import AdminAccessRequest, EmailLog, WhatsAppLog
 from .whatsapp import WHATSAPP_NOT_CONFIGURED, WHATSAPP_SENT, send_whatsapp_message, whatsapp_delivery_ready
 
@@ -118,6 +118,13 @@ SECTIONS = {
         "model": EmailLog,
         "list_fields": ["recipient", "subject", "status", "related_object_label", "sent_at", "error_message"],
         "disable_create": True,
+    },
+    "announcements": {
+        "title": "Announcements & Notifications",
+        "model": Announcement,
+        "fields": ["title", "message", "audience", "recipient"],
+        "list_fields": ["audience", "recipient", "is_published", "recipient_count", "email_sent_count", "email_failed_count", "published_at"],
+        "ordering": ["-created_at"],
     },
     "sent-whatsapp": {
         "title": "Sent WhatsApp",
@@ -974,6 +981,8 @@ def object_birthday_gift_delivery(obj):
 
 def dashboard_form(config):
     """Create the generated model form used by dashboard CRUD pages."""
+    if config.get("model") is Announcement:
+        return AnnouncementForm
     exclude = list(config.get("exclude", []))
     if config.get("model") is SiteSetting:
         exclude.extend(["created_at", "updated_at"])
@@ -1382,6 +1391,90 @@ def section_list(request, section):
             "rows": rows,
         },
     )
+
+
+@login_required
+@require_http_methods(["POST"])
+def announcement_publish(request, pk):
+    if not admin_has_access(request.user):
+        return render(request, "errors/403.html", status=403)
+
+    announcement = get_object_or_404(Announcement, pk=pk)
+    if announcement.is_published:
+        messages.info(request, "This announcement has already been published.")
+        return redirect("dashboard:section_list", section="announcements")
+
+    if announcement.audience == "individual":
+        member = announcement.recipient
+        if not member or not member.email:
+            messages.error(request, "Choose a registered person with an email address before publishing.")
+            return redirect("dashboard:section_edit", section="announcements", pk=announcement.pk)
+        recipients = [(member.email.strip(), member.full_name or "Campus Pulse family")]
+    else:
+        members = JoinRequest.objects.filter(
+            status__in=("new", "contacted", "approved", "joined"),
+        ).exclude(email="").order_by("-created_at")
+        distinct_recipients = {}
+        for member in members:
+            address = member.email.strip()
+            distinct_recipients.setdefault(address.lower(), (address, member.full_name or "Campus Pulse family"))
+        recipients = list(distinct_recipients.values())
+
+    now = timezone.now()
+    sent_count = 0
+    failed_count = 0
+    email_ready = email_delivery_ready()
+    from_email = settings.DEFAULT_FROM_EMAIL
+    if email_ready:
+        app_link = request.build_absolute_uri(reverse("core:app_announcements"))
+        for address, name in recipients:
+            body = f"Hello {name},\n\n{announcement.message.strip()}\n\nRead this announcement in Campus Pulse: {app_link}\n\nPotter's Time"
+            error_message = ""
+            try:
+                delivered = send_mail(announcement.title, body, from_email, [address], fail_silently=False)
+                if delivered:
+                    sent_count += 1
+                    status = SENT
+                else:
+                    failed_count += 1
+                    status = "failed"
+                    error_message = "Email backend returned 0."
+            except Exception as exc:
+                failed_count += 1
+                status = "failed"
+                error_message = str(exc)
+            EmailLog.objects.create(
+                recipient=address,
+                subject=announcement.title,
+                body=body,
+                status=status,
+                from_email=from_email,
+                related_model="Announcement",
+                related_object_id=announcement.pk,
+                related_object_label=str(announcement),
+                error_message=error_message,
+                sent_at=now if status == SENT else None,
+                sent_by=request.user,
+            )
+    else:
+        failed_count = len(recipients)
+
+    announcement.is_published = True
+    announcement.published_at = now
+    announcement.recipient_count = len(recipients)
+    announcement.email_sent_count = sent_count
+    announcement.email_failed_count = failed_count
+    announcement.save(update_fields=[
+        "is_published", "published_at", "recipient_count", "email_sent_count", "email_failed_count", "updated_at",
+    ])
+
+    if not email_ready:
+        messages.warning(request, "Announcement published in the app. Email delivery is not configured, so no emails were sent.")
+    elif failed_count:
+        messages.warning(request, f"Announcement published in the app. Email sent to {sent_count}; {failed_count} failed.")
+    else:
+        messages.success(request, f"Announcement published and sent to {sent_count} registered email address(es).")
+    return redirect("dashboard:section_list", section="announcements")
 
 
 @login_required

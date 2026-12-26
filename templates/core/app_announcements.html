@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements · Campus Pulse{% endblock %}
+
+{% block content %}
+<section class="section-pad app-download-page">
+  <div class="container">
+    <p class="eyebrow">Stay connected</p>
+    <h1 class="section-title">Announcements</h1>
+    <p class="muted-copy">Updates from the Campus Pulse family.</p>
+    <div class="d-grid gap-3 mt-4">
+      {% for announcement in announcements %}
+        <article class="content-panel">
+          <p class="eyebrow">{{ announcement.published_at|date:"M j, Y · g:i A" }}</p>
+          <h2>{{ announcement.title }}</h2>
+          <p class="muted-copy mb-0" style="white-space: pre-line">{{ announcement.message }}</p>
+        </article>
+      {% empty %}
+        <article class="content-panel">
+          <h2>No announcements yet</h2>
+          <p class="muted-copy mb-0">New updates from Campus Pulse will appear here.</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

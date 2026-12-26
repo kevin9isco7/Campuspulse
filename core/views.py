@@ -18,6 +18,7 @@ from django.utils.text import slugify
 
 from alumni.forms import AlumniNetworkForm
 from alumni.models import AlumniProfile
+from communications.models import Announcement
 from devotions.forms import DevotionalCommentForm
 from devotions.models import Devotional, DevotionalComment, DevotionalReaction
 from devotions.services import generate_daily_devotion, publish_due_devotions, send_daily_devotion_emails
@@ -396,6 +397,19 @@ def app_download(request):
 
 def app_profile(request):
     return render(request, "core/app_profile.html")
+
+
+def app_announcements(request):
+    member_id = request.session.get("campus_pulse_member_id")
+    member = JoinRequest.objects.filter(
+        pk=member_id, status__in=("new", "contacted", "approved", "joined")
+    ).first() if member_id else None
+    if not member:
+        return redirect("core:app_login")
+    announcements = Announcement.objects.filter(is_published=True).filter(
+        Q(audience="all") | Q(audience="individual", recipient_id=member.pk)
+    )
+    return render(request, "core/app_announcements.html", {"announcements": announcements})
 
 
 @ensure_csrf_cookie

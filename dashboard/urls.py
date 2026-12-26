@@ -14,6 +14,7 @@ urlpatterns = [
     path("game-scores/<int:pk>/award/", views.game_score_award, name="game_score_award"),
     path("live-meetings/<int:pk>/go-live/", views.live_meeting_go_live, name="live_meeting_go_live"),
     path("live-meetings/<int:pk>/end-live/", views.live_meeting_end_live, name="live_meeting_end_live"),
+    path("announcements/<int:pk>/publish/", views.announcement_publish, name="announcement_publish"),
     path("birthdays/<int:pk>/send-email/", views.birthday_email_send, name="birthday_email_send"),
     path("birthday-gifts/<int:pk>/send-whatsapp/", views.birthday_gift_send_whatsapp, name="birthday_gift_send_whatsapp"),
     path("birthday-gifts/<int:pk>/send-email/", views.birthday_gift_send_email, name="birthday_gift_send_email"),

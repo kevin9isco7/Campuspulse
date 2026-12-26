@@ -21,6 +21,12 @@
       </div>
     {% endif %}
 
+    {% if section.slug == "announcements" %}
+      <div class="dashboard-info-note">
+        Choose All registered people or one person. Saving creates a draft; use Publish &amp; notify on the list to put it in the app and send the email.
+      </div>
+    {% endif %}
+
     <form method="post" enctype="multipart/form-data" class="dashboard-form">
       {% csrf_token %}
       {% for field in form %}
@@ -80,6 +86,23 @@
         };
 
         leaderSelect.addEventListener("change", fillFromLeader);
+      })();
+    </script>
+  {% endif %}
+  {% if section.slug == "announcements" %}
+    <script>
+      (() => {
+        const audience = document.getElementById("id_audience");
+        const recipient = document.getElementById("id_recipient");
+        if (!audience || !recipient) return;
+        const recipientField = recipient.closest(".dashboard-field");
+        const updateRecipient = () => {
+          const individual = audience.value === "individual";
+          recipientField.style.display = individual ? "" : "none";
+          recipient.required = individual;
+        };
+        audience.addEventListener("change", updateRecipient);
+        updateRecipient();
       })();
     </script>
   {% endif %}

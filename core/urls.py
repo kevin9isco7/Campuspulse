@@ -11,6 +11,7 @@ urlpatterns = [
     path("app/login/request-code/", views.app_request_login_code, name="app_request_login_code"),
     path("app/login/verify/", views.app_verify_login_code, name="app_verify_login_code"),
     path("app/profile/", views.app_profile, name="app_profile"),
+    path("app/announcements/", views.app_announcements, name="app_announcements"),
     path("about/", views.about, name="about"),
     path("the-pulse/", views.the_pulse, name="the_pulse"),
     path("the-pulse/<slug:slug>/", views.pulse_blog_detail, name="pulse_blog_detail"),
