@@ -10467,17 +10467,28 @@ body:has(.treasury-shell) .floating-whatsapp {
 .game-picker-card:hover, .game-picker-card:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0, 0, 0, .2); }
 .snakes-game, .ludo-game, .blockblast-game { display: flex; flex-direction: column; gap: 1rem; align-items: center; width: 100%; }
 
-.snakes-board { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); width: min(100%, 680px); gap: 3px; padding: .45rem; border: 1px solid rgba(230, 189, 99, .35); border-radius: 14px; background: #101a18; }
-.snakes-cell { position: relative; display: flex; min-width: 0; aspect-ratio: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: .18rem; border: 1px solid rgba(255, 255, 255, .08); border-radius: 6px; background: #1c2926; color: rgba(255, 255, 255, .74); font-size: clamp(.55rem, .9vw, .78rem); }
+.snakes-board { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); width: min(100%, 760px); gap: 3px; padding: .5rem; border: 1px solid rgba(230, 189, 99, .35); border-radius: 16px; background: #101a18; box-shadow: 0 12px 36px rgba(0, 0, 0, .22); }
+.snakes-cell { position: relative; display: flex; min-width: 0; aspect-ratio: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: .25rem; border: 1px solid rgba(255, 255, 255, .08); border-radius: 7px; background: #1c2926; color: rgba(255, 255, 255, .82); font-size: clamp(.62rem, .9vw, .82rem); }
 .snakes-cell:nth-child(odd) { background: #24322d; }
-.snakes-cell.ladder { background: rgba(73, 157, 111, .34); }
-.snakes-cell.snake { background: rgba(182, 88, 73, .34); }
-.snakes-cell small { color: #f6d47d; font-weight: 800; }
+.snakes-cell.ladder { border-color: rgba(101, 211, 153, .48); background: rgba(73, 157, 111, .34); }
+.snakes-cell.snake { border-color: rgba(238, 129, 110, .48); background: rgba(182, 88, 73, .34); }
+.snakes-cell small { color: #f6d47d; font-size: clamp(.52rem, .72vw, .7rem); font-weight: 850; }
 .race-token, .ludo-token { display: inline-grid; place-items: center; min-width: 1.55rem; min-height: 1.35rem; padding: .12rem .28rem; border-radius: 999px; color: #101513; font-size: .62rem; font-weight: 900; }
 .player-token { background: #e8bf66; }
 .cpu-token { background: #6fc9de; }
 .board-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; width: 100%; }
 .board-die { display: grid; min-width: 3.3rem; min-height: 3.3rem; place-items: center; border: 1px solid rgba(230, 189, 99, .5); border-radius: 12px; background: rgba(230, 189, 99, .12); color: var(--text); font-size: 1.55rem; }
+.snakes-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; width: min(100%, 760px); }
+.snakes-players > div { display: flex; align-items: center; gap: .65rem; padding: .65rem .8rem; border: 1px solid rgba(230, 189, 99, .2); border-radius: 12px; background: rgba(230, 189, 99, .06); }
+.snakes-players > div:nth-child(2) { border-color: rgba(111, 201, 222, .22); background: rgba(111, 201, 222, .06); }
+.snakes-players span { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: .5rem; color: rgba(255, 246, 223, .72); font-size: .82rem; }
+.snakes-players strong { color: var(--text); font-size: 1.12rem; }
+.snakes-guide { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.1rem; margin: -.25rem 0 0; color: rgba(255, 246, 223, .7); font-size: .75rem; }
+.snakes-roll-button { min-width: 170px; min-height: 48px; font-size: 1rem; }
+.games-board.snakes-mode { grid-template-columns: minmax(220px, .38fr) minmax(0, 1.62fr); }
+.games-board.snakes-mode .game-stat-row { display: none; }
+.games-board.snakes-mode [data-game-label] { display: none; }
+.games-board.snakes-mode .game-stage { min-width: 0; }
 .board-actions button:disabled { opacity: .55; cursor: wait; }
 
 .ludo-board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(100%, 520px); gap: 4px; padding: .55rem; border: 1px solid rgba(230, 189, 99, .35); border-radius: 16px; background: #121b19; }
@@ -10504,8 +10515,12 @@ body:has(.treasury-shell) .floating-whatsapp {
   .game-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-picker-card { min-height: 148px; padding: .9rem; }
   .snakes-board { gap: 2px; padding: .3rem; }
-  .snakes-cell { padding: .1rem; border-radius: 3px; }
+  .snakes-cell { padding: .12rem; border-radius: 4px; }
+  .snakes-cell small { font-size: .48rem; }
   .race-token { min-width: 1.1rem; min-height: 1rem; padding: 0 .15rem; font-size: .5rem; }
+  .snakes-players span { font-size: .68rem; }
+  .snakes-players strong { font-size: .95rem; }
+  .games-board.snakes-mode { grid-template-columns: 1fr; }
   .ludo-board { gap: 2px; padding: .35rem; }
   .ludo-cell { border-radius: 5px; font-size: .55rem; }
   .block-board { gap: 3px; padding: .35rem; }

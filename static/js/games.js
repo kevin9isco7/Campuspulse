@@ -310,6 +310,8 @@ if (gameRoot) {
   let selectedMode = null;
   let snakesPositions = { player: 0, cpu: 0 };
   let snakesTurn = 0;
+  let snakesLastRoll = null;
+  let snakesLastMove = 'Roll the die to begin.';
   let ludoPieces = { player: [-1, -1, -1, -1], cpu: [-1, -1, -1, -1] };
   let ludoTurn = 0;
   let ludoMoves = 0;
@@ -525,6 +527,7 @@ if (gameRoot) {
     localStorage.removeItem(roomStorageKey);
     selectedGame = gameKey;
     const game = games[gameKey];
+    gameRoot.classList.toggle('snakes-mode', game.type === 'snakes');
     labelEl.textContent = game.label;
     titleEl.textContent = game.title;
     descriptionEl.textContent = game.description;
@@ -540,6 +543,7 @@ if (gameRoot) {
     const supportsRooms = ['snakes_ladders', 'ludo', 'block_blast'].includes(gameKey);
     gameModesEl.hidden = !supportsRooms;
     startButton.hidden = false;
+    startButton.innerHTML = game.type === 'snakes' ? 'Start Snakes &amp; Ladders <i class="bi bi-play-fill"></i>' : 'Start game <i class="bi bi-play-fill"></i>';
     onlineControlsEl.hidden = true;
     modeButtons.forEach((button) => button.classList.toggle('active', button.dataset.gameMode === 'ai'));
     playMode = 'ai';
@@ -625,6 +629,8 @@ if (gameRoot) {
     } else if (game.type === 'snakes') {
       snakesPositions = { player: 0, cpu: 0 };
       snakesTurn = 0;
+      snakesLastRoll = null;
+      snakesLastMove = 'Roll the die to begin.';
     } else if (game.type === 'ludo') {
       ludoPieces = { player: [-1, -1, -1, -1], cpu: [-1, -1, -1, -1] };
       ludoTurn = 0;
@@ -865,42 +871,61 @@ if (gameRoot) {
   }
 
   function renderSnakesBoard() {
-    categoryEl.textContent = `${selectedMode.label} · Turn ${snakesTurn + 1}`;
-    questionEl.textContent = 'Be the first to reach 100.';
-    feedbackEl.textContent = `${selectedMode.note} Ladders climb up; snakes slide back.`;
+    categoryEl.textContent = `Turn ${snakesTurn + 1}`;
+    questionEl.textContent = 'Roll the die. Reach square 100 first.';
+    feedbackEl.textContent = snakesLastMove;
     clearStage();
     answersEl.classList.add('snakes-game');
+    const players = document.createElement('div');
+    players.className = 'snakes-players';
+    players.append(
+      createSnakesPlayerCard('You', 'Your square', snakesPositions.player, 'player-token'),
+      createSnakesPlayerCard('AI', 'Computer square', snakesPositions.cpu, 'cpu-token'),
+    );
+    answersEl.appendChild(players);
     const board = document.createElement('div');
     board.className = 'snakes-board';
+    board.setAttribute('aria-label', 'Snakes and Ladders board from square 1 to square 100');
     for (let row = 9; row >= 0; row -= 1) {
       const values = Array.from({ length: 10 }, (_, col) => row % 2 === 0 ? row * 10 + col + 1 : row * 10 + 10 - col);
       values.forEach((number) => {
         const cell = document.createElement('div');
         cell.className = `snakes-cell${snakeJumps[number] ? (snakeJumps[number] > number ? ' ladder' : ' snake') : ''}`;
         cell.innerHTML = `<span>${number}</span>`;
-        if (snakeJumps[number]) cell.insertAdjacentHTML('beforeend', `<small>${snakeJumps[number] > number ? '↑' : '↓'} ${snakeJumps[number]}</small>`);
+        if (snakeJumps[number]) {
+          const isLadder = snakeJumps[number] > number;
+          cell.title = `${isLadder ? 'Ladder' : 'Snake'} on square ${number}, moves to ${snakeJumps[number]}`;
+          cell.insertAdjacentHTML('beforeend', `<small>${isLadder ? '🪜' : '🐍'} ${snakeJumps[number]}</small>`);
+        }
         if (snakesPositions.player === number) cell.insertAdjacentHTML('beforeend', '<b class="race-token player-token">You</b>');
         if (snakesPositions.cpu === number) cell.insertAdjacentHTML('beforeend', '<b class="race-token cpu-token">CPU</b>');
         board.appendChild(cell);
       });
     }
     answersEl.appendChild(board);
+    const guide = document.createElement('p');
+    guide.className = 'snakes-guide';
+    guide.innerHTML = '<span>🪜 Ladder sends you up</span><span>🐍 Snake slides you down</span>';
+    answersEl.appendChild(guide);
     const actions = document.createElement('div');
     actions.className = 'board-actions';
     const die = document.createElement('strong');
     die.className = 'board-die';
-    die.textContent = '🎲';
+    die.textContent = snakesLastRoll === null ? '🎲' : String(snakesLastRoll);
+    die.setAttribute('aria-label', snakesLastRoll === null ? 'Die not rolled yet' : `Last die roll: ${snakesLastRoll}`);
     const roll = document.createElement('button');
     roll.type = 'button';
-    roll.className = 'btn btn-gold';
-    roll.textContent = 'Roll the die';
+    roll.className = 'btn btn-gold snakes-roll-button';
+    roll.textContent = 'Roll dice';
     roll.addEventListener('click', () => {
       if (!active) return;
       roll.disabled = true;
       const playerRoll = 1 + Math.floor(Math.random() * 6);
+      snakesLastRoll = playerRoll;
       die.textContent = String(playerRoll);
       snakesPositions.player = advanceSnakes(snakesPositions.player, playerRoll);
-      feedbackEl.textContent = `You rolled ${playerRoll}. Your token is on ${snakesPositions.player || 'Start'}.`;
+      snakesLastMove = `You rolled ${playerRoll} and landed on square ${snakesPositions.player}. Computer is rolling…`;
+      feedbackEl.textContent = snakesLastMove;
       score += playerRoll * 5;
       updateStats();
       if (snakesPositions.player === 100) return finishRace('You reached 100 and won!', true);
@@ -910,6 +935,7 @@ if (gameRoot) {
         snakesTurn += 1;
         current = Math.min(snakesTurn, total);
         if (snakesPositions.cpu === 100) return finishRace(`The computer rolled ${cpuRoll} and reached 100.`);
+        snakesLastMove = `You rolled ${playerRoll} · Computer rolled ${cpuRoll}. Your turn.`;
         renderSnakesBoard();
         updateStats();
       }, 500);
@@ -917,6 +943,20 @@ if (gameRoot) {
     actions.append(die, roll);
     answersEl.appendChild(actions);
     updateStats();
+  }
+
+  function createSnakesPlayerCard(badgeText, labelText, position, tokenClass) {
+    const card = document.createElement('div');
+    const badge = document.createElement('b');
+    badge.className = `race-token ${tokenClass}`;
+    badge.textContent = badgeText;
+    const label = document.createElement('span');
+    label.textContent = labelText;
+    const square = document.createElement('strong');
+    square.textContent = position;
+    label.appendChild(square);
+    card.append(badge, label);
+    return card;
   }
 
   function advanceSnakes(position, roll) {
@@ -1305,13 +1345,18 @@ if (gameRoot) {
   function buildOnlineSnakesBoard(state) {
     const board = document.createElement('div');
     board.className = 'snakes-board';
+    board.setAttribute('aria-label', 'Snakes and Ladders board from square 1 to square 100');
     for (let row = 9; row >= 0; row -= 1) {
       const values = Array.from({ length: 10 }, (_, col) => row % 2 === 0 ? row * 10 + col + 1 : row * 10 + 10 - col);
       values.forEach((number) => {
         const cell = document.createElement('div');
         cell.className = `snakes-cell${snakeJumps[number] ? (snakeJumps[number] > number ? ' ladder' : ' snake') : ''}`;
         cell.innerHTML = `<span>${number}</span>`;
-        if (snakeJumps[number]) cell.insertAdjacentHTML('beforeend', `<small>${snakeJumps[number] > number ? '↑' : '↓'} ${snakeJumps[number]}</small>`);
+        if (snakeJumps[number]) {
+          const isLadder = snakeJumps[number] > number;
+          cell.title = `${isLadder ? 'Ladder' : 'Snake'} on square ${number}, moves to ${snakeJumps[number]}`;
+          cell.insertAdjacentHTML('beforeend', `<small>${isLadder ? '🪜' : '🐍'} ${snakeJumps[number]}</small>`);
+        }
         state.positions.forEach((position, side) => {
           if (position === number) cell.insertAdjacentHTML('beforeend', `<b class="race-token ${side === 0 ? 'player-token' : 'cpu-token'}">${side === 0 ? 'P1' : 'P2'}</b>`);
         });
@@ -1326,7 +1371,7 @@ if (gameRoot) {
     const myTurn = state.turn === data.side;
     categoryEl.textContent = myTurn ? 'Your turn' : `${data.opponent} is rolling`;
     questionEl.textContent = 'Race your friend to square 100.';
-    feedbackEl.textContent = `You: ${state.positions[data.side]} · ${data.opponent}: ${state.positions[1 - data.side]}${state.die ? ` · Last roll: ${state.die}` : ''}`;
+    feedbackEl.textContent = state.die ? `Last roll: ${state.die}. ${myTurn ? 'Roll when you are ready.' : 'Waiting for your friend.'}` : 'Take turns rolling. First to square 100 wins.';
     score = state.positions[data.side] * 10;
     streak = state.winner === data.side ? 1 : 0;
     timeLeft = 0;
@@ -1334,16 +1379,30 @@ if (gameRoot) {
     total = 24;
     clearStage();
     answersEl.classList.add('snakes-game');
+    const players = document.createElement('div');
+    players.className = 'snakes-players';
+    players.append(
+      createSnakesPlayerCard('You', 'Your square', state.positions[data.side], 'player-token'),
+      createSnakesPlayerCard('Friend', data.opponent, state.positions[1 - data.side], 'cpu-token'),
+    );
+    answersEl.appendChild(players);
     answersEl.appendChild(buildOnlineSnakesBoard(state));
+    const guide = document.createElement('p');
+    guide.className = 'snakes-guide';
+    guide.innerHTML = '<span>🪜 Ladder sends you up</span><span>🐍 Snake slides you down</span>';
+    answersEl.appendChild(guide);
     const actions = document.createElement('div');
     actions.className = 'board-actions';
+    const die = document.createElement('strong');
+    die.className = 'board-die';
+    die.textContent = state.die ?? '🎲';
     const roll = document.createElement('button');
     roll.type = 'button';
-    roll.className = 'btn btn-gold';
-    roll.textContent = myTurn ? 'Roll the die' : 'Waiting for opponent…';
+    roll.className = 'btn btn-gold snakes-roll-button';
+    roll.textContent = myTurn ? 'Roll dice' : 'Waiting for your friend…';
     roll.disabled = !myTurn;
     roll.addEventListener('click', () => sendOnlineAction({ action: 'roll' }));
-    actions.appendChild(roll);
+    actions.append(die, roll);
     answersEl.appendChild(actions);
     updateStats();
   }
