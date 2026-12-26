@@ -2,7 +2,7 @@ from django.conf import settings as django_settings
 from django.db import DatabaseError
 from django.db.models import F, Q
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -25,6 +25,16 @@ from .birthday_delivery import forward_birthday_gift
 from .forms import BirthdayGiftForm, ContactMessageForm, JoinRequestForm, MerchandiseOrderForm
 from .birthday_emails import send_birthday_emails_for_today
 from .models import BirthdayCelebrant, ContentBlock, GameScore, MerchandiseItem, PulseItem, SiteSetting
+
+
+def pwa_service_worker(request):
+    response = FileResponse(
+        open(django_settings.BASE_DIR / "static" / "js" / "service-worker.js", "rb"),
+        content_type="application/javascript; charset=utf-8",
+    )
+    response["Service-Worker-Allowed"] = "/"
+    response["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 
 # Fallback profiles used before real Leader records are added in the dashboard.
