@@ -2,27 +2,13 @@
 {% load static %}
 
 {% block title %}Games - Campus Pulse{% endblock %}
-{% block description %}Play competitive Campus Pulse web-only mind games, earn points, and climb the leaderboard.{% endblock %}
+{% block description %}Play Bible games, classic board games, and live matches with friends or AI.{% endblock %}
 
 {% block content %}
 <section class="games-hero">
   <div class="container-fluid px-lg-5">
-    <div class="games-hero-grid">
-      <div>
-        <p class="eyebrow">Campus Pulse Games</p>
-        <h1>Think fast. Stay honest. Rank higher.</h1>
-        <p>Six web-only competitive games for Bible memory, focus, logic, puzzles, and mission strategy. Every attempt gets a fresh mix, and each device rests for 2 hours after a round.</p>
-        <div class="games-hero-actions">
-          <a class="btn btn-gold btn-lg" href="#game-arena">Choose Game <i class="bi bi-controller"></i></a>
-          <a class="btn btn-outline-light btn-lg" href="#leaderboard">Leaderboard <i class="bi bi-trophy"></i></a>
-        </div>
-      </div>
-      <div class="games-score-card">
-        <span>Competition Rule</span>
-        <strong>No tab hopping</strong>
-        <p>Each round is generated differently. After a round ends, or if a player leaves mid-game, that device cannot play again for 2 hours.</p>
-      </div>
-    </div>
+    <h1>Campus Pulse Games</h1>
+    <p class="games-intro">Choose a game. Play AI or invite a friend.</p>
   </div>
 </section>
 
@@ -31,55 +17,80 @@
     <div class="game-picker-grid" aria-label="Choose a Campus Pulse game">
       <button class="game-picker-card active" type="button" data-game-select="verse_rush">
         <i class="bi bi-lightning-charge-fill"></i>
-        <span>Game 01</span>
         <strong>Verse Rush</strong>
         <em>Hard Bible speed quiz</em>
       </button>
       <button class="game-picker-card" type="button" data-game-select="memory_chain">
         <i class="bi bi-grid-3x3-gap-fill"></i>
-        <span>Game 02</span>
         <strong>Memory Chain</strong>
         <em>Repeat the growing pattern</em>
       </button>
       <button class="game-picker-card" type="button" data-game-select="scripture_cipher">
         <i class="bi bi-puzzle-fill"></i>
-        <span>Game 03</span>
         <strong>Scripture Cipher</strong>
         <em>Decode scrambled verses</em>
       </button>
       <button class="game-picker-card" type="button" data-game-select="mission_logic">
         <i class="bi bi-diagram-3-fill"></i>
-        <span>Game 04</span>
         <strong>Mission Logic</strong>
         <em>Solve ministry strategy puzzles</em>
       </button>
       <button class="game-picker-card" type="button" data-game-select="pulse_grid">
         <i class="bi bi-columns-gap"></i>
-        <span>Game 05</span>
         <strong>Pulse Grid</strong>
         <em>Arrange the correct sequence</em>
       </button>
       <button class="game-picker-card" type="button" data-game-select="word_lock">
         <i class="bi bi-key-fill"></i>
-        <span>Game 06</span>
         <strong>Word Lock</strong>
         <em>Build the hidden answer</em>
       </button>
+      <button class="game-picker-card" type="button" data-game-select="snakes_ladders">
+        <i class="bi bi-dice-5-fill"></i>
+        <strong>Snakes &amp; Ladders</strong>
+        <em>Climb up. Watch your step.</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="ludo">
+        <i class="bi bi-circle-square"></i>
+        <strong>Ludo</strong>
+        <em>Race your pieces home</em>
+      </button>
+      <button class="game-picker-card" type="button" data-game-select="block_blast">
+        <i class="bi bi-grid-3x3"></i>
+        <strong>Block Blast</strong>
+        <em>Fit shapes. Clear the board.</em>
+      </button>
     </div>
 
-    <div class="games-board" data-game-root data-score-submit-url="{% url 'core:game_score_submit' %}">
+    <div class="games-board" data-game-root data-score-submit-url="{% url 'core:game_score_submit' %}" data-player-lookup-url="{% url 'core:game_player_lookup' %}" data-room-create-url="{% url 'core:game_room_create' %}" data-room-join-url="{% url 'core:game_room_join' %}" data-room-state-url-prefix="{% url 'core:game_room_state' 'ROOMCODE' %}" data-room-action-url-prefix="{% url 'core:game_room_action' 'ROOMCODE' %}">
       <aside class="games-panel">
-        <p class="eyebrow" data-game-label>Game 01</p>
+        <p class="eyebrow" data-game-label>Verse Rush</p>
         <h2 data-game-title>Verse Rush</h2>
         <p data-game-description>Answer hard Bible and Campus Pulse questions before time runs out. Speed and streaks matter.</p>
-        <label for="player-name">Player name</label>
-        <input id="player-name" class="form-control" type="text" maxlength="40" value="Campus Pulser" data-player-name>
-        <div class="game-rule-box">
-          <i class="bi bi-shield-lock"></i>
-          <span data-game-rule>Live rounds auto-save. After one attempt, this device rests for 2 hours.</span>
+        <label for="player-name">Registered name</label>
+        <input id="player-name" class="form-control" type="text" maxlength="120" placeholder="Enter your registered name" data-player-name autocomplete="name" required>
+        <label for="player-email">Registered email</label>
+        <input id="player-email" class="form-control" type="email" maxlength="254" placeholder="you@example.com" data-player-email autocomplete="email" required>
+        <p class="game-player-status" data-player-status aria-live="polite">Enter the email used when you registered. Your name will fill in automatically.</p>
+        <p class="game-register-link">Not registered yet? <a href="{% url 'core:join' %}">Join Campus Pulse</a></p>
+        <div class="game-mode-picker" data-game-modes hidden>
+          <span>Choose how to play</span>
+          <div>
+            <button type="button" class="active" data-game-mode="ai">Play AI</button>
+            <button type="button" data-game-mode="online">Play a friend</button>
+          </div>
+          <div class="online-room-controls" data-online-controls hidden>
+            <label for="game-room-code">Room code</label>
+            <input id="game-room-code" class="form-control" type="text" maxlength="8" placeholder="Enter a room code" data-game-room-code autocomplete="off">
+            <div class="online-room-actions">
+              <button type="button" class="btn btn-outline-light" data-game-create>New room</button>
+              <button type="button" class="btn btn-gold" data-game-join>Join room</button>
+            </div>
+            <button type="button" class="btn btn-outline-light w-100" data-game-copy-link hidden>Copy invite link</button>
+            <p class="game-room-status" data-game-room-status aria-live="polite">Create a room or enter a friend's code.</p>
+          </div>
         </div>
-        <button class="btn btn-gold w-100" type="button" data-game-start>Start Round <i class="bi bi-play-fill"></i></button>
-        <p class="game-auto-save-note">No reporting needed. The system saves your score automatically.</p>
+        <button class="btn btn-gold w-100" type="button" data-game-start>Start game <i class="bi bi-play-fill"></i></button>
       </aside>
 
       <main class="game-stage">
@@ -98,26 +109,25 @@
         </div>
       </main>
 
-      <aside id="leaderboard" class="games-panel leaderboard-panel">
-        <p class="eyebrow">Competition Board</p>
-        <h2>Leaderboard</h2>
-        <div class="leaderboard-list" data-game-leaderboard>
-          {% for score in top_scores %}
-            <div class="leaderboard-row">
-              <span>{{ forloop.counter }}</span>
-              <strong>{{ score.player_name }}</strong>
-              <em>{{ score.score }} pts</em>
-            </div>
-          {% empty %}
-            <p class="muted-copy">No players ranked yet.</p>
-          {% endfor %}
-        </div>
-      </aside>
     </div>
+    <section id="leaderboard" class="games-leaderboard" aria-labelledby="games-leaderboard-title">
+      <div class="games-leaderboard-heading"><p class="eyebrow">Top scores</p><h2 id="games-leaderboard-title">Leaderboard</h2></div>
+      <div class="leaderboard-list" data-game-leaderboard>
+        {% for score in top_scores %}
+          <div class="leaderboard-row">
+            <span>{{ forloop.counter }}</span>
+            <strong>{{ score.player_name }}<small>{{ score.get_game_display }}</small></strong>
+            <em>{{ score.score }} pts</em>
+          </div>
+        {% empty %}
+          <p class="muted-copy">No scores yet. Start a game to join the board.</p>
+        {% endfor %}
+      </div>
+    </section>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_scripts %}
-  <script src="{% static 'js/games.js' %}?v=20260814f"></script>
+  <script src="{% static 'js/games.js' %}?v=20261226registered-multiplayer"></script>
 {% endblock %}

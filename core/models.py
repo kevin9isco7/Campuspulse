@@ -303,6 +303,9 @@ class GameScore(TimeStampedModel):
         ("mission_logic", "Mission Logic"),
         ("pulse_grid", "Pulse Grid"),
         ("word_lock", "Word Lock"),
+        ("snakes_ladders", "Snakes & Ladders"),
+        ("ludo", "Ludo"),
+        ("block_blast", "Block Blast"),
     ]
     END_REASON_CHOICES = [
         ("completed", "Completed"),
@@ -338,6 +341,38 @@ class GameScore(TimeStampedModel):
 
     def __str__(self):
         return f"{self.player_name} - {self.score} pts"
+
+
+class GameRoom(TimeStampedModel):
+    """Small, share-by-code rooms for live two-player browser games."""
+
+    GAME_CHOICES = [
+        ("snakes_ladders", "Snakes & Ladders"),
+        ("ludo", "Ludo"),
+        ("block_blast", "Block Blast"),
+    ]
+    STATUS_CHOICES = [
+        ("waiting", "Waiting for player"),
+        ("playing", "In progress"),
+        ("finished", "Finished"),
+    ]
+
+    code = models.CharField(max_length=8, unique=True)
+    game = models.CharField(max_length=40, choices=GAME_CHOICES)
+    host_name = models.CharField(max_length=80)
+    guest_name = models.CharField(max_length=80, blank=True)
+    host_token_hash = models.CharField(max_length=64)
+    guest_token_hash = models.CharField(max_length=64, blank=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="waiting")
+    state = models.JSONField(default=dict)
+    revision = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "-created_at"])]
+
+    def __str__(self):
+        return f"{self.get_game_display()} room {self.code}"
 
 
 class ContentBlock(models.Model):

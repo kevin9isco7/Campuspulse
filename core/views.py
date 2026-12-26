@@ -1,5 +1,8 @@
 from django.conf import settings as django_settings
-from django.db import DatabaseError
+import json
+import secrets
+
+from django.db import DatabaseError, transaction
 from django.db.models import F, Q
 from django.contrib import messages
 from django.http import JsonResponse
@@ -18,13 +21,15 @@ from devotions.services import generate_daily_devotion, publish_due_devotions, s
 from events.models import Event
 from gallery.models import GalleryItem
 from leadership.models import Leader
+from members.models import JoinRequest
 from ministries.models import Ministry
 from testimonies.models import Testimony
 
 from .birthday_delivery import forward_birthday_gift
 from .forms import BirthdayGiftForm, ContactMessageForm, JoinRequestForm, MerchandiseOrderForm
 from .birthday_emails import send_birthday_emails_for_today
-from .models import BirthdayCelebrant, ContentBlock, GameScore, MerchandiseItem, PulseItem, SiteSetting
+from .models import BirthdayCelebrant, ContentBlock, GameRoom, GameScore, MerchandiseItem, PulseItem, SiteSetting
+from .game_rooms import ROOM_GAMES, apply_room_action, expire_block_match, make_room_code, new_room_state, player_side, room_payload, token_hash
 
 
 # Fallback profiles used before real Leader records are added in the dashboard.
@@ -527,6 +532,9 @@ def games(request):
 @require_POST
 def game_score_submit(request):
     """Store completed game scores so admins can monitor and reward winners."""
+    member = _registered_game_player(request.POST.get("player_email", ""), request.POST.get("player_name", ""))
+    if not member:
+        return JsonResponse({"ok": False, "error": "Use the name and email on your Campus Pulse registration."}, status=403)
     try:
         score = int(request.POST.get("score", 0))
         streak = int(request.POST.get("streak", 0))
@@ -544,7 +552,7 @@ def game_score_submit(request):
     if ended_reason not in allowed_end_reasons:
         ended_reason = "completed"
 
-    player_name = (request.POST.get("player_name") or "Campus Pulser").strip()[:80]
+    player_name = member.full_name[:80]
     attempt_id = (request.POST.get("attempt_id") or "").strip()[:80] or None
     score = max(0, min(score, 20000))
     streak = max(0, min(streak, 100))
@@ -595,6 +603,138 @@ def game_score_submit(request):
             "reward_status",
         )[:10]
     )
+
+
+def _registered_game_player(email, name=""):
+    email = str(email or "").strip().lower()
+    if not email:
+        return None
+    member = JoinRequest.objects.filter(
+        email__iexact=email,
+        status__in=("new", "contacted", "approved", "joined"),
+    ).order_by("-created_at").first()
+    if not member:
+        return None
+    if name and " ".join(str(name).split()).casefold() != " ".join(member.full_name.split()).casefold():
+        return None
+    return member
+
+
+@require_POST
+def game_player_lookup(request):
+    payload = _game_room_request_data(request)
+    if payload is None:
+        return JsonResponse({"ok": False, "error": "Enter the email used for Campus Pulse registration."}, status=400)
+    member = _registered_game_player(payload.get("player_email", ""))
+    if not member:
+        return JsonResponse({"ok": False, "error": "We couldn’t find that email in registrations. Register on the Join page, then try again."}, status=404)
+    return JsonResponse({"ok": True, "name": member.full_name})
+
+
+def _game_room_request_data(request):
+    try:
+        value = json.loads(request.body.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _game_room_token(request, payload=None):
+    return request.headers.get("X-Game-Token", "") or (payload or {}).get("player_token", "")
+
+
+@require_POST
+def game_room_create(request):
+    payload = _game_room_request_data(request)
+    if payload is None:
+        return JsonResponse({"ok": False, "error": "Send valid JSON to create a room."}, status=400)
+    game = str(payload.get("game", ""))
+    if game not in ROOM_GAMES:
+        return JsonResponse({"ok": False, "error": "That game does not support online rooms."}, status=400)
+    member = _registered_game_player(payload.get("player_email", ""), payload.get("player_name", ""))
+    if not member:
+        return JsonResponse({"ok": False, "error": "Use the name and email on your Campus Pulse registration."}, status=403)
+    player_name = member.full_name[:80]
+    player_token = secrets.token_urlsafe(32)
+    for _attempt in range(5):
+        code = make_room_code()
+        if not GameRoom.objects.filter(code=code).exists():
+            break
+    else:
+        return JsonResponse({"ok": False, "error": "Could not create a room. Please try again."}, status=503)
+    room = GameRoom.objects.create(
+        code=code,
+        game=game,
+        host_name=player_name,
+        host_token_hash=token_hash(player_token),
+        state=new_room_state(game),
+        revision=1,
+    )
+    return JsonResponse({
+        **room_payload(room, 0),
+        "player_token": player_token,
+        "share_url": request.build_absolute_uri(f"/games/?room={room.code}&game={room.game}"),
+    })
+
+
+@require_POST
+def game_room_join(request):
+    payload = _game_room_request_data(request)
+    if payload is None:
+        return JsonResponse({"ok": False, "error": "Send valid JSON to join a room."}, status=400)
+    code = str(payload.get("code", "")).strip().upper()[:8]
+    member = _registered_game_player(payload.get("player_email", ""), payload.get("player_name", ""))
+    if not member:
+        return JsonResponse({"ok": False, "error": "Use the name and email on your Campus Pulse registration."}, status=403)
+    player_name = member.full_name[:80]
+    player_token = secrets.token_urlsafe(32)
+    with transaction.atomic():
+        room = GameRoom.objects.select_for_update().filter(code=code).first()
+        if not room:
+            return JsonResponse({"ok": False, "error": "Room code not found."}, status=404)
+        if room.status != "waiting" or room.guest_token_hash:
+            return JsonResponse({"ok": False, "error": "That room already has two players or has finished."}, status=409)
+        room.guest_name = player_name
+        room.guest_token_hash = token_hash(player_token)
+        room.status = "playing"
+        room.state["started_at"] = int(timezone.now().timestamp())
+        room.revision += 1
+        room.save(update_fields=["guest_name", "guest_token_hash", "status", "state", "revision", "updated_at"])
+    return JsonResponse({**room_payload(room, 1), "player_token": player_token})
+
+
+@require_GET
+def game_room_state(request, code):
+    code = code.strip().upper()[:8]
+    with transaction.atomic():
+        room = GameRoom.objects.select_for_update().filter(code=code).first()
+        if not room:
+            return JsonResponse({"ok": False, "error": "Room code not found."}, status=404)
+        side = player_side(room, _game_room_token(request))
+        if side is None:
+            return JsonResponse({"ok": False, "error": "This room link is private to its players."}, status=403)
+        room = expire_block_match(room)
+        result = room_payload(room, side)
+    return JsonResponse(result)
+
+
+@require_POST
+def game_room_action(request, code):
+    payload = _game_room_request_data(request)
+    if payload is None:
+        return JsonResponse({"ok": False, "error": "Send a valid game action."}, status=400)
+    with transaction.atomic():
+        room = GameRoom.objects.select_for_update().filter(code=code.strip().upper()[:8]).first()
+        if not room:
+            return JsonResponse({"ok": False, "error": "Room code not found."}, status=404)
+        side = player_side(room, _game_room_token(request, payload))
+        if side is None:
+            return JsonResponse({"ok": False, "error": "This room link is private to its players."}, status=403)
+        error = apply_room_action(room, side, payload)
+        if error:
+            return JsonResponse({"ok": False, "error": error}, status=409)
+        result = room_payload(room, side)
+    return JsonResponse(result)
     return JsonResponse(
         {
             "ok": True,
