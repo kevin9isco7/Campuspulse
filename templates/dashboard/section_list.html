@@ -22,6 +22,12 @@
       </div>
     {% endif %}
 
+    {% if section.slug == "members" %}
+      <div class="dashboard-info-note">
+        New app accounts appear here after the user verifies their email. Their name and email are saved with a new status; existing member sign-ins use their current record.
+      </div>
+    {% endif %}
+
     {% if section.slug == "devotion-comments" %}
       <div class="dashboard-info-note">
         New comments are hidden from the public until reviewed. Edit a comment and change its status to Approved to publish it, or Rejected to keep it hidden.

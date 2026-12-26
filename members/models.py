@@ -34,6 +34,7 @@ class JoinRequest(TimeStampedModel):
 
 class MemberLoginCode(models.Model):
     email = models.EmailField(db_index=True)
+    full_name = models.CharField(max_length=120, blank=True, default="")
     code_hash = models.CharField(max_length=256)
     expires_at = models.DateTimeField(db_index=True)
     attempts = models.PositiveSmallIntegerField(default=0)

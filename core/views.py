@@ -422,12 +422,16 @@ def app_request_login_code(request):
         return JsonResponse({"ok": False, "message": "Enter a valid email address."}, status=400)
 
     email = str(payload.get("email", "")).strip().lower()[:254]
+    full_name = " ".join(str(payload.get("name", "")).split())[:120]
     if "@" not in email or len(email) < 5:
         return JsonResponse({"ok": False, "message": "Enter a valid email address."}, status=400)
 
     member = JoinRequest.objects.filter(
         email__iexact=email, status__in=("new", "contacted", "approved", "joined")
     ).order_by("-created_at").first()
+    if not member and not full_name:
+        return JsonResponse({"ok": False, "message": "Enter your name to create your Campus Pulse account."}, status=400)
+    member_name = member.full_name if member else full_name
     generic_response = {
         "ok": True,
         "message": "If this email is registered with Campus Pulse, a sign-in code will arrive shortly.",
@@ -444,6 +448,7 @@ def app_request_login_code(request):
     code = f"{secrets.randbelow(1_000_000):06d}"
     login_code = MemberLoginCode.objects.create(
         email=email,
+        full_name=member_name,
         code_hash=make_password(code),
         expires_at=now + timedelta(minutes=10),
     )
@@ -451,7 +456,7 @@ def app_request_login_code(request):
         send_mail(
             subject="Your Campus Pulse sign-in code",
             message=(
-                f"Hello {member.full_name},\n\nYour Campus Pulse sign-in code is {code}. "
+                f"Hello {member_name},\n\nYour Campus Pulse sign-in code is {code}. "
                 "It expires in 10 minutes. If you did not request this code, you can ignore this email."
             ),
             from_email=django_settings.DEFAULT_FROM_EMAIL,
@@ -486,11 +491,20 @@ def app_verify_login_code(request):
         member = JoinRequest.objects.filter(
             email__iexact=email, status__in=("new", "contacted", "approved", "joined")
         ).order_by("-created_at").first()
-        if not login_code or not member or not check_password(code, login_code.code_hash):
+        if not login_code or not check_password(code, login_code.code_hash):
             if login_code:
                 login_code.attempts += 1
                 login_code.save(update_fields=["attempts"])
             return JsonResponse({"ok": False, "message": "That sign-in code is invalid or expired. Request a new code and try again."}, status=400)
+        if not member:
+            if not login_code.full_name:
+                return JsonResponse({"ok": False, "message": "Enter your name and request a new sign-in code."}, status=400)
+            member = JoinRequest.objects.create(
+                full_name=login_code.full_name,
+                email=email,
+                phone="",
+                status="new",
+            )
         login_code.verified_at = now
         login_code.consumed_at = now
         login_code.save(update_fields=["verified_at", "consumed_at"])

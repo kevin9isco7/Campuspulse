@@ -8,9 +8,11 @@
     <img class="app-auth-logo" src="{% static 'img/campus-pulse-user-icon-512.png' %}" alt="Campus Pulse">
     <p class="eyebrow">Your campus family</p>
     <h1>Sign in to Campus Pulse</h1>
-    <p class="muted-copy">Use the email address you gave Campus Pulse. We’ll send you a one-time verification code.</p>
+    <p class="muted-copy">Enter your email and verify it with a one-time code. New users can create an account here.</p>
     <form id="appLoginForm">
       {% csrf_token %}
+      <label class="form-label" for="appLoginName">Your name <span class="muted-copy">(new users)</span></label>
+      <input class="form-control" id="appLoginName" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your full name">
       <label class="form-label" for="appLoginEmail">Email address</label>
       <input class="form-control" id="appLoginEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <div id="appCodeGroup" hidden>
@@ -30,6 +32,7 @@
 <script>
   (function () {
     var form = document.getElementById('appLoginForm');
+    var name = document.getElementById('appLoginName');
     var email = document.getElementById('appLoginEmail');
     var code = document.getElementById('appLoginCode');
     var codeGroup = document.getElementById('appCodeGroup');
@@ -49,7 +52,7 @@
             'Content-Type': 'application/json',
             'X-CSRFToken': form.elements.csrfmiddlewaretoken.value
           },
-          body: JSON.stringify({ email: email.value.trim() })
+          body: JSON.stringify({ name: name.value.trim(), email: email.value.trim() })
         });
         var result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
@@ -75,7 +78,7 @@
           },
           body: JSON.stringify(codeRequested
             ? { email: email.value.trim(), code: code.value.trim() }
-            : { email: email.value.trim() })
+            : { name: name.value.trim(), email: email.value.trim() })
         });
         var result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
