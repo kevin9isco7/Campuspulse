@@ -1573,8 +1573,9 @@ def devotion_schedule_next(request):
 
     try:
         result = generate_daily_devotion(today=target_date, scheduled_for=scheduled_for)
-    except RuntimeError:
-        messages.error(request, "AI could not create the devotion right now. Check the Vercel function logs and try again.")
+    except RuntimeError as exc:
+        logger.exception("Could not generate an AI devotion from the dashboard")
+        messages.error(request, f"AI devotion generation failed: {exc}")
         return redirect("dashboard:section_list", section="devotions")
 
     if result.get("created"):
