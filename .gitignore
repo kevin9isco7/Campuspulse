@@ -9,3 +9,7 @@ staticfiles/
 media/uploads/
 .coverage
 .pytest_cache/
+android/.gradle/
+android/app/build/
+android/signing-key.jks
+*.jks
