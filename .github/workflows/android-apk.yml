@@ -37,6 +37,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Add Firebase Android configuration
+        working-directory: android/app
+        env:
+          FIREBASE_ANDROID_CONFIG: ${{ secrets.FIREBASE_ANDROID_CONFIG }}
+        run: |
+          if [ -n "$FIREBASE_ANDROID_CONFIG" ]; then
+            printf '%s' "$FIREBASE_ANDROID_CONFIG" > google-services.json
+          fi
+
       - name: Check whether release signing is configured
         id: signing
         env:
@@ -81,5 +90,6 @@ jobs:
           body: >-
             Install this APK directly on Android. Campus Pulse loads the live website,
             so published website content changes appear in the app without reinstalling.
+            Push notifications require the Campus Pulse Firebase configuration.
           files: CampusPulse.apk
           make_latest: true

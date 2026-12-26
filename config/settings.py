@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import os
 import shutil
 import tempfile
@@ -205,6 +206,17 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").lower() == "true"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "Campus Pulse <no-reply@campuspulse.org>")
 SERVER_EMAIL = os.getenv("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+
+FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "").strip()
+FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+FCM_VAPID_KEY = os.getenv("FCM_VAPID_KEY", "").strip()
+PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "https://campus-pulse-lac.vercel.app").strip().rstrip("/")
+try:
+    FIREBASE_WEB_CONFIG = json.loads(os.getenv("FIREBASE_WEB_CONFIG", "{}"))
+except json.JSONDecodeError:
+    FIREBASE_WEB_CONFIG = {}
+if not isinstance(FIREBASE_WEB_CONFIG, dict):
+    FIREBASE_WEB_CONFIG = {}
 CRON_SECRET = os.getenv("CRON_SECRET", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-6.3-astra").strip()

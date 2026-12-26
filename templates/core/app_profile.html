@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Your Campus Pulse profile{% endblock %}
 
 {% block content %}
@@ -10,10 +11,16 @@
       <p class="muted-copy">Choose the name Campus Pulse uses to welcome you in the app on this device.</p>
       <form id="appProfileForm">
         <label class="form-label" for="appProfileName">Your name</label>
-        <input class="form-control" id="appProfileName" name="name" autocomplete="name" maxlength="80" required>
+        <input class="form-control" id="appProfileName" name="name" autocomplete="name" maxlength="80" value="{{ app_member.full_name }}" required>
         <button class="btn btn-gold mt-3" type="submit">Save name</button>
         <p class="muted-copy mt-3" id="appProfileStatus" role="status"></p>
       </form>
+      <div class="mt-4">
+        <h2 class="h5">Notifications</h2>
+        <p class="muted-copy">Turn on Campus Pulse alerts for announcements and daily devotions on this device.</p>
+        <button class="btn btn-gold" id="enablePushNotifications" type="button">Enable notifications</button>
+        <p class="muted-copy mt-3" id="pushNotificationStatus" role="status" aria-live="polite"></p>
+      </div>
       <a class="link-row mt-4" href="{% url 'core:join' %}">Join the Campus Pulse family <i class="bi bi-arrow-right"></i></a>
     </article>
   </div>
@@ -21,12 +28,13 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% url 'core:firebase_push_config' %}"></script>
 <script>
   (function () {
     var form = document.getElementById('appProfileForm');
     var input = document.getElementById('appProfileName');
     var status = document.getElementById('appProfileStatus');
-    try { input.value = localStorage.getItem('campusPulseAppName') || ''; } catch (error) { /* Storage may be blocked. */ }
+    try { if (!input.value) input.value = localStorage.getItem('campusPulseAppName') || ''; } catch (error) { /* Storage may be blocked. */ }
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var name = input.value.trim();
@@ -40,4 +48,5 @@
     });
   }());
 </script>
+<script type="module" src="{% static 'js/push-notifications.js' %}"></script>
 {% endblock %}

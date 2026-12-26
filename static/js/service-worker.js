@@ -8,6 +8,36 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(self.clients.claim());
 });
 
+// Firebase displays notification payloads while the app is in the background.
+// The config endpoint only exposes Firebase's public web settings and VAPID key.
+try {
+  importScripts('/app/push/firebase-config.js');
+  var firebaseConfig = self.CAMPUS_PULSE_FIREBASE_CONFIG || {};
+  if (firebaseConfig.messagingSenderId && firebaseConfig.appId) {
+    importScripts('https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js');
+    importScripts('https://www.gstatic.com/firebasejs/13.0.0/firebase-messaging-compat.js');
+    firebase.initializeApp(firebaseConfig);
+    firebase.messaging();
+  }
+} catch (error) {
+  // Keep the website and offline fallback available before Firebase is configured.
+}
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = event.notification.data && event.notification.data.url || '/app/announcements/';
+  if (target.charAt(0) === '/') target = self.location.origin + target;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
+    for (var i = 0; i < clients.length; i++) {
+      if (clients[i].url.indexOf(self.location.origin) === 0 && 'focus' in clients[i]) {
+        clients[i].navigate(target);
+        return clients[i].focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
+});
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   var url = new URL(request.url);

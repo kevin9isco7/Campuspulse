@@ -2,6 +2,8 @@ package org.campuspulse.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -11,6 +13,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -23,7 +26,10 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import org.json.JSONTokener;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +37,9 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final int FILE_PICKER_REQUEST = 1001;
     private static final int MEDIA_PERMISSION_REQUEST = 1002;
-    private static final String SITE_HOST = "campus-pulse-lac.vercel.app";
+    private static final int PUSH_PERMISSION_REQUEST = 1003;
+    public static final String SITE_HOST = "campus-pulse-lac.vercel.app";
+    public static final String ACTION_PUSH_TOKEN_UPDATED = "org.campuspulse.app.PUSH_TOKEN_UPDATED";
     private static final String SITE_URL = "https://" + SITE_HOST + "/app/login/";
     private static final String PREFERENCES = "campus_pulse_app";
     private static final String USER_NAME = "user_name";
@@ -39,12 +47,15 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileUploadCallback;
     private PermissionRequest pendingWebPermission;
+    private static final String PUSH_TOKEN = "push_token";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(0xFF101817);
         getWindow().setNavigationBarColor(0xFF101817);
+
+        createNotificationChannel();
 
         SharedPreferences preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE);
         String savedName = preferences.getString(USER_NAME, "").trim();
@@ -116,6 +127,7 @@ public class MainActivity extends Activity {
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(true);
         webView.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webView.addJavascriptInterface(new PushBridge(), "CampusPulseNative");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
@@ -171,7 +183,68 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
-        webView.loadUrl(SITE_URL);
+        String target = getIntent() == null ? null : getIntent().getDataString();
+        if (getIntent() != null && getIntent().hasExtra("url")) target = getIntent().getStringExtra("url");
+        webView.loadUrl(isTrustedSiteUrl(target) ? target : SITE_URL);
+    }
+
+    private boolean isTrustedSiteUrl(String value) {
+        if (value == null) return false;
+        Uri uri = Uri.parse(value);
+        return "https".equals(uri.getScheme()) && SITE_HOST.equals(uri.getHost());
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager != null) manager.createNotificationChannel(new NotificationChannel(
+                "campus_pulse_updates", "Campus Pulse updates", NotificationManager.IMPORTANCE_DEFAULT));
+    }
+
+    private class PushBridge {
+        @JavascriptInterface
+        public boolean isPushConfigured() {
+            return !FirebaseApp.getApps(MainActivity.this).isEmpty();
+        }
+
+        @JavascriptInterface
+        public String getPushToken() {
+            return getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(PUSH_TOKEN, "");
+        }
+
+        @JavascriptInterface
+        public void requestPushPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, PUSH_PERMISSION_REQUEST);
+                } else {
+                    retrievePushToken();
+                }
+            });
+        }
+    }
+
+    private void retrievePushToken() {
+        if (FirebaseApp.getApps(this).isEmpty()) return;
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token -> {
+            if (token == null || token.isEmpty()) return;
+            getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putString(PUSH_TOKEN, token).apply();
+            if (webView != null) {
+                String quoted = org.json.JSONObject.quote(token);
+                webView.post(() -> webView.evaluateJavascript(
+                        "window.CampusPulsePush && window.CampusPulsePush.registerNativeToken(" + quoted + ");", null));
+            }
+        });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String target = intent == null ? null : intent.getDataString();
+        if (intent != null && intent.hasExtra("url")) target = intent.getStringExtra("url");
+        if (webView != null && isTrustedSiteUrl(target)) webView.loadUrl(target);
     }
 
     private void openExternal(Uri uri) {
@@ -211,6 +284,9 @@ public class MainActivity extends Activity {
             if (granted) pendingWebPermission.grant(pendingWebPermission.getResources());
             else pendingWebPermission.deny();
             pendingWebPermission = null;
+        } else if (requestCode == PUSH_PERMISSION_REQUEST && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            retrievePushToken();
         }
     }
 

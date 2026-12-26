@@ -21,6 +21,7 @@ from django.views.decorators.http import require_http_methods
 
 from alumni.models import AlumniProfile
 from communications.models import Announcement, ContactMessage
+from communications.push import send_push_to_all_members, send_push_to_members
 from core.birthday_delivery import birthday_gift_message
 from core.birthday_emails import send_birthday_email
 from core.models import BirthdayCelebrant, BirthdayGift, ContentBlock, GameScore, MerchandiseItem, MerchandiseOrder, PulseItem, SiteSetting
@@ -123,7 +124,7 @@ SECTIONS = {
         "title": "Announcements & Notifications",
         "model": Announcement,
         "fields": ["title", "message", "audience", "recipient"],
-        "list_fields": ["audience", "recipient", "is_published", "recipient_count", "email_sent_count", "email_failed_count", "published_at"],
+        "list_fields": ["audience", "recipient", "is_published", "recipient_count", "email_sent_count", "email_failed_count", "push_sent_count", "push_failed_count", "published_at"],
         "ordering": ["-created_at"],
     },
     "sent-whatsapp": {
@@ -1000,6 +1001,36 @@ def dashboard_form(config):
     return modelform_factory(config["model"], fields="__all__", exclude=exclude or None)
 
 
+def notify_new_public_content(section, obj, previous_status=None):
+    """Alert opted-in members when an event or public live meeting is published."""
+    if section == "devotions":
+        if obj.status != "published" or previous_status == "published":
+            return
+        title = f"Morning devotion: {obj.title}"
+        body = obj.scripture_reference
+        path = reverse("core:devotional_detail", kwargs={"slug": obj.slug})
+    elif section == "events":
+        publishable = {"upcoming", "registration_open", "ongoing"}
+        if obj.status not in publishable or previous_status in publishable:
+            return
+        title = f"New Campus Pulse event: {obj.title}"
+        body = f"{obj.date:%a, %d %b} · {obj.start_time:%H:%M} · {obj.venue}"
+        path = reverse("events:detail", kwargs={"slug": obj.slug})
+    elif section == "live-meetings":
+        publishable = {"scheduled", "waiting", "live"}
+        if obj.status not in publishable or obj.visibility not in {"public", "members"}:
+            return
+        if previous_status in publishable and previous_status == obj.status:
+            return
+        label = "Live now" if obj.status == "live" else "Upcoming live meeting"
+        title = f"{label}: {obj.title}"
+        body = obj.short_description or "Open Campus Pulse to see the meeting details."
+        path = reverse("pulse_live:room", kwargs={"slug": obj.slug})
+    else:
+        return
+    send_push_to_all_members(title, body, path)
+
+
 def style_form(form):
     """Apply Bootstrap-friendly classes to generated dashboard forms."""
     for field in form.fields.values():
@@ -1410,6 +1441,7 @@ def announcement_publish(request, pk):
             messages.error(request, "Choose a registered person with an email address before publishing.")
             return redirect("dashboard:section_edit", section="announcements", pk=announcement.pk)
         recipients = [(member.email.strip(), member.full_name or "Campus Pulse family")]
+        push_member_ids = [member.pk]
     else:
         members = JoinRequest.objects.filter(
             status__in=("new", "contacted", "approved", "joined"),
@@ -1419,6 +1451,7 @@ def announcement_publish(request, pk):
             address = member.email.strip()
             distinct_recipients.setdefault(address.lower(), (address, member.full_name or "Campus Pulse family"))
         recipients = list(distinct_recipients.values())
+        push_member_ids = list(members.values_list("pk", flat=True))
 
     now = timezone.now()
     sent_count = 0
@@ -1459,13 +1492,24 @@ def announcement_publish(request, pk):
     else:
         failed_count = len(recipients)
 
+    app_link = request.build_absolute_uri(reverse("core:app_announcements"))
+    push_configured, push_sent_count, push_failed_count = send_push_to_members(
+        push_member_ids,
+        announcement.title,
+        announcement.message.strip(),
+        app_link,
+    )
+
     announcement.is_published = True
     announcement.published_at = now
     announcement.recipient_count = len(recipients)
     announcement.email_sent_count = sent_count
     announcement.email_failed_count = failed_count
+    announcement.push_sent_count = push_sent_count
+    announcement.push_failed_count = push_failed_count
     announcement.save(update_fields=[
-        "is_published", "published_at", "recipient_count", "email_sent_count", "email_failed_count", "updated_at",
+        "is_published", "published_at", "recipient_count", "email_sent_count", "email_failed_count",
+        "push_sent_count", "push_failed_count", "updated_at",
     ])
 
     if not email_ready:
@@ -1474,6 +1518,14 @@ def announcement_publish(request, pk):
         messages.warning(request, f"Announcement published in the app. Email sent to {sent_count}; {failed_count} failed.")
     else:
         messages.success(request, f"Announcement published and sent to {sent_count} registered email address(es).")
+    if not push_configured:
+        messages.warning(request, "Push delivery is not configured yet. Add the Firebase settings to Vercel to send device alerts.")
+    elif push_failed_count:
+        messages.warning(request, f"Push sent to {push_sent_count} device(s); {push_failed_count} failed. Check Firebase and device registration.")
+    elif not push_sent_count:
+        messages.info(request, "No opted-in devices are registered for push alerts yet.")
+    else:
+        messages.success(request, f"Push alert sent to {push_sent_count} device(s).")
     return redirect("dashboard:section_list", section="announcements")
 
 
@@ -1800,6 +1852,7 @@ def section_create(request, section):
                 obj.slug = slugify(getattr(obj, "title", str(obj)))[:50]
             obj.save()
             form.save_m2m()
+            notify_new_public_content(section, obj)
         except DatabaseError:
             messages.error(request, "This record could not be saved because the database is not ready for this section. Please refresh and try again.")
             return render(
@@ -1824,6 +1877,7 @@ def section_edit(request, section, pk):
         return render(request, "errors/403.html", status=403)
     config = section_config(section)
     obj = get_object_or_404(config["model"], pk=pk)
+    previous_status = getattr(obj, "status", None)
     Form = dashboard_form(config)
     form = style_form(Form(request.POST or None, request.FILES or None, instance=obj))
     if form.is_valid():
@@ -1835,6 +1889,7 @@ def section_edit(request, section, pk):
                 edited.slug = slugify(getattr(edited, "title", str(edited)))[:50]
             edited.save()
             form.save_m2m()
+            notify_new_public_content(section, edited, previous_status)
         except DatabaseError:
             messages.error(request, "This record could not be saved because the database is not ready for this section. Please refresh and try again.")
             return render(

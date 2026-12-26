@@ -41,6 +41,8 @@ class Announcement(TimeStampedModel):
     recipient_count = models.PositiveIntegerField(default=0)
     email_sent_count = models.PositiveIntegerField(default=0)
     email_failed_count = models.PositiveIntegerField(default=0)
+    push_sent_count = models.PositiveIntegerField(default=0)
+    push_failed_count = models.PositiveIntegerField(default=0)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -54,3 +56,24 @@ class Announcement(TimeStampedModel):
 
     def __str__(self):
         return self.title
+
+
+class PushDevice(models.Model):
+    PLATFORM_CHOICES = [
+        ("android", "Android app"),
+        ("web", "Web app"),
+    ]
+
+    member = models.ForeignKey(JoinRequest, on_delete=models.CASCADE, related_name="push_devices")
+    token = models.CharField(max_length=2048, unique=True)
+    platform = models.CharField(max_length=16, choices=PLATFORM_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    last_seen_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-last_seen_at"]
+        indexes = [models.Index(fields=["member", "platform"], name="comm_push_member_platform_idx")]
+
+    def __str__(self):
+        return f"{self.member.full_name} ({self.get_platform_display()})"

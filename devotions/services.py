@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from core.models import SiteSetting
+from communications.push import send_push_to_all_members
 from dashboard.models import EmailLog
 from .models import Devotional
 
@@ -25,6 +26,11 @@ def publish_due_devotions():
         devotional.status = "published"
         devotional.publication_date = timezone.localtime(devotional.scheduled_for).date()
         devotional.save(update_fields=["status", "publication_date", "updated_at"])
+        send_push_to_all_members(
+            f"Morning devotion: {devotional.title}",
+            devotional.scripture_reference,
+            devotional.get_absolute_url(),
+        )
     return {"published": len(due_devotions)}
 def _response_text(response_data):
     parts = []
@@ -115,6 +121,11 @@ Write for university students in a Christian Union community. Keep it biblically
         category=theme[:80],
         status="published",
         featured=True,
+    )
+    send_push_to_all_members(
+        f"Morning devotion: {devotional.title}",
+        devotional.scripture_reference,
+        devotional.get_absolute_url(),
     )
     return {"created": True, "devotion_id": devotional.pk, "title": devotional.title}
 

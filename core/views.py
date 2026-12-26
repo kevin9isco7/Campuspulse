@@ -8,7 +8,7 @@ from django.db.models import F, Q
 from django.contrib import messages
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.mail import send_mail
-from django.http import FileResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -18,7 +18,7 @@ from django.utils.text import slugify
 
 from alumni.forms import AlumniNetworkForm
 from alumni.models import AlumniProfile
-from communications.models import Announcement
+from communications.models import Announcement, PushDevice
 from devotions.forms import DevotionalCommentForm
 from devotions.models import Devotional, DevotionalComment, DevotionalReaction
 from devotions.services import generate_daily_devotion, publish_due_devotions, send_daily_devotion_emails
@@ -395,8 +395,15 @@ def app_download(request):
     return render(request, "core/app_download.html")
 
 
+@ensure_csrf_cookie
 def app_profile(request):
-    return render(request, "core/app_profile.html")
+    member_id = request.session.get("campus_pulse_member_id")
+    member = JoinRequest.objects.filter(
+        pk=member_id, status__in=("new", "contacted", "approved", "joined")
+    ).first() if member_id else None
+    if not member:
+        return redirect("core:app_login")
+    return render(request, "core/app_profile.html", {"app_member": member})
 
 
 def app_announcements(request):
@@ -410,6 +417,50 @@ def app_announcements(request):
         Q(audience="all") | Q(audience="individual", recipient_id=member.pk)
     )
     return render(request, "core/app_announcements.html", {"announcements": announcements})
+
+
+@require_GET
+def firebase_push_config(request):
+    public_keys = ("apiKey", "authDomain", "projectId", "messagingSenderId", "appId", "measurementId")
+    config = {
+        key: str(django_settings.FIREBASE_WEB_CONFIG.get(key, ""))
+        for key in public_keys
+        if django_settings.FIREBASE_WEB_CONFIG.get(key)
+    }
+    vapid_key = django_settings.FCM_VAPID_KEY
+    response = HttpResponse(
+        "self.CAMPUS_PULSE_FIREBASE_CONFIG = " + json.dumps(config) + ";\n"
+        + "self.CAMPUS_PULSE_FCM_VAPID_KEY = " + json.dumps(vapid_key) + ";\n",
+        content_type="application/javascript; charset=utf-8",
+    )
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@require_POST
+def app_register_push_device(request):
+    member_id = request.session.get("campus_pulse_member_id")
+    member = JoinRequest.objects.filter(
+        pk=member_id, status__in=("new", "contacted", "approved", "joined")
+    ).first() if member_id else None
+    if not member:
+        return JsonResponse({"ok": False, "message": "Sign in before turning on notifications."}, status=401)
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({"ok": False, "message": "The notification registration was invalid."}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({"ok": False, "message": "The notification registration was invalid."}, status=400)
+
+    token = str(payload.get("token", "")).strip()
+    platform = str(payload.get("platform", "web")).strip().lower()
+    if not token or len(token) > 2048 or platform not in {"android", "web"}:
+        return JsonResponse({"ok": False, "message": "The notification registration was invalid."}, status=400)
+    PushDevice.objects.update_or_create(
+        token=token,
+        defaults={"member": member, "platform": platform},
+    )
+    return JsonResponse({"ok": True, "message": "Notifications are enabled on this device."})
 
 
 @ensure_csrf_cookie
