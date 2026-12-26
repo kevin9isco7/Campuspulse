@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Your Campus Pulse profile{% endblock %}
+
+{% block content %}
+<section class="section-pad app-download-page">
+  <div class="container">
+    <article class="content-panel app-profile-card">
+      <p class="eyebrow">Your account</p>
+      <h1 class="section-title">You</h1>
+      <p class="muted-copy">Choose the name Campus Pulse uses to welcome you in the app on this device.</p>
+      <form id="appProfileForm">
+        <label class="form-label" for="appProfileName">Your name</label>
+        <input class="form-control" id="appProfileName" name="name" autocomplete="name" maxlength="80" required>
+        <button class="btn btn-gold mt-3" type="submit">Save name</button>
+        <p class="muted-copy mt-3" id="appProfileStatus" role="status"></p>
+      </form>
+      <a class="link-row mt-4" href="{% url 'core:join' %}">Join the Campus Pulse family <i class="bi bi-arrow-right"></i></a>
+    </article>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    var form = document.getElementById('appProfileForm');
+    var input = document.getElementById('appProfileName');
+    var status = document.getElementById('appProfileStatus');
+    try { input.value = localStorage.getItem('campusPulseAppName') || ''; } catch (error) { /* Storage may be blocked. */ }
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var name = input.value.trim();
+      if (!name) return;
+      try {
+        localStorage.setItem('campusPulseAppName', name);
+        status.textContent = 'Name saved on this device.';
+      } catch (error) {
+        status.textContent = 'Could not save your name on this device.';
+      }
+    });
+  }());
+</script>
+{% endblock %}

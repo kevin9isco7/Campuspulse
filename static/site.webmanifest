@@ -3,7 +3,7 @@
   "name": "Campus Pulse",
   "short_name": "Campus Pulse",
   "description": "Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.",
-  "start_url": "/",
+  "start_url": "/app/login/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

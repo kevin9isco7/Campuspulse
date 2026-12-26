@@ -1,4 +1,5 @@
 (function () {
+  if (window.location.pathname === '/app/login/') return;
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if (!standalone) return;
 
