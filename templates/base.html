@@ -8,10 +8,16 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    (function () {
+      var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (standalone) document.documentElement.classList.add('standalone-app');
+    }());
+  </script>
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="icon" href="{% static 'img/campus-pulse-user-icon-192.png' %}" type="image/png">
   <link rel="apple-touch-icon" href="{% static 'img/campus-pulse-user-icon-192.png' %}">
-  <link href="{% static 'css/app-welcome.css' %}" rel="stylesheet">
+  <link href="{% static 'css/app-welcome.css' %}?v=20261227app-nav" rel="stylesheet">
   <title>{% block title %}Campus Pulse Ministry{% endblock %}</title>
   <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.{% endblock %}">
   <meta property="og:title" content="Campus Pulse Ministry">
@@ -37,7 +43,8 @@
         <i class="bi bi-list"></i>
       </button>
       <div class="collapse navbar-collapse justify-content-end">
-        {% include "partials/nav_links.html" %}
+        <div class="website-nav-links">{% include "partials/nav_links.html" %}</div>
+        <div class="app-nav-links">{% include "partials/app_nav_links.html" %}</div>
         <button class="btn btn-outline-light ms-xl-2" type="button" data-install-pwa hidden>Install app</button>
         <a class="btn btn-gold ms-xl-3" href="{% url 'core:join' %}">Join the Family</a>
       </div>
@@ -53,7 +60,8 @@
       <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body">
-      {% include "partials/nav_links.html" %}
+      <div class="website-nav-links">{% include "partials/nav_links.html" %}</div>
+      <div class="app-nav-links">{% include "partials/app_nav_links.html" %}</div>
       <button class="btn btn-outline-light w-100 mt-3" type="button" data-install-pwa hidden>Install Campus Pulse app</button>
       <a class="btn btn-gold w-100 mt-4" href="{% url 'core:join' %}">Join the Family</a>
     </div>

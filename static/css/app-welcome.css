@@ -126,9 +126,30 @@
   display: none;
 }
 
+.website-nav-links {
+  display: contents;
+}
+
+.app-nav-links {
+  display: none;
+}
+
+.standalone-app .website-nav-links {
+  display: none;
+}
+
+.standalone-app .app-nav-links {
+  display: contents;
+}
+
 .app-home-devotion {
+  display: none;
   padding: 20px 0 32px;
   background: #101817;
+}
+
+.standalone-app .app-home-devotion {
+  display: block;
 }
 
 .app-home-devotion-card {
@@ -271,11 +292,11 @@ body.app-auth-page #main {
     padding: 22px;
   }
 
-  body {
+  .standalone-app body {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
-  .app-bottom-nav {
+  .standalone-app .app-bottom-nav {
     position: fixed;
     right: 0;
     bottom: 0;
@@ -314,7 +335,7 @@ body.app-auth-page #main {
     background: rgba(223, 189, 112, .12);
   }
 
-  .app-home-devotion {
+  .standalone-app .app-home-devotion {
     padding: 14px 0 22px;
   }
 
