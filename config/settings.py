@@ -12,6 +12,11 @@ load_dotenv(BASE_DIR / ".env.local", override=True)
 
 IS_VERCEL = os.getenv("VERCEL") == "1"
 
+# Canonical public origin used by sitemap/robots and page metadata. Vercel
+# deployments may not have this optional variable configured, so keep the
+# known production origin as a safe default.
+PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "https://campus-pulse-lac.vercel.app").rstrip("/")
+
 # Set DJANGO_SECRET_KEY in real production. This long fallback is only for
 # demo deployments where Vercel env vars have not been configured yet.
 SECRET_KEY = os.getenv(
