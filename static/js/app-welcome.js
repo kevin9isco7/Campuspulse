@@ -21,7 +21,7 @@
   card.className = 'app-welcome-card';
   var logo = document.createElement('img');
   logo.className = 'app-welcome-logo';
-  logo.src = '/static/img/campus-pulse-user-icon-512.png';
+  logo.src = '/static/img/campus-pulse-logo-transparent-512.png';
   logo.alt = 'Campus Pulse';
   var title = document.createElement('h1');
   title.id = 'appWelcomeTitle';
