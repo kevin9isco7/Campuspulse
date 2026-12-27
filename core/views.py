@@ -549,10 +549,8 @@ def app_request_login_code(request):
     member_name = member.full_name if member else full_name
     generic_response = {
         "ok": True,
-        "message": "If this email is registered with Campus Pulse, a sign-in code will arrive shortly.",
+        "message": "A verification code will arrive shortly if this email can be used for Campus Pulse sign-in.",
     }
-    if not member:
-        return JsonResponse(generic_response)
 
     now = timezone.now()
     MemberLoginCode.objects.filter(expires_at__lt=now - timedelta(days=1)).delete()
