@@ -94,12 +94,16 @@ def finish_room(room):
         )
 
 
+LUDO_STARTS = (0, 13, 26, 39)
+LUDO_HOME = 58
+
+
 def available_ludo_moves(pieces, die):
     if die is None:
         return []
     return [
         index for index, position in enumerate(pieces)
-        if (position == -1 and die == 6) or (0 <= position < 28)
+        if (position == -1 and die == 6) or (0 <= position < LUDO_HOME and position + die <= LUDO_HOME)
     ]
 
 
@@ -156,8 +160,8 @@ def apply_room_action(room, side, payload):
             if not state["legal_moves"]:
                 state["die"] = None
                 state.pop("legal_moves", None)
-                state["turn"] = 1 - side
                 state["moves"] += 1
+                state["turn"] = side if die == 6 else 1 - side
             else:
                 state["last_roll"] = die
         elif action == "move":
@@ -171,21 +175,29 @@ def apply_room_action(room, side, payload):
                 return "That piece cannot move with this roll."
             die = state["die"]
             position = state["pieces"][side][piece_index]
-            destination = 0 if position == -1 else (28 if position + die >= 28 else position + die)
+            destination = 0 if position == -1 else position + die
             state["pieces"][side][piece_index] = destination
-            if destination < 28 and destination not in {0, 7, 14, 21}:
-                state["pieces"][1 - side] = [
-                    -1 if rival == destination else rival for rival in state["pieces"][1 - side]
-                ]
-            state["scores"][side] = sum(150 if piece == 28 else max(piece, 0) * 3 for piece in state["pieces"][side])
+            if destination < 52:
+                global_square = (LUDO_STARTS[side] + destination) % 52
+            else:
+                global_square = None
+            safe_squares = {0, 8, 13, 21, 26, 34, 39, 47}
+            if global_square is not None and global_square not in safe_squares:
+                rivals = state["pieces"][1 - side]
+                for rival_index, rival in enumerate(rivals):
+                    if rival < 52 and (LUDO_STARTS[1 - side] + rival) % 52 == global_square:
+                        rivals[rival_index] = -1
+                        state["captured"] = True
+            state["scores"][side] = sum(150 if piece == LUDO_HOME else max(piece, 0) * 3 for piece in state["pieces"][side])
             state["moves"] += 1
             state["die"] = None
             state.pop("legal_moves", None)
-            if all(piece == 28 for piece in state["pieces"][side]):
+            if all(piece == LUDO_HOME for piece in state["pieces"][side]):
                 state["winner"] = side
                 finish_room(room)
             else:
-                state["turn"] = 1 - side
+                captured = bool(state.pop("captured", False))
+                state["turn"] = side if die == 6 or captured else 1 - side
         else:
             return "Unknown Ludo move."
 

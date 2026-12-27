@@ -303,6 +303,8 @@ if (gameRoot) {
   let ludoPieces = { player: [-1, -1, -1, -1], cpu: [-1, -1, -1, -1] };
   let ludoTurn = 0;
   let ludoMoves = 0;
+  let ludoCurrentSide = 0;
+  let ludoCurrentRoll = null;
   let blockCells = Array(64).fill(false);
   let blockPieces = [];
   let blockSelected = -1;
@@ -321,6 +323,30 @@ if (gameRoot) {
   let verifiedPlayerEmail = '';
   let verifiedPlayerName = '';
   const snakeJumps = { 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92, 27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 };
+  const ludoStarts = [0, 13, 26, 39];
+  const ludoColors = ['red', 'green', 'yellow', 'blue'];
+  const ludoTrack = [
+    ...Array.from({ length: 5 }, (_, i) => [6, i + 1]),
+    ...Array.from({ length: 6 }, (_, i) => [5 - i, 6]),
+    [0, 7], [0, 8],
+    ...Array.from({ length: 5 }, (_, i) => [i + 1, 8]),
+    ...Array.from({ length: 6 }, (_, i) => [6, i + 9]),
+    [7, 14], [8, 14],
+    ...Array.from({ length: 5 }, (_, i) => [8, 13 - i]),
+    ...Array.from({ length: 6 }, (_, i) => [i + 9, 8]),
+    [14, 7], [14, 6],
+    ...Array.from({ length: 5 }, (_, i) => [13 - i, 6]),
+    ...Array.from({ length: 6 }, (_, i) => [8, 5 - i]),
+    [7, 0], [6, 0],
+  ];
+  const ludoHomeLanes = [
+    Array.from({ length: 6 }, (_, i) => [7, i + 1]),
+    Array.from({ length: 6 }, (_, i) => [i + 1, 7]),
+    Array.from({ length: 6 }, (_, i) => [7, 13 - i]),
+    Array.from({ length: 6 }, (_, i) => [13 - i, 7]),
+  ];
+  const ludoBaseStarts = [[0, 0], [0, 9], [9, 9], [9, 0]];
+  const ludoBaseSlots = [[2, 2], [2, 3], [3, 2], [3, 3]];
   const blockShapes = [
     [[0, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0]],
     [[0, 0], [0, 1], [1, 0], [1, 1]],
@@ -480,6 +506,8 @@ if (gameRoot) {
     selectedGame = gameKey;
     const game = games[gameKey];
     gameRoot.classList.toggle('snakes-mode', game.type === 'snakes');
+    gameRoot.classList.toggle('ludo-mode', game.type === 'ludo');
+    gameRoot.classList.toggle('blockblast-mode', game.type === 'blockblast');
     labelEl.textContent = game.label;
     titleEl.textContent = game.title;
     descriptionEl.textContent = game.description;
@@ -541,7 +569,7 @@ if (gameRoot) {
     score = 0;
     streak = 0;
     current = 0;
-    total = roundLimit(game, selectedMode);
+    total = game.type === 'blockblast' ? 9999 : roundLimit(game, selectedMode);
     startedAt = Date.now();
     attemptId = `${selectedGame}-${startedAt}-${Math.random().toString(36).slice(2, 10)}`;
     if (game.type === 'memory') {
@@ -564,6 +592,8 @@ if (gameRoot) {
       ludoPieces = { player: [-1, -1, -1, -1], cpu: [-1, -1, -1, -1] };
       ludoTurn = 0;
       ludoMoves = 0;
+      ludoCurrentSide = 0;
+      ludoCurrentRoll = null;
     } else if (game.type === 'blockblast') {
       blockCells = Array(64).fill(false);
       blockPieces = makeBlockPieces();
@@ -823,13 +853,14 @@ if (gameRoot) {
         if (snakeJumps[number]) {
           const isLadder = snakeJumps[number] > number;
           cell.title = `${isLadder ? 'Ladder' : 'Snake'} on square ${number}, moves to ${snakeJumps[number]}`;
-          cell.insertAdjacentHTML('beforeend', `<small>${isLadder ? '🪜' : '🐍'} ${snakeJumps[number]}</small>`);
+          cell.insertAdjacentHTML('beforeend', `<small>${isLadder ? 'UP' : 'DOWN'} ${snakeJumps[number]}</small>`);
         }
         if (snakesPositions.player === number) cell.insertAdjacentHTML('beforeend', '<b class="race-token player-token">You</b>');
         if (snakesPositions.cpu === number) cell.insertAdjacentHTML('beforeend', '<b class="race-token cpu-token">CPU</b>');
         board.appendChild(cell);
       });
     }
+    appendSnakesOverlay(board);
     answersEl.appendChild(board);
     const guide = document.createElement('p');
     guide.className = 'snakes-guide';
@@ -954,111 +985,266 @@ if (gameRoot) {
     return snakeJumps[next] || next;
   }
 
-  function renderLudoBoard() {
-    categoryEl.textContent = `${selectedMode.label} · Turn ${ludoTurn + 1}`;
-    questionEl.textContent = 'Get all four pieces home.';
-    feedbackEl.textContent = `${selectedMode.note} Roll a six to move a piece out of base.`;
-    clearStage();
-    answersEl.classList.add('ludo-game');
+  function snakesPoint(number) {
+    const row = Math.floor((number - 1) / 10);
+    const offset = (number - 1) % 10;
+    const col = row % 2 === 0 ? offset : 9 - offset;
+    return [(col + .5) * 100, (9 - row + .5) * 100];
+  }
+
+  function appendSnakesOverlay(board) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const overlay = document.createElementNS(svgNS, 'svg');
+    overlay.setAttribute('viewBox', '0 0 1000 1000');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.classList.add('snakes-art');
+    Object.entries(snakeJumps).forEach(([fromText, to]) => {
+      const from = Number(fromText);
+      const [x1, y1] = snakesPoint(from);
+      const [x2, y2] = snakesPoint(to);
+      const ladder = to > from;
+      const group = document.createElementNS(svgNS, 'g');
+      group.classList.add(ladder ? 'ladder-art' : 'snake-art');
+      if (ladder) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / length) * 10;
+        const ny = (dx / length) * 10;
+        [[-1, 1], [1, -1]].forEach(([a, b]) => {
+          const rail = document.createElementNS(svgNS, 'line');
+          rail.setAttribute('x1', String(x1 + nx * a)); rail.setAttribute('y1', String(y1 + ny * a));
+          rail.setAttribute('x2', String(x2 + nx * b)); rail.setAttribute('y2', String(y2 + ny * b));
+          rail.classList.add('ladder-rail'); group.appendChild(rail);
+        });
+        for (let step = 1; step < 7; step += 1) {
+          const t = step / 7;
+          const rung = document.createElementNS(svgNS, 'line');
+          rung.setAttribute('x1', String(x1 + dx * t - nx)); rung.setAttribute('y1', String(y1 + dy * t - ny));
+          rung.setAttribute('x2', String(x1 + dx * t + nx)); rung.setAttribute('y2', String(y1 + dy * t + ny));
+          rung.classList.add('ladder-rung'); group.appendChild(rung);
+        }
+      } else {
+        const curve = document.createElementNS(svgNS, 'path');
+        const bend = ((from + to) % 2 ? 65 : -65);
+        curve.setAttribute('d', `M ${x1} ${y1} C ${x1 + bend} ${y1 - 55}, ${x2 - bend} ${y2 + 55}, ${x2} ${y2}`);
+        curve.classList.add('snake-body'); group.appendChild(curve);
+        const head = document.createElementNS(svgNS, 'circle');
+        head.setAttribute('cx', String(x2)); head.setAttribute('cy', String(y2)); head.setAttribute('r', '17');
+        head.classList.add('snake-head'); group.appendChild(head);
+        [-5, 5].forEach((offset) => {
+          const eye = document.createElementNS(svgNS, 'circle');
+          eye.setAttribute('cx', String(x2 + offset)); eye.setAttribute('cy', String(y2 - 2)); eye.setAttribute('r', '2.3');
+          eye.classList.add('snake-eye'); group.appendChild(eye);
+        });
+      }
+      overlay.appendChild(group);
+    });
+    board.appendChild(overlay);
+  }
+
+  function ludoPosition(side, progress) {
+    if (progress < 52) return ludoTrack[(ludoStarts[side] + progress) % 52];
+    if (progress < 58) return ludoHomeLanes[side][progress - 52];
+    return [7, 7];
+  }
+
+  function ludoSafeSquare(globalPosition) {
+    return [0, 8, 13, 21, 26, 34, 39, 47].includes(globalPosition);
+  }
+
+  function createLudoBoard(piecesBySide, actionSide = -1, legalMoves = [], onPick = null) {
     const board = document.createElement('div');
     board.className = 'ludo-board';
-    for (let position = 0; position < 28; position += 1) {
-      const cell = document.createElement('div');
-      cell.className = `ludo-cell${position % 7 === 0 ? ' safe-cell' : ''}`;
-      cell.innerHTML = `<span>${position + 1}</span>`;
-      ['player', 'cpu'].forEach((side) => {
-        const count = ludoPieces[side].filter((piece) => piece === position).length;
-        if (count) cell.insertAdjacentHTML('beforeend', `<b class="ludo-token ${side === 'player' ? 'player-token' : 'cpu-token'}">${side === 'player' ? 'Y' : 'C'}${count > 1 ? `×${count}` : ''}</b>`);
-      });
-      board.appendChild(cell);
+    board.setAttribute('role', 'group');
+    board.setAttribute('aria-label', 'Ludo board with four home yards, a shared track, and a center finish');
+    const occupied = new Map();
+    piecesBySide.forEach((pieces, side) => pieces.forEach((progress, pieceIndex) => {
+      const coordinate = progress < 0 ? [ludoBaseStarts[side][0] + ludoBaseSlots[pieceIndex][0], ludoBaseStarts[side][1] + ludoBaseSlots[pieceIndex][1]] : ludoPosition(side, progress);
+      const key = `${coordinate[0]}-${coordinate[1]}`;
+      if (!occupied.has(key)) occupied.set(key, []);
+      occupied.get(key).push({ side, pieceIndex, progress });
+    }));
+    const trackLookup = new Map(ludoTrack.map(([row, col], index) => [`${row}-${col}`, index]));
+    const laneLookup = new Map();
+    ludoHomeLanes.forEach((lane, side) => lane.forEach(([row, col], step) => laneLookup.set(`${row}-${col}`, { side, step })));
+    for (let row = 0; row < 15; row += 1) {
+      for (let col = 0; col < 15; col += 1) {
+        const cell = document.createElement('div');
+        cell.className = 'ludo-cell';
+        let baseSide = -1;
+        if (row < 6 && col < 6) baseSide = 0;
+        else if (row < 6 && col > 8) baseSide = 1;
+        else if (row > 8 && col > 8) baseSide = 2;
+        else if (row > 8 && col < 6) baseSide = 3;
+        const coordinateKey = `${row}-${col}`;
+        const trackIndex = trackLookup.get(coordinateKey);
+        const lane = laneLookup.get(coordinateKey);
+        if (baseSide >= 0) cell.classList.add('ludo-home-zone', `ludo-${ludoColors[baseSide]}`);
+        if (trackIndex !== undefined) {
+          cell.classList.add('ludo-track');
+          if (ludoSafeSquare(trackIndex)) cell.classList.add('safe-cell');
+          const startingSide = ludoStarts.indexOf(trackIndex);
+          if (startingSide >= 0) cell.classList.add(`ludo-start-${ludoColors[startingSide]}`);
+        }
+        if (lane) cell.classList.add('ludo-home-lane', `ludo-${ludoColors[lane.side]}`);
+        if (row === 7 && col === 7) cell.classList.add('ludo-finish');
+        if (row === 6 && col >= 6 && col <= 8) cell.classList.add('ludo-center-green');
+        if (row === 7 && col === 6) cell.classList.add('ludo-center-red');
+        if (row === 7 && col === 8) cell.classList.add('ludo-center-yellow');
+        if (row === 8 && col >= 6 && col <= 8) cell.classList.add('ludo-center-blue');
+        if (baseSide >= 0 && ludoBaseSlots.some(([dy, dx]) => row === ludoBaseStarts[baseSide][0] + dy && col === ludoBaseStarts[baseSide][1] + dx)) {
+          cell.classList.add('ludo-yard-slot');
+          const yard = document.createElement('span');
+          yard.className = 'ludo-yard-hole';
+          cell.appendChild(yard);
+        }
+        const occupants = occupied.get(coordinateKey) || [];
+        occupants.forEach(({ side, pieceIndex, progress }) => {
+          const token = document.createElement('button');
+          token.type = 'button';
+          token.className = `ludo-token ludo-${ludoColors[side]}${progress === 58 ? ' home-token' : ''}`;
+          token.textContent = progress === 58 ? '★' : String(pieceIndex + 1);
+          token.setAttribute('aria-label', `${ludoColors[side]} piece ${pieceIndex + 1}${progress === 58 ? ', home' : ''}`);
+          const canMove = side === actionSide && legalMoves.includes(pieceIndex);
+          token.disabled = !canMove;
+          if (canMove) {
+            token.classList.add('move-ready');
+            token.addEventListener('click', (event) => { event.stopPropagation(); onPick?.(pieceIndex); });
+          }
+          cell.appendChild(token);
+        });
+        board.appendChild(cell);
+      }
     }
-    const bases = document.createElement('div');
-    bases.className = 'ludo-bases';
-    ['player', 'cpu'].forEach((side) => {
-      const box = document.createElement('div');
-      box.className = `ludo-base ${side === 'player' ? 'player-base' : 'cpu-base'}`;
-      const label = document.createElement('strong');
-      label.textContent = side === 'player' ? 'Your base' : 'Computer';
-      box.appendChild(label);
-      ludoPieces[side].forEach((position, index) => {
-        if (position !== -1 && position < 28) return;
-        const token = document.createElement('span');
-        token.className = `ludo-token ${side === 'player' ? 'player-token' : 'cpu-token'}${position >= 28 ? ' home-token' : ''}`;
-        token.textContent = position >= 28 ? '✓' : String(index + 1);
-        box.appendChild(token);
-      });
-      bases.appendChild(box);
-    });
-    answersEl.append(board, bases);
+    return board;
+  }
+
+  function localLudoMoves(side, value) {
+    const pieces = side === 0 ? ludoPieces.player : ludoPieces.cpu;
+    return pieces.map((position, index) => ({ position, index }))
+      .filter(({ position }) => (position === -1 && value === 6) || (position >= 0 && position < 58 && position + value <= 58))
+      .map(({ index }) => index);
+  }
+
+  function moveLocalLudoPiece(side, pieceIndex, value) {
+    const moving = side === 0 ? ludoPieces.player : ludoPieces.cpu;
+    const rivals = side === 0 ? ludoPieces.cpu : ludoPieces.player;
+    moving[pieceIndex] = moving[pieceIndex] < 0 ? 0 : moving[pieceIndex] + value;
+    let captured = false;
+    if (moving[pieceIndex] < 52) {
+      const globalSquare = (ludoStarts[side] + moving[pieceIndex]) % 52;
+      if (!ludoSafeSquare(globalSquare)) {
+        rivals.forEach((progress, rivalIndex) => {
+          if (progress >= 0 && progress < 52 && (ludoStarts[1 - side] + progress) % 52 === globalSquare) {
+            rivals[rivalIndex] = -1;
+            captured = true;
+          }
+        });
+      }
+    }
+    return captured;
+  }
+
+  function renderLudoBoard() {
+    const isCpu = ludoCurrentSide === 1;
+    const sidePieces = [ludoPieces.player, ludoPieces.cpu, [-1, -1, -1, -1], [-1, -1, -1, -1]];
+    const legalMoves = isCpu || ludoCurrentRoll === null ? [] : localLudoMoves(0, ludoCurrentRoll);
+    categoryEl.textContent = isCpu ? 'AI turn' : `Your turn · Move ${ludoTurn + 1}`;
+    questionEl.textContent = 'Get all four pieces home. A six brings a piece onto the track and gives you another roll.';
+    feedbackEl.textContent = ludoCurrentRoll === null
+      ? (isCpu ? 'The computer is choosing a piece…' : 'Roll a six to leave the yard. Tap a highlighted piece after rolling.')
+      : `You rolled ${ludoCurrentRoll}. Tap a glowing piece to move it.`;
+    clearStage();
+    answersEl.classList.add('ludo-game');
+    answersEl.appendChild(createLudoBoard(sidePieces, 0, legalMoves, (pieceIndex) => {
+      const value = ludoCurrentRoll;
+      const captured = moveLocalLudoPiece(0, pieceIndex, value);
+      score += value * 10 + (captured ? 100 : 0);
+      ludoMoves += 1;
+      ludoTurn += 1;
+      streak = ludoPieces.player.filter((piece) => piece === 58).length;
+      if (streak === 4) return finishRace('All four pieces reached the center. You win!', true);
+      ludoCurrentRoll = null;
+      current = ludoMoves;
+      ludoCurrentSide = value === 6 || captured ? 0 : 1;
+      renderLudoBoard();
+      updateStats();
+      if (ludoCurrentSide === 1) window.setTimeout(cpuLudoTurn, 500);
+    }));
     const actions = document.createElement('div');
-    actions.className = 'board-actions';
-    const die = document.createElement('strong');
+    actions.className = 'board-actions ludo-controls';
+    const die = document.createElement('div');
     die.className = 'board-die';
-    die.textContent = '🎲';
+    setDieFace(die, ludoCurrentRoll);
+    actions.appendChild(die);
     const roll = document.createElement('button');
     roll.type = 'button';
-    roll.className = 'btn btn-gold';
-    roll.textContent = 'Roll the die';
-    roll.addEventListener('click', () => {
-      if (!active) return;
+    roll.className = 'btn btn-gold ludo-roll-button';
+    roll.textContent = isCpu ? 'AI is rolling…' : ludoCurrentRoll === null ? 'Roll the die' : 'Choose a glowing piece';
+    roll.disabled = isCpu || ludoCurrentRoll !== null;
+    roll.addEventListener('click', async () => {
+      if (!active || ludoCurrentSide !== 0 || ludoCurrentRoll !== null) return;
       roll.disabled = true;
       const value = 1 + Math.floor(Math.random() * 6);
-      die.textContent = String(value);
-      const options = ludoPieces.player.map((position, index) => ({ position, index })).filter(({ position }) => (position === -1 && value === 6) || (position >= 0 && position < 28));
-      if (!options.length) {
-        feedbackEl.textContent = `You rolled ${value}. Roll a six to leave base.`;
+      await animateDie(die, value, 720);
+      ludoCurrentRoll = value;
+      const moves = localLudoMoves(0, value);
+      if (!moves.length) {
         ludoTurn += 1;
-        current = Math.min(ludoTurn, total);
-        updateStats();
-        return window.setTimeout(cpuLudoTurn, 550);
+        ludoMoves += 1;
+        current = ludoMoves;
+        ludoCurrentRoll = null;
+        ludoCurrentSide = value === 6 ? 0 : 1;
+        feedbackEl.textContent = `You rolled ${value}, but no piece can move. ${value === 6 ? 'Roll again.' : 'The AI takes its turn.'}`;
+        renderLudoBoard();
+        if (ludoCurrentSide === 1) window.setTimeout(cpuLudoTurn, 500);
+        return;
       }
-      feedbackEl.textContent = `You rolled ${value}. Choose a piece to move.`;
-      options.forEach(({ position, index }) => {
-        const move = document.createElement('button');
-        move.type = 'button';
-        move.className = 'ludo-move';
-        move.textContent = `Move piece ${index + 1}${position === -1 ? ' out' : ''}`;
-        move.addEventListener('click', () => {
-          ludoPieces.player[index] = position === -1 ? 0 : (position + value >= 28 ? 28 : position + value);
-          if (ludoPieces.player[index] < 28 && ![0, 7, 14, 21].includes(ludoPieces.player[index])) {
-            ludoPieces.cpu = ludoPieces.cpu.map((cpuPos) => cpuPos === ludoPieces.player[index] ? -1 : cpuPos);
-          }
-          score += value * 10;
-          ludoMoves += 1;
-          streak = ludoPieces.player.filter((piece) => piece >= 28).length;
-          if (streak === 4) score += 500;
-          ludoTurn += 1;
-          current = Math.min(ludoMoves, total);
-          if (streak === 4) return finishRace('All four pieces made it home. You win!', true);
-          window.setTimeout(cpuLudoTurn, 350);
-          renderLudoBoard();
-        });
-        actions.appendChild(move);
-      });
-      actions.prepend(die);
+      renderLudoBoard();
+      updateStats();
     });
-    actions.appendChild(die);
     actions.appendChild(roll);
     answersEl.appendChild(actions);
     updateStats();
   }
 
   function cpuLudoTurn() {
-    if (!active) return;
+    if (!active || ludoCurrentSide !== 1) return;
+    const die = answersEl.querySelector('.board-die');
     const value = 1 + Math.floor(Math.random() * 6);
-    const options = ludoPieces.cpu.map((position, index) => ({ position, index })).filter(({ position }) => (position === -1 && value === 6) || (position >= 0 && position < 28));
-    if (options.length) {
-      const { position, index } = options[Math.floor(Math.random() * options.length)];
-      ludoPieces.cpu[index] = position === -1 ? 0 : (position + value >= 28 ? 28 : position + value);
-      if (ludoPieces.cpu[index] < 28 && ![0, 7, 14, 21].includes(ludoPieces.cpu[index])) {
-        ludoPieces.player = ludoPieces.player.map((playerPos) => playerPos === ludoPieces.cpu[index] ? -1 : playerPos);
+    animateDie(die, value, 680).then(() => {
+      if (!active || ludoCurrentSide !== 1) return;
+      ludoCurrentRoll = value;
+      const moves = localLudoMoves(1, value);
+      if (!moves.length) {
+        ludoCurrentRoll = null;
+        ludoTurn += 1;
+        ludoMoves += 1;
+        current = ludoMoves;
+        ludoCurrentSide = value === 6 ? 1 : 0;
+        renderLudoBoard();
+        if (ludoCurrentSide === 1) window.setTimeout(cpuLudoTurn, 350);
+        return;
       }
-      if (ludoPieces.cpu.every((piece) => piece >= 28)) return finishRace(`The computer got every piece home first.`);
-    }
-    ludoTurn += 1;
-    current = Math.min(ludoMoves, total);
-    renderLudoBoard();
-    updateStats();
+      const pieceIndex = moves.sort((a, b) => {
+        const aPos = ludoPieces.cpu[a]; const bPos = ludoPieces.cpu[b];
+        const aCapture = aPos >= 0 && aPos + value < 52 && ludoPieces.player.some((p) => p >= 0 && p < 52 && (ludoStarts[0] + p) % 52 === (ludoStarts[1] + aPos + value) % 52) ? 1 : 0;
+        const bCapture = bPos >= 0 && bPos + value < 52 && ludoPieces.player.some((p) => p >= 0 && p < 52 && (ludoStarts[0] + p) % 52 === (ludoStarts[1] + bPos + value) % 52) ? 1 : 0;
+        return bCapture - aCapture || bPos - aPos;
+      })[0];
+      const captured = moveLocalLudoPiece(1, pieceIndex, value);
+      score += 0;
+      ludoMoves += 1;
+      ludoTurn += 1;
+      current = ludoMoves;
+      ludoCurrentRoll = null;
+      if (ludoPieces.cpu.every((piece) => piece === 58)) return finishRace('The computer got every piece home first.');
+      ludoCurrentSide = value === 6 || captured ? 1 : 0;
+      renderLudoBoard();
+      updateStats();
+      if (ludoCurrentSide === 1) window.setTimeout(cpuLudoTurn, 450);
+    });
   }
 
   function makeBlockPieces() {
@@ -1149,7 +1335,6 @@ if (gameRoot) {
     current += 1;
     streak = cleared.size ? streak + 1 : 0;
     if (blockPieces.every((candidate) => !candidate)) blockPieces = makeBlockPieces();
-    if (current >= total) return endRound('completed');
     renderBlockBlast();
     feedbackEl.textContent = cleared.size ? `Great clear! ${fullRows.length + fullCols.length} line${fullRows.length + fullCols.length === 1 ? '' : 's'} removed.` : 'Shape placed. Keep building.';
     updateStats();
@@ -1354,6 +1539,7 @@ if (gameRoot) {
         board.appendChild(cell);
       });
     }
+    appendSnakesOverlay(board);
     return board;
   }
 
@@ -1427,61 +1613,31 @@ if (gameRoot) {
     questionEl.textContent = 'Race four pieces home. Safe squares protect your pieces.';
     feedbackEl.textContent = state.die !== null && myTurn ? `You rolled ${state.die}. Choose a highlighted piece.` : 'Roll a six to leave base; landing on a rival sends them home.';
     score = state.scores[side];
-    streak = state.pieces[side].filter((piece) => piece === 28).length;
+    streak = state.pieces[side].filter((piece) => piece === 58).length;
     current = state.moves;
     total = 24;
     clearStage();
     answersEl.classList.add('ludo-game');
-    const board = document.createElement('div');
-    board.className = 'ludo-board';
-    for (let position = 0; position < 28; position += 1) {
-      const cell = document.createElement('div');
-      cell.className = `ludo-cell${position % 7 === 0 ? ' safe-cell' : ''}`;
-      cell.innerHTML = `<span>${position + 1}</span>`;
-      state.pieces.forEach((pieces, playerSide) => {
-        const count = pieces.filter((piece) => piece === position).length;
-        if (count) cell.insertAdjacentHTML('beforeend', `<b class="ludo-token ${playerSide === side ? 'player-token' : 'cpu-token'}">${playerSide === side ? 'You' : 'Rival'}${count > 1 ? `×${count}` : ''}</b>`);
-      });
-      board.appendChild(cell);
-    }
-    const bases = document.createElement('div');
-    bases.className = 'ludo-bases';
-    state.pieces.forEach((pieces, playerSide) => {
-      const box = document.createElement('div');
-      box.className = `ludo-base ${playerSide === side ? 'player-base' : 'cpu-base'}`;
-      const label = document.createElement('strong');
-      label.textContent = playerSide === side ? 'Your base' : `${data.opponent} base`;
-      box.appendChild(label);
-      pieces.forEach((position) => {
-        if (position !== -1 && position !== 28) return;
-        const token = document.createElement('span');
-        token.className = `ludo-token ${playerSide === side ? 'player-token' : 'cpu-token'}${position === 28 ? ' home-token' : ''}`;
-        token.textContent = position === 28 ? '✓' : '•';
-        box.appendChild(token);
-      });
-      bases.appendChild(box);
-    });
-    answersEl.append(board, bases);
+    const piecesBySide = [...state.pieces, [-1, -1, -1, -1], [-1, -1, -1, -1]];
+    const legalMoves = myTurn && state.die !== null ? (state.legal_moves || []) : [];
+    answersEl.appendChild(createLudoBoard(piecesBySide, myTurn ? side : -1, legalMoves, (pieceIndex) => sendOnlineAction({ action: 'move', piece: pieceIndex })));
     const actions = document.createElement('div');
-    actions.className = 'board-actions';
+    actions.className = 'board-actions ludo-controls';
+    const die = document.createElement('div');
+    die.className = 'board-die';
+    setDieFace(die, state.die);
+    actions.appendChild(die);
     if (myTurn && state.die === null) {
       const roll = document.createElement('button');
       roll.type = 'button';
-      roll.className = 'btn btn-gold';
+      roll.className = 'btn btn-gold ludo-roll-button';
       roll.textContent = 'Roll the die';
       roll.addEventListener('click', () => sendOnlineAction({ action: 'roll' }));
       actions.appendChild(roll);
     } else if (myTurn && state.die !== null) {
-      state.legal_moves.forEach((pieceIndex) => {
-        const move = document.createElement('button');
-        move.type = 'button';
-        move.className = 'ludo-move';
-        move.textContent = `Move piece ${pieceIndex + 1}`;
-        move.addEventListener('click', () => sendOnlineAction({ action: 'move', piece: pieceIndex }));
-        actions.appendChild(move);
-      });
+      actions.insertAdjacentHTML('beforeend', '<strong class="ludo-turn-prompt">Tap a glowing token to move it</strong>');
     } else {
-      actions.textContent = 'Waiting for your opponent’s turn.';
+      actions.insertAdjacentHTML('beforeend', '<strong class="ludo-turn-prompt">Waiting for your opponent’s turn</strong>');
     }
     answersEl.appendChild(actions);
     updateStats();
