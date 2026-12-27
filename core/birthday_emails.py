@@ -3,6 +3,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 
 from dashboard.models import EmailLog
+from members.models import JoinRequest
 
 from .models import BirthdayCelebrant, SiteSetting
 
@@ -19,9 +20,10 @@ def birthday_email_preview(celebrant):
             f"{site_settings.whatsapp_group_url}"
         )
 
+    celebration_note = getattr(celebrant, "celebration_note", "")
     personal_note = (
-        f"\n\nA note from the family:\n{celebrant.celebration_note}"
-        if celebrant.celebration_note
+        f"\n\nA note from the family:\n{celebration_note}"
+        if celebration_note
         else ""
     )
     subject = f"Happy Birthday, {first_name}! Campus Pulse celebrates you"
@@ -135,8 +137,14 @@ def send_birthday_emails_for_today(today=None):
         .exclude(email="")
         .exclude(last_birthday_email_year=today.year)
     )
+    member_emails = set(celebrants.values_list("email", flat=True))
+    members = JoinRequest.objects.filter(
+        status__in=("new", "contacted", "approved", "joined"),
+        birth_date__month=today.month,
+        birth_date__day=today.day,
+    ).exclude(email="").exclude(last_birthday_email_year=today.year).exclude(email__in=member_emails)
 
-    for celebrant in celebrants:
+    for celebrant in list(celebrants) + list(members):
         send_result = send_birthday_email(celebrant, today=today)
         if send_result["status"] == "sent":
             result["sent"] += 1
@@ -150,4 +158,10 @@ def send_birthday_emails_for_today(today=None):
         birth_date__month=today.month,
         birth_date__day=today.day,
     ).filter(last_birthday_email_year=today.year).count()
+    result["skipped"] += JoinRequest.objects.filter(
+        status__in=("new", "contacted", "approved", "joined"),
+        birth_date__month=today.month,
+        birth_date__day=today.day,
+        last_birthday_email_year=today.year,
+    ).count()
     return result

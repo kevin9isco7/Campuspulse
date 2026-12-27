@@ -423,7 +423,7 @@ SECTIONS = {
     "members": {
         "title": "Members",
         "model": JoinRequest,
-        "list_fields": ["full_name", "email", "phone", "ministry_interests", "status"],
+        "list_fields": ["full_name", "email", "birth_date", "phone", "ministry_interests", "status"],
     },
     "contact-messages": {
         "title": "Contact Messages",

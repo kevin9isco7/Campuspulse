@@ -13,6 +13,7 @@ class JoinRequest(TimeStampedModel):
         ("inactive", "Inactive"),
     ]
     full_name = models.CharField(max_length=120)
+    birth_date = models.DateField(null=True, blank=True, help_text="Member's date of birth for private birthday tracking.")
     gender = models.CharField(max_length=40, blank=True)
     email = models.EmailField()
     phone = models.CharField(max_length=40)
@@ -24,6 +25,7 @@ class JoinRequest(TimeStampedModel):
     message = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new")
     confirmation_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
+    last_birthday_email_year = models.PositiveIntegerField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -35,6 +37,7 @@ class JoinRequest(TimeStampedModel):
 class MemberLoginCode(models.Model):
     email = models.EmailField(db_index=True)
     full_name = models.CharField(max_length=120, blank=True, default="")
+    birth_date = models.DateField(null=True, blank=True)
     code_hash = models.CharField(max_length=256)
     expires_at = models.DateTimeField(db_index=True)
     attempts = models.PositiveSmallIntegerField(default=0)

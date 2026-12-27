@@ -15,6 +15,11 @@
       <input class="form-control" id="appLoginName" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your full name">
       <label class="form-label" for="appLoginEmail">Email address</label>
       <input class="form-control" id="appLoginEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <div id="appBirthDateGroup">
+        <label class="form-label mt-3" for="appLoginBirthDate">Date of birth <span class="muted-copy">(for birthday celebrations)</span></label>
+        <input class="form-control" id="appLoginBirthDate" name="birth_date" type="date" autocomplete="bday">
+        <small class="muted-copy">Your birth date is kept in your member record for birthday celebrations.</small>
+      </div>
       <div id="appCodeGroup" hidden>
         <label class="form-label mt-3" for="appLoginCode">Verification code</label>
         <input class="form-control app-code-input" id="appLoginCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code">
@@ -34,6 +39,7 @@
     var form = document.getElementById('appLoginForm');
     var name = document.getElementById('appLoginName');
     var email = document.getElementById('appLoginEmail');
+    var birthDate = document.getElementById('appLoginBirthDate');
     var code = document.getElementById('appLoginCode');
     var codeGroup = document.getElementById('appCodeGroup');
     var resend = document.getElementById('appResendCode');
@@ -52,7 +58,7 @@
             'Content-Type': 'application/json',
             'X-CSRFToken': form.elements.csrfmiddlewaretoken.value
           },
-          body: JSON.stringify({ name: name.value.trim(), email: email.value.trim() })
+          body: JSON.stringify({ name: name.value.trim(), email: email.value.trim(), birth_date: birthDate.value })
         });
         var result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
@@ -77,8 +83,8 @@
             'X-CSRFToken': form.elements.csrfmiddlewaretoken.value
           },
           body: JSON.stringify(codeRequested
-            ? { email: email.value.trim(), code: code.value.trim() }
-            : { name: name.value.trim(), email: email.value.trim() })
+            ? { email: email.value.trim(), code: code.value.trim(), birth_date: birthDate.value }
+            : { name: name.value.trim(), email: email.value.trim(), birth_date: birthDate.value })
         });
         var result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');

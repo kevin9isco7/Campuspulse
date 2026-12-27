@@ -1,5 +1,6 @@
 from django.conf import settings as django_settings
 from datetime import datetime, time, timedelta
+from datetime import date as date_type
 import logging
 import json
 import secrets
@@ -528,6 +529,13 @@ def app_request_login_code(request):
 
     email = str(payload.get("email", "")).strip().lower()[:254]
     full_name = " ".join(str(payload.get("name", "")).split())[:120]
+    birth_date_value = str(payload.get("birth_date", "")).strip()
+    try:
+        birth_date = date_type.fromisoformat(birth_date_value) if birth_date_value else None
+    except ValueError:
+        return JsonResponse({"ok": False, "message": "Enter a valid date of birth."}, status=400)
+    if birth_date and (birth_date >= timezone.localdate() or birth_date.year < 1900):
+        return JsonResponse({"ok": False, "message": "Enter a valid date of birth in the past."}, status=400)
     if "@" not in email or len(email) < 5:
         return JsonResponse({"ok": False, "message": "Enter a valid email address."}, status=400)
 
@@ -536,6 +544,8 @@ def app_request_login_code(request):
     ).order_by("-created_at").first()
     if not member and not full_name:
         return JsonResponse({"ok": False, "message": "Enter your name to create your Campus Pulse account."}, status=400)
+    if (not member or not member.birth_date) and not birth_date:
+        return JsonResponse({"ok": False, "message": "Enter your date of birth so Campus Pulse can celebrate your birthday."}, status=400)
     member_name = member.full_name if member else full_name
     generic_response = {
         "ok": True,
@@ -554,6 +564,7 @@ def app_request_login_code(request):
     login_code = MemberLoginCode.objects.create(
         email=email,
         full_name=member_name,
+        birth_date=birth_date,
         code_hash=make_password(code),
         expires_at=now + timedelta(minutes=10),
     )
@@ -609,7 +620,11 @@ def app_verify_login_code(request):
                 email=email,
                 phone="",
                 status="new",
+                birth_date=login_code.birth_date,
             )
+        elif not member.birth_date and login_code.birth_date:
+            member.birth_date = login_code.birth_date
+            member.save(update_fields=["birth_date", "updated_at"])
         login_code.verified_at = now
         login_code.consumed_at = now
         login_code.save(update_fields=["verified_at", "consumed_at"])
