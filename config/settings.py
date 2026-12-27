@@ -6,6 +6,7 @@ import tempfile
 from urllib.parse import parse_qs, unquote, urlparse
 
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -13,21 +14,39 @@ load_dotenv(BASE_DIR / ".env.local", override=True)
 
 IS_VERCEL = os.getenv("VERCEL") == "1"
 
-# Set DJANGO_SECRET_KEY in real production. This long fallback is only for
-# demo deployments where Vercel env vars have not been configured yet.
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY",
-    os.getenv("SECRET_KEY", "campus-pulse-demo-only-8m7qz4x2n9r6v1t5p3s0k4j8h2d7f9c6b1w5y3a0"),
-)
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY")
+if IS_VERCEL and not SECRET_KEY:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be configured in the Vercel environment.")
+if not SECRET_KEY:
+    SECRET_KEY = "local-development-only-change-before-deploying"
 DEBUG = os.getenv("DEBUG", "False" if IS_VERCEL else "True").lower() == "true"
+if IS_VERCEL and DEBUG:
+    raise ImproperlyConfigured("DEBUG must be disabled in the Vercel environment.")
 
-default_allowed_hosts = "127.0.0.1,localhost,.vercel.app" if IS_VERCEL else "127.0.0.1,localhost"
-ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", default_allowed_hosts).split(",")]
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if origin.strip()
-]
-if IS_VERCEL and not CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app"]
+configured_hosts = os.getenv("ALLOWED_HOSTS", "").strip()
+if configured_hosts:
+    ALLOWED_HOSTS = [host.strip() for host in configured_hosts.split(",") if host.strip()]
+else:
+    ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+    if IS_VERCEL:
+        allowed_origins = [os.getenv("PUBLIC_SITE_URL", "https://campus-pulse-lac.vercel.app")]
+        vercel_url = os.getenv("VERCEL_URL", "").strip()
+        if vercel_url:
+            allowed_origins.append(f"https://{vercel_url}")
+        for allowed_origin in allowed_origins:
+            allowed_host = urlparse(allowed_origin if "://" in allowed_origin else f"https://{allowed_origin}").hostname
+            if allowed_host and allowed_host not in ALLOWED_HOSTS:
+                ALLOWED_HOSTS.append(allowed_host)
+if IS_VERCEL and (not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
+    raise ImproperlyConfigured("Configure explicit ALLOWED_HOSTS for the Vercel deployment.")
+
+configured_csrf_origins = os.getenv("CSRF_TRUSTED_ORIGINS", "").strip()
+if configured_csrf_origins:
+    CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in configured_csrf_origins.split(",") if origin.strip()]
+else:
+    CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS if IS_VERCEL and host not in {"127.0.0.1", "localhost"}]
+if IS_VERCEL and any("*" in origin for origin in CSRF_TRUSTED_ORIGINS):
+    raise ImproperlyConfigured("Configure exact CSRF_TRUSTED_ORIGINS for the Vercel deployment.")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -36,6 +55,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "core",
     "events",
     "ministries",
@@ -249,3 +269,7 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    SESSION_COOKIE_AGE = 60 * 60 * 12
+    SESSION_COOKIE_SAMESITE = "Lax"
+    CSRF_COOKIE_SAMESITE = "Lax"

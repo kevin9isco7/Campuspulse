@@ -2,6 +2,13 @@
 {% load static %}
 
 {% block title %}{{ ministry.name }} - Campus Pulse{% endblock %}
+{% block description %}{{ ministry.name }} ministry at Campus Pulse, Ndejje University. {{ ministry.description|truncatewords:28 }}{% endblock %}
+{% block og_title %}{{ ministry.name }} | Campus Pulse Ministries{% endblock %}
+{% block og_description %}{{ ministry.description|truncatewords:32 }}{% endblock %}
+{% block twitter_title %}{{ ministry.name }} | Campus Pulse Ministries{% endblock %}
+{% block twitter_description %}{{ ministry.description|truncatewords:32 }}{% endblock %}
+{% block og_image %}{% if ministry.image_src %}{{ ministry.image_src }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if ministry.image_src %}{{ ministry.image_src }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
 <section class="ministry-detail-cover image-hero" style="background-image: url('{% if ministry.image_src %}{{ ministry.image_src }}{% else %}{% static 'img/stitch/ministries-campus-pulse-1.png' %}{% endif %}')">

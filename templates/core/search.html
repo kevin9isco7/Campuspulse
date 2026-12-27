@@ -1,19 +1,53 @@
 {% extends "base.html" %}
 
 {% block title %}Search - Campus Pulse{% endblock %}
+{% block description %}Search Campus Pulse events, ministries, devotions, leaders, testimonies, stories, and public pages.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
 
 {% block content %}
-<section class="page-hero">
+<section class="page-hero campus-search-page">
   <div class="container-fluid px-lg-5">
     <p class="eyebrow">Search</p>
-    <h1>Find the pulse.</h1>
+    <h1>Find what you’re looking for.</h1>
+    <p class="campus-search-intro">Search events, devotions, ministries, stories, leaders, and more across Campus Pulse.</p>
     <form class="search-form" method="get">
       <label for="q" class="form-label">Search Campus Pulse</label>
       <div class="input-group">
-        <input id="q" name="q" class="form-control" value="{{ query }}" placeholder="Events, devotions, testimonies, ministries">
+        <input id="q" name="q" class="form-control" type="search" value="{{ query }}" placeholder="Try “worship”, “prayer”, or “daily devotion”" maxlength="120" autocomplete="off">
         <button class="btn btn-gold" type="submit">Search</button>
       </div>
     </form>
   </div>
 </section>
+{% if query %}
+<section class="section-pad campus-search-results" aria-labelledby="search-results-title">
+  <div class="container-fluid px-lg-5">
+    <div class="campus-search-results-heading">
+      <div>
+        <p class="eyebrow">Search results</p>
+        <h2 id="search-results-title">{% if result_count %}{{ result_count }} result{{ result_count|pluralize }} for “{{ query }}”{% else %}No results for “{{ query }}”{% endif %}</h2>
+      </div>
+      <a href="{% url 'core:search' %}">Clear search <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></a>
+    </div>
+    {% if results %}
+      <div class="campus-search-results-grid">
+        {% for result in results %}
+          <article class="campus-search-result">
+            <span class="campus-search-result-type">{{ result.kind }}</span>
+            <h3><a href="{{ result.url }}">{{ result.title }}</a></h3>
+            <p>{{ result.description|default:"Explore this Campus Pulse page for more information." }}</p>
+            <a class="campus-search-result-link" href="{{ result.url }}">Open {{ result.kind|lower }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="campus-search-empty">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <h3>Try a broader search</h3>
+        <p>Use a name, topic, Bible reference, event, or ministry. For example: “Bible”, “dance”, or “fellowship”.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

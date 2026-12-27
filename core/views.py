@@ -12,6 +12,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.core.mail import send_mail
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.templatetags.static import static
@@ -1082,6 +1083,11 @@ def gallery(request):
     return render(request, "core/gallery.html", {"title": "Gallery", "gallery_items": gallery_items})
 
 
+def testimonies(request):
+    approved_testimonies = Testimony.objects.filter(approved=True)[:100]
+    return render(request, "core/testimonies.html", {"testimonies": approved_testimonies})
+
+
 def join(request):
     form = JoinRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -1108,13 +1114,102 @@ def contact(request):
 
 
 def search(request):
-    query = request.GET.get("q", "").strip()
-    results = {}
+    """Search public Campus Pulse content without returning private member data."""
+    query = request.GET.get("q", "").strip()[:120]
+    results = []
     if query:
-        results = {
-            "events": Event.objects.filter(Q(title__icontains=query) | Q(short_description__icontains=query))[:8],
-            "ministries": Ministry.objects.filter(Q(name__icontains=query) | Q(description__icontains=query))[:8],
-            "devotions": Devotional.objects.filter(Q(title__icontains=query) | Q(content__icontains=query), status="published")[:8],
-            "testimonies": Testimony.objects.filter(Q(title__icontains=query) | Q(testimony__icontains=query), approved=True)[:8],
-        }
-    return render(request, "core/search.html", {"query": query, "results": results})
+        terms = [term for term in query.split() if len(term) > 1][:8] or [query]
+
+        def matching_query(fields):
+            combined = Q()
+            for term in terms:
+                term_match = Q()
+                for field in fields:
+                    term_match |= Q(**{f"{field}__icontains": term})
+                combined &= term_match
+            return combined
+
+        def add_result(kind, title, description, url):
+            results.append({
+                "kind": kind,
+                "title": title,
+                "description": " ".join((description or "").split())[:260],
+                "url": url,
+            })
+
+        public_pages = [
+            ("Home", "Campus Pulse is the Christian Union family at Ndejje University. Find worship, fellowship, student community, and campus ministry updates.", "core:home", "campus pulse ndejje university christian union students fellowship worship"),
+            ("About Campus Pulse", "Learn about the Campus Pulse student family, its vision, leadership, and Potter's Time identity.", "core:about", "about vision purpose potter time campus pulse"),
+            ("Events", "Find Campus Pulse fellowships, worship gatherings, outreach, and upcoming campus events.", "events:list", "events gathering fellowship worship outreach"),
+            ("Ministries", "Explore Campus Pulse ministries and find a place to serve, grow, and connect.", "ministries:list", "ministries serve worship dance prayer media outreach"),
+            ("Daily Devotions", "Read scripture-centered Campus Pulse devotions and reflections for student life.", "core:devotions", "devotions daily morning scripture bible prayer"),
+            ("The Pulse", "Read Campus Pulse stories, updates, and highlights from the student community.", "core:the_pulse", "pulse stories news updates campus"),
+            ("Online Bible", "Search and read Bible passages for prayer, devotion, and study.", "core:bible", "bible scripture passages study"),
+            ("Notes", "Keep and review your Campus Pulse study and fellowship notes.", "core:notes", "notes study"),
+            ("Games", "Play Campus Pulse games, classic board games, and live matches with friends or AI.", "core:games", "games ludo snakes ladders block blast"),
+            ("Gallery", "Browse photos from Campus Pulse services, fellowships, outreach, and events.", "core:gallery", "gallery photos pictures memories"),
+            ("Testimonies", "Read approved stories of faith, prayer, healing, growth, and life in the Campus Pulse community.", "core:testimonies", "testimonies stories faith prayer healing growth"),
+            ("Leadership", "Meet current Campus Pulse leaders and ministry stewards.", "core:leadership", "leadership leaders stewards team"),
+            ("Alumni", "Connect with the Campus Pulse alumni community and network.", "core:alumni", "alumni graduates network"),
+            ("Join Campus Pulse", "Connect with the Campus Pulse family at Ndejje University.", "core:join", "join register member family"),
+            ("Contact Campus Pulse", "Contact the Campus Pulse team at Ndejje University.", "core:contact", "contact email phone whatsapp location"),
+        ]
+        for title, description, route_name, keywords in public_pages:
+            haystack = f"{title} {description} {keywords}".casefold()
+            if all(term.casefold() in haystack for term in terms):
+                add_result("Page", title, description, reverse(route_name))
+
+        event_fields = ["title", "short_description", "full_description", "venue", "event_type"]
+        for item in Event.objects.filter(status__in=["upcoming", "registration_open", "ongoing", "completed"]).filter(
+            matching_query(event_fields)
+        )[:10]:
+            add_result("Event", item.title, f"{item.short_description} {item.public_date:%B %d, %Y} · {item.public_venue}", item.get_absolute_url())
+
+        ministry_fields = ["name", "description", "purpose", "coordinator"]
+        for item in Ministry.objects.filter(is_active=True).filter(matching_query(ministry_fields))[:10]:
+            add_result("Ministry", item.name, item.description or item.purpose, item.get_absolute_url())
+
+        devotion_fields = ["title", "content", "scripture_reference", "scripture_text", "author", "category"]
+        for item in Devotional.objects.filter(status="published").filter(matching_query(devotion_fields))[:10]:
+            add_result("Devotion", item.title, f"{item.scripture_reference} · {item.content}", item.get_absolute_url())
+
+        testimony_fields = ["title", "testimony", "name", "category"]
+        for item in Testimony.objects.filter(approved=True).filter(matching_query(testimony_fields))[:10]:
+            add_result("Testimony", item.title, item.testimony, f"{reverse('core:testimonies')}#testimony-{item.pk}")
+
+        gallery_fields = ["caption", "category"]
+        for item in GalleryItem.objects.filter(matching_query(gallery_fields)).exclude(photo_url="", photo="")[:10]:
+            add_result("Gallery", item.caption, f"{item.get_category_display()} · {item.date:%B %Y}", f"{reverse('core:gallery')}#gallery-item-{item.pk}")
+
+        leader_fields = ["name", "role", "biography", "responsibilities"]
+        for item in Leader.objects.filter(current=True).filter(matching_query(leader_fields)).order_by("display_order", "name")[:8]:
+            add_result("Leader", item.name, f"{item.get_role_display()} · {item.biography}", reverse("core:leader_profile", kwargs={"slug": slugify(item.name)}))
+
+        pulse_posts = pulse_blog_posts()
+        for item in pulse_posts:
+            haystack = f"{item['title']} {item['category']} {item['excerpt']} {item['body']}".casefold()
+            if all(term.casefold() in haystack for term in terms):
+                add_result("The Pulse", item["title"], item["excerpt"], reverse("core:pulse_blog_detail", kwargs={"slug": item["slug"]}))
+
+    return render(
+        request,
+        "core/search.html",
+        {"query": query, "results": results, "result_count": len(results)},
+    )
+
+
+@require_GET
+def robots_txt(request):
+    content = "\n".join([
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /dashboard/",
+        "Disallow: /secretary/",
+        "Disallow: /treasury/",
+        "Disallow: /app/login/",
+        "Disallow: /app/profile/",
+        "Disallow: /search/",
+        f"Sitemap: {django_settings.PUBLIC_SITE_URL}/sitemap.xml",
+        "",
+    ])
+    return HttpResponse(content, content_type="text/plain; charset=utf-8")

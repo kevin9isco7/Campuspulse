@@ -2,6 +2,14 @@
 {% load static %}
 
 {% block title %}{{ devotional.title }} - Daily Devotion{% endblock %}
+{% block description %}{{ devotional.scripture_reference }} — {{ devotional.content|striptags|truncatewords:28 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ devotional.title }} | Campus Pulse Daily Devotion{% endblock %}
+{% block og_description %}{{ devotional.scripture_reference }} — {{ devotional.content|striptags|truncatewords:32 }}{% endblock %}
+{% block twitter_title %}{{ devotional.title }} | Campus Pulse Daily Devotion{% endblock %}
+{% block twitter_description %}{{ devotional.scripture_reference }} — {{ devotional.content|striptags|truncatewords:32 }}{% endblock %}
+{% block og_image %}{% if devotional.featured_image_src %}{{ devotional.featured_image_src }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if devotional.featured_image_src %}{{ devotional.featured_image_src }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
 <section class="devotion-detail-hero image-backed" style="background-image: url('{% if devotional.featured_image_src %}{{ devotional.featured_image_src }}{% else %}{% static 'img/stitch/devotions-campus-pulse-1.png' %}{% endif %}')">

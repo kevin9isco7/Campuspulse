@@ -753,10 +753,49 @@ def admin_has_access(user):
 
 
 def dashboard_context(active="overview"):
+    sections = {item["slug"]: item for item in dashboard_sections()}
+
+    def section_items(slugs):
+        return [sections[slug] for slug in slugs if slug in sections]
+
+    nav_groups = [
+        {
+            "title": "Website content",
+            "icon": "bi-window",
+            "pages": PAGE_EDITORS,
+            "items": section_items(["events", "ministries", "ministry-videos", "devotions", "pulse", "gallery", "leadership", "alumni"]),
+            "active": active.startswith("page:") or active in {"events", "ministries", "ministry-videos", "devotions", "pulse", "gallery", "leadership", "alumni"},
+        },
+        {
+            "title": "People & messages",
+            "icon": "bi-people",
+            "items": section_items(["members", "event-registrations", "contact-messages", "ministry-interests", "prayer-requests", "testimonies", "devotion-comments", "birthdays", "birthday-gifts"]),
+            "active": active in {"members", "event-registrations", "contact-messages", "ministry-interests", "prayer-requests", "testimonies", "devotion-comments", "birthdays", "birthday-gifts"},
+        },
+        {
+            "title": "Live & community",
+            "icon": "bi-broadcast",
+            "items": section_items(["live-meetings", "live-attendance", "live-prayer-points", "live-scriptures", "live-reminders", "live-chat", "live-audit"]),
+            "active": active.startswith("live-"),
+        },
+        {
+            "title": "Store & games",
+            "icon": "bi-controller",
+            "items": section_items(["merchandise", "merch-orders", "game-scores"]),
+            "active": active in {"merchandise", "merch-orders", "game-scores"},
+        },
+        {
+            "title": "Administration",
+            "icon": "bi-gear",
+            "items": section_items(["settings", "announcements", "access-requests", "sent-emails", "sent-whatsapp"]),
+            "active": active in {"settings", "announcements", "access-requests", "sent-emails", "sent-whatsapp"},
+        },
+    ]
     return {
         "dashboard_sections": dashboard_sections(),
         "page_editors": PAGE_EDITORS,
         "active_section": active,
+        "dashboard_nav_groups": nav_groups,
     }
 
 
@@ -1183,16 +1222,7 @@ def overview(request):
         "members": JoinRequest.objects.count(),
         "upcoming_events": Event.objects.filter(status__in=["upcoming", "registration_open"]).count(),
         "prayer_requests": PrayerRequest.objects.exclude(status="closed").count(),
-        "event_registrations": EventRegistration.objects.count(),
         "devotions": Devotional.objects.filter(status="published").count(),
-        "alumni": AlumniProfile.objects.count(),
-        "testimonies": Testimony.objects.filter(approved=True).count(),
-        "gallery": GalleryItem.objects.count(),
-        "merch_orders": MerchandiseOrder.objects.count(),
-        "birthday_gifts": safe_count(BirthdayGift.objects.all()),
-        "game_scores": GameScore.objects.count(),
-        "pulse_live_meetings": safe_count(LiveMeeting.objects.all()),
-        "pulse_live_attendance": safe_count(MeetingAttendance.objects.all()),
 
     }
     treasury_summary = {
@@ -1315,6 +1345,12 @@ def overview(request):
         {
             **dashboard_context("overview"),
             "stats": stats,
+            "overview_stats": [
+                {"label": "Members", "value": stats["members"], "icon": "bi-people", "url": reverse("dashboard:section_list", args=["members"])},
+                {"label": "Upcoming events", "value": stats["upcoming_events"], "icon": "bi-calendar-event", "url": reverse("dashboard:section_list", args=["events"])},
+                {"label": "Published devotions", "value": stats["devotions"], "icon": "bi-book-half", "url": reverse("dashboard:section_list", args=["devotions"])},
+                {"label": "Prayer follow-up", "value": stats["prayer_requests"], "icon": "bi-heart-pulse", "url": reverse("dashboard:section_list", args=["prayer-requests"])},
+            ],
             "treasury_summary": treasury_summary,
             "attention_alerts": attention_alerts,
             "upcoming_events": Event.objects.order_by("date")[:5],

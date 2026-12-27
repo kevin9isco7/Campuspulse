@@ -2,6 +2,13 @@
 {% load static content_blocks %}
 
 {% block title %}{{ event.title }} - Campus Pulse{% endblock %}
+{% block description %}{{ event.short_description }} Join Campus Pulse at Ndejje University on {{ event.public_date|date:"F j, Y" }} at {{ event.public_venue }}.{% endblock %}
+{% block og_title %}{{ event.title }} | Campus Pulse{% endblock %}
+{% block og_description %}{{ event.short_description }} Campus Pulse at Ndejje University, {{ event.public_date|date:"F j, Y" }}.{% endblock %}
+{% block twitter_title %}{{ event.title }} | Campus Pulse{% endblock %}
+{% block twitter_description %}{{ event.short_description }} Campus Pulse at Ndejje University, {{ event.public_date|date:"F j, Y" }}.{% endblock %}
+{% block og_image %}{% if event.banner_image_src %}{{ event.banner_image_src }}{% elif event.poster_src %}{{ event.poster_src }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if event.banner_image_src %}{{ event.banner_image_src }}{% elif event.poster_src %}{{ event.poster_src }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
 {% content_block "events.colour.previous.image" "" as colour_previous_image %}

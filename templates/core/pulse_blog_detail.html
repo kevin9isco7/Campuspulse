@@ -2,6 +2,14 @@
 {% load static %}
 
 {% block title %}{{ post.title }} - The Pulse{% endblock %}
+{% block description %}{{ post.excerpt|striptags|truncatewords:30 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ post.title }} | The Pulse{% endblock %}
+{% block og_description %}{{ post.excerpt|striptags|truncatewords:32 }}{% endblock %}
+{% block twitter_title %}{{ post.title }} | The Pulse{% endblock %}
+{% block twitter_description %}{{ post.excerpt|striptags|truncatewords:32 }}{% endblock %}
+{% block og_image %}{% if "http" in post.image %}{{ post.image }}{% else %}{{ public_site_url }}{{ post.image }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if "http" in post.image %}{{ post.image }}{% else %}{{ public_site_url }}{{ post.image }}{% endif %}{% endblock %}
 
 {% block content %}
 <section class="page-hero image-hero pulse-blog-hero" style="background-image: url('{{ post.image }}')">

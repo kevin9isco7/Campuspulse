@@ -13,6 +13,7 @@ const ALLOWED_TYPES = [
   "video/quicktime",
   "video/x-m4v",
 ];
+const MAX_UPLOAD_SIZE_BYTES = 250 * 1024 * 1024;
 
 function isValidAdminToken(token) {
   if (!process.env.MEDIA_UPLOAD_SIGNING_KEY || typeof token !== "string") return false;
@@ -50,12 +51,13 @@ module.exports = async function handler(req, res) {
           access: "public",
           addRandomSuffix: true,
           allowedContentTypes: ALLOWED_TYPES,
-          maximumSizeInBytes: 1024 * 1024 * 1024,
+          maximumSizeInBytes: MAX_UPLOAD_SIZE_BYTES,
         };
       },
     });
     return res.status(200).json(result);
   } catch (error) {
-    return res.status(400).json({ error: error?.message || "Upload could not be authorized." });
+    console.warn("Campus Pulse media upload was rejected.", error?.message || "Unknown upload error");
+    return res.status(400).json({ error: "Upload could not be authorized. Check the file type and size, then try again." });
   }
 };

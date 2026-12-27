@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% load static content_blocks %}
 
-{% block title %}Gallery - Campus Pulse{% endblock %}
+{% block title %}Campus Pulse Gallery | Photos from Ndejje University{% endblock %}
+{% block description %}Browse photos from Campus Pulse worship, fellowship, outreach, and events at Ndejje University.{% endblock %}
+{% block og_title %}Campus Pulse Gallery | Ndejje University{% endblock %}
+{% block og_description %}Photos and memories from Campus Pulse worship, fellowship, outreach, and events.{% endblock %}
+{% block twitter_title %}Campus Pulse Gallery | Ndejje University{% endblock %}
+{% block twitter_description %}Photos and memories from Campus Pulse worship, fellowship, outreach, and events.{% endblock %}
 
 {% block content %}
 {% content_block "gallery.hero.image" "" as gallery_hero_image %}
@@ -24,7 +29,7 @@
   <div class="container-fluid px-lg-5">
     <div class="impact-gallery">
       {% for item in gallery_items %}
-        <article class="gallery-tile {% if forloop.first %}tile-large{% elif forloop.counter == 2 %}tile-tall{% elif forloop.counter == 4 %}tile-wide{% endif %}" data-gallery-category="{% if item.category == 'sunday_services' or item.category == 'fellowships' or item.category == 'bonfire' %}worship{% elif item.category == 'dance_outreach' %}creative outreach{% elif item.category == 'mission_week' or item.category == 'ndejje_week' %}outreach{% elif item.category == 'colour_fest' %}creative socials{% else %}socials{% endif %}">
+        <article id="gallery-item-{{ item.pk }}" class="gallery-tile {% if forloop.first %}tile-large{% elif forloop.counter == 2 %}tile-tall{% elif forloop.counter == 4 %}tile-wide{% endif %}" data-gallery-category="{% if item.category == 'sunday_services' or item.category == 'fellowships' or item.category == 'bonfire' %}worship{% elif item.category == 'dance_outreach' %}creative outreach{% elif item.category == 'mission_week' or item.category == 'ndejje_week' %}outreach{% elif item.category == 'colour_fest' %}creative socials{% else %}socials{% endif %}">
           <img src="{{ item.photo_src }}" alt="{{ item.caption }}">
           <div>
             <span>{{ item.get_category_display }} - {{ item.date }}</span>

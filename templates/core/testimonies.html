@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Campus Pulse Testimonies | Stories of Faith{% endblock %}
+{% block description %}Read approved Campus Pulse testimonies: stories of faith, prayer, healing, growth, and student life at Ndejje University.{% endblock %}
+{% block og_title %}Campus Pulse Testimonies | Stories of Faith{% endblock %}
+{% block og_description %}Stories of faith and growth from the Campus Pulse community at Ndejje University.{% endblock %}
+{% block twitter_title %}Campus Pulse Testimonies | Stories of Faith{% endblock %}
+{% block twitter_description %}Stories of faith and growth from the Campus Pulse community at Ndejje University.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-fluid px-lg-5">
+    <p class="eyebrow">Stories from the family</p>
+    <h1>Campus Pulse testimonies.</h1>
+    <p>Encouragement from students growing in faith, prayer, and purpose together.</p>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container-fluid px-lg-5">
+    <div class="testimony-search-grid">
+      {% for testimony in testimonies %}
+        <article id="testimony-{{ testimony.pk }}" class="testimony-search-card">
+          <span class="campus-search-result-type">{{ testimony.get_category_display }}</span>
+          <h2>{{ testimony.title }}</h2>
+          <blockquote>{{ testimony.testimony }}</blockquote>
+          <p class="testimony-search-byline">{{ testimony.name }} <span aria-hidden="true">·</span> {{ testimony.date|date:"F Y" }}</p>
+        </article>
+      {% empty %}
+        <div class="campus-search-empty">
+          <i class="bi bi-chat-heart" aria-hidden="true"></i>
+          <h2>New stories are on the way.</h2>
+          <p>Approved Campus Pulse testimonies will appear here.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

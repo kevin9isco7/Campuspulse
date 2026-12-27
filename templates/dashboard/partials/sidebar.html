@@ -1,23 +1,61 @@
-<aside class="dashboard-sidebar">
-  <h1>Campus Pulse</h1>
-  <p class="portal-caption">Overall Admin</p>
-  <a class="{% if active_section == 'overview' %}active{% endif %}" href="{% url 'dashboard:overview' %}"><i class="bi bi-speedometer2"></i> Overview</a>
-  <span class="dashboard-nav-label">Page Editors</span>
-  {% for page in page_editors %}
-    <a class="{% if active_section == 'page:'|add:page.slug %}active{% endif %}" href="{% url 'dashboard:page_editor' page.slug %}"><i class="bi bi-window-sidebar"></i> {{ page.title }}</a>
-    {% if page.slug == "leadership" %}
-      <a class="dashboard-sub-link {% if active_section == 'leadership' %}active{% endif %}" href="{% url 'dashboard:section_list' 'leadership' %}">Edit Steward Profiles</a>
-    {% endif %}
-    {% if page.slug == "alumni" %}
-      <a class="dashboard-sub-link {% if active_section == 'alumni' %}active{% endif %}" href="{% url 'dashboard:section_list' 'alumni' %}">Edit Alumni Profiles</a>
-    {% endif %}
-  {% endfor %}
-  <span class="dashboard-nav-label">Site Data</span>
-  {% for item in dashboard_sections %}
-    <a class="{% if active_section == item.slug %}active{% endif %}" href="{% url 'dashboard:section_list' item.slug %}"><i class="bi bi-database"></i> {{ item.title }}</a>
-  {% endfor %}
+<aside class="dashboard-sidebar" aria-label="Dashboard navigation">
+  <div class="dashboard-brand">
+    <a class="dashboard-brand-link" href="{% url 'dashboard:overview' %}">
+      <span class="dashboard-brand-mark"><i class="bi bi-sparkle"></i></span>
+      <span><strong>Campus Pulse</strong><small>Admin workspace</small></span>
+    </a>
+  </div>
+
+  <label class="dashboard-nav-search" aria-label="Find a dashboard tool">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input aria-label="Find a dashboard tool" type="search" placeholder="Find a tool…" autocomplete="off" data-dashboard-nav-search>
+    <kbd>/</kbd>
+  </label>
+  <p class="dashboard-nav-search-status" data-dashboard-nav-search-status aria-live="polite"></p>
+
+  <nav class="dashboard-nav" aria-label="Admin tools">
+    <a aria-label="Overview" class="dashboard-home-link {% if active_section == 'overview' %}active{% endif %}" href="{% url 'dashboard:overview' %}">
+      <i class="bi bi-grid-1x2"></i><span>Overview</span>
+    </a>
+
+    <span class="dashboard-nav-label">Quick access</span>
+    <a aria-label="Edit home page" data-search="home hero image website branding" href="{% url 'dashboard:page_editor' 'home' %}"><i class="bi bi-house"></i><span>Edit home page</span></a>
+    <a aria-label="Manage events" data-search="create publish event registration" href="{% url 'dashboard:section_list' 'events' %}"><i class="bi bi-calendar-event"></i><span>Manage events</span></a>
+    <a aria-label="Daily devotions" data-search="create publish schedule morning word" href="{% url 'dashboard:section_list' 'devotions' %}"><i class="bi bi-book-half"></i><span>Daily devotions</span></a>
+    <a aria-label="Members" data-search="people join requests" href="{% url 'dashboard:section_list' 'members' %}"><i class="bi bi-person-lines-fill"></i><span>Members</span></a>
+
+    <span class="dashboard-nav-label dashboard-nav-tools-label">All tools</span>
+    {% for group in dashboard_nav_groups %}
+      <details class="dashboard-nav-group" data-open-by-default="{% if group.active %}true{% else %}false{% endif %}" {% if group.active %}open{% endif %}>
+        <summary aria-label="{{ group.title }}"><i class="bi {{ group.icon }}"></i><span>{{ group.title }}</span><i class="bi bi-chevron-down dashboard-nav-chevron"></i></summary>
+        <div class="dashboard-nav-group-links">
+          {% if group.pages %}
+            <span class="dashboard-nav-subheading">Page editors</span>
+            {% for page in group.pages %}
+              <a data-search="{{ page.page }} edit content image" class="{% if active_section == 'page:'|add:page.slug %}active{% endif %}" href="{% url 'dashboard:page_editor' page.slug %}">
+                <i class="bi bi-file-earmark-text"></i><span>{{ page.title }}</span>
+              </a>
+              {% if page.slug == 'leadership' %}
+                <a class="dashboard-nav-nested {% if active_section == 'leadership' %}active{% endif %}" href="{% url 'dashboard:section_list' 'leadership' %}"><i class="bi bi-people"></i><span>Steward profiles</span></a>
+              {% endif %}
+              {% if page.slug == 'alumni' %}
+                <a class="dashboard-nav-nested {% if active_section == 'alumni' %}active{% endif %}" href="{% url 'dashboard:section_list' 'alumni' %}"><i class="bi bi-mortarboard"></i><span>Alumni profiles</span></a>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% for item in group.items %}
+            <a class="{% if active_section == item.slug %}active{% endif %}" href="{% url 'dashboard:section_list' item.slug %}">
+              <i class="bi bi-arrow-right-short"></i><span>{{ item.title }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </details>
+    {% endfor %}
+  </nav>
+  <p class="dashboard-nav-no-results" data-dashboard-nav-no-results hidden>No tools match that search. Try “events”, “members”, or “devotions”.</p>
+
   <form method="post" action="{% url 'dashboard:logout' %}" class="dashboard-logout">
     {% csrf_token %}
-    <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+    <button aria-label="Sign out" type="submit"><i class="bi bi-box-arrow-right"></i><span>Sign out</span></button>
   </form>
 </aside>

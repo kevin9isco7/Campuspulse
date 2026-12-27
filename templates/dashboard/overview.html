@@ -5,43 +5,51 @@
 {% block content %}
 <section class="dashboard-shell">
   {% include "dashboard/partials/sidebar.html" %}
-  <div class="dashboard-main">
-    <p class="eyebrow">Overview</p>
-    <div class="dashboard-heading">
+  <main class="dashboard-main">
+    <header class="dashboard-heading dashboard-welcome">
       <div>
-        <h2>Ministry command center</h2>
-        <p class="dashboard-subtitle">New activity appears here first, so you do not have to open every section one by one.</p>
+        <p class="eyebrow">Admin workspace</p>
+        <h2>Welcome, {{ request.user.first_name|default:request.user.username }}</h2>
+        <p class="dashboard-subtitle">Here’s what needs your attention today.</p>
       </div>
-      <a class="btn btn-gold" href="{% url 'dashboard:section_list' 'event-registrations' %}">Check Registrations</a>
-    </div>
+      <a class="dashboard-view-site" href="{% url 'core:home' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> View website</a>
+    </header>
 
-    <section class="dashboard-panel daily-devotion-admin-card" aria-labelledby="daily-devotions-heading">
-      <div>
-        <p class="eyebrow">Daily Devotions</p>
-        <h3 id="daily-devotions-heading">Share today’s word with the family.</h3>
-        <p>Add the scripture and full devotion, then publish it. Mark one published devotion as featured to show it in the homepage popup.</p>
-      </div>
-      <div class="daily-devotion-admin-actions">
-        <a class="btn btn-gold" href="{% url 'dashboard:section_create' 'devotions' %}">Add Daily Devotion</a>
-        <a class="btn btn-outline-light" href="{% url 'dashboard:section_list' 'devotions' %}">Manage Devotions</a>
-      </div>
+    <section class="dashboard-quick-actions" aria-label="Common tasks">
+      <a class="dashboard-action-card primary" href="{% url 'dashboard:section_create' 'devotions' %}">
+        <span class="dashboard-action-icon"><i class="bi bi-plus-lg"></i></span>
+        <span><strong>Add a devotion</strong><small>Share today’s word</small></span>
+        <i class="bi bi-arrow-up-right"></i>
+      </a>
+      <a class="dashboard-action-card" href="{% url 'dashboard:section_create' 'events' %}">
+        <span class="dashboard-action-icon"><i class="bi bi-calendar-plus"></i></span>
+        <span><strong>Add an event</strong><small>Publish a gathering</small></span>
+        <i class="bi bi-arrow-up-right"></i>
+      </a>
+      <a class="dashboard-action-card" href="{% url 'dashboard:section_create' 'announcements' %}">
+        <span class="dashboard-action-icon"><i class="bi bi-megaphone"></i></span>
+        <span><strong>Send an update</strong><small>Notify the community</small></span>
+        <i class="bi bi-arrow-up-right"></i>
+      </a>
     </section>
 
-    <form class="dashboard-info-note" method="post" action="{% url 'dashboard:apply_pending_migrations' %}">
-      {% csrf_token %}
-      <strong>Database updates</strong>
-      <span>Apply pending schema updates after a deployment.</span>
-      <button class="btn btn-outline-light" type="submit">Apply database updates</button>
-    </form>
+    <section class="dashboard-overview-stats" aria-label="Campus Pulse at a glance">
+      {% for stat in overview_stats %}
+        <a class="dashboard-overview-stat" href="{{ stat.url }}">
+          <span class="dashboard-stat-icon"><i class="bi {{ stat.icon }}"></i></span>
+          <span><small>{{ stat.label }}</small><strong>{{ stat.value }}</strong></span>
+          <i class="bi bi-arrow-up-right dashboard-stat-arrow"></i>
+        </a>
+      {% endfor %}
+    </section>
 
-    {# Shows actionable submissions immediately after login. Data comes from dashboard.views.overview(). #}
-    <div class="attention-panel">
+    <section class="attention-panel dashboard-attention" aria-labelledby="attention-heading">
       <div class="attention-header">
         <div>
-          <span class="attention-kicker">Needs Attention</span>
-          <h3>New things to review</h3>
+          <span class="attention-kicker">Your next steps</span>
+          <h3 id="attention-heading">Needs your attention</h3>
         </div>
-        <strong>{{ attention_alerts|length }}</strong>
+        <span class="attention-count">{{ attention_alerts|length }}</span>
       </div>
       {% if attention_alerts %}
         <div class="attention-grid">
@@ -49,12 +57,9 @@
             <a class="attention-card {{ alert.tone }}" href="{{ alert.url }}">
               <span class="attention-icon"><i class="bi {{ alert.icon }}"></i></span>
               <span class="attention-copy">
-                <small>{{ alert.count }} new</small>
+                <small>{{ alert.count }} waiting</small>
                 <strong>{{ alert.title }}</strong>
                 <em>{{ alert.description }}</em>
-                {% if alert.latest %}
-                  <span>Latest: {{ alert.latest }} - {{ alert.latest.created_at|timesince }} ago</span>
-                {% endif %}
               </span>
               <i class="bi bi-arrow-right attention-arrow"></i>
             </a>
@@ -63,39 +68,22 @@
       {% else %}
         <div class="empty-attention">
           <i class="bi bi-check-circle"></i>
-          <strong>All clear.</strong>
-          <span>No new dashboard items need review right now.</span>
+          <strong>You’re all caught up.</strong>
+          <span>New items that need review will show here.</span>
         </div>
       {% endif %}
-    </div>
+    </section>
 
-    <div class="stat-grid">
-      {% for label, value in stats.items %}
-        <article><span>{{ label|title }}</span><strong>{{ value }}</strong></article>
-      {% endfor %}
-    </div>
-    <div class="dashboard-panel treasury-summary-panel mt-4">
-      <div class="treasury-summary-head">
-        <div>
-          <p class="eyebrow">Treasury Snapshot</p>
-          <h3>Approved figures only</h3>
-        </div>
+    <section class="dashboard-help-row" aria-label="More admin tools">
+      <div>
+        <span class="dashboard-help-icon"><i class="bi bi-compass"></i></span>
+        <span><strong>Looking for another tool?</strong><small>Open a section from the grouped menu on the left.</small></span>
+      </div>
+      <div class="dashboard-help-links">
         <a href="{% url 'treasury:overview' %}">Open treasury <i class="bi bi-arrow-right"></i></a>
+        <a href="{% url 'dashboard:section_list' 'settings' %}">Website settings <i class="bi bi-arrow-right"></i></a>
       </div>
-      <div class="treasury-summary-grid">
-        <article><span>Approved budgets</span><strong>UGX {{ treasury_summary.approved_budgets }}</strong></article>
-        <article><span>Confirmed income</span><strong>UGX {{ treasury_summary.confirmed_income }}</strong></article>
-        <article><span>Confirmed expenses</span><strong>UGX {{ treasury_summary.confirmed_expenses }}</strong></article>
-        <article><span>Balance</span><strong>UGX {{ treasury_summary.balance }}</strong></article>
-        <article><span>Store received</span><strong>UGX {{ treasury_summary.store_received }}</strong></article>
-        <article><span>Approved shirts/items</span><strong>{{ treasury_summary.approved_store_items }}</strong></article>
-        <article><span>Confirmed merch orders</span><strong>{{ treasury_summary.confirmed_merch_orders }}</strong></article>
-      </div>
-    </div>
-    <div class="dashboard-panel mt-4">
-      <h3>Manage the entire site here</h3>
-      <p>Use the sidebar to update website settings, homepage Pulse items, ministries, events, devotions, prayer requests, testimonies, gallery, leadership, alumni, members, and contact messages.</p>
-    </div>
-  </div>
+    </section>
+  </main>
 </section>
 {% endblock %}

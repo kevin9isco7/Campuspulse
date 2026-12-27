@@ -19,15 +19,58 @@
   <link rel="apple-touch-icon" href="{% static 'img/campus-pulse-logo-transparent-192.png' %}">
   <link href="{% static 'css/app-welcome.css' %}?v=20261227app-push" rel="stylesheet">
   <title>{% block title %}Campus Pulse Ministry{% endblock %}</title>
-  <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.{% endblock %}">
-  <meta property="og:title" content="Campus Pulse Ministry">
-  <meta property="og:description" content="POTTER'S TIME - A generation set apart to make a difference.">
+  <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation at Ndejje University.{% endblock %}">
+  {% if request.path|slice:':11' == '/dashboard/' or request.path|slice:':11' == '/secretary/' or request.path|slice:':9' == '/treasury/' or request.path|slice:':11' == '/app/login/' or request.path|slice:':13' == '/app/profile/' or request.path|slice:':19' == '/app/announcements/' or request.path|slice:':8' == '/search/' %}
+    <meta name="robots" content="noindex,nofollow">
+  {% else %}
+    <meta name="robots" content="{% block robots %}index,follow{% endblock %}">
+  {% endif %}
+  <link rel="canonical" href="{{ public_site_url }}{{ request.path }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ site_settings.ministry_name }}">
+  <meta property="og:url" content="{{ public_site_url }}{{ request.path }}">
+  <meta property="og:title" content="{% block og_title %}Campus Pulse | Potter's Time{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation at Ndejje University.{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ public_site_url }}{% static 'img/campus-pulse-logo-transparent-512.png' %}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}Campus Pulse | Potter's Time{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation at Ndejje University.{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{{ public_site_url }}{% static 'img/campus-pulse-logo-transparent-512.png' %}{% endblock %}">
+  {% if request.path == '/' %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "{{ public_site_url }}/#organization",
+          "name": "{{ site_settings.ministry_name|escapejs }}",
+          "description": "Christian Union student family at Ndejje University, raising students to encounter God, discover purpose, and impact their generation.",
+          "url": "{{ public_site_url }}/",
+          "logo": "{{ public_site_url }}{% static 'img/campus-pulse-logo-transparent-512.png' %}"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "{{ public_site_url }}/#website",
+          "name": "Campus Pulse",
+          "url": "{{ public_site_url }}/",
+          "publisher": {"@id": "{{ public_site_url }}/#organization"},
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "{{ public_site_url }}{% url 'core:search' %}?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+  </script>
+  {% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="{% static 'css/site.css' %}?v=20261226replay-no-limits" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}?v=20261227-seo-search2" rel="stylesheet">
   <link href="{% static 'css/design-refresh.css' %}?v=20261224f" rel="stylesheet">
   {% block extra_head %}{% endblock %}
 </head>
@@ -41,6 +84,9 @@
       </a>
       <a class="app-push-bell" href="{% url 'core:app_announcements' %}" aria-label="Notifications" title="Notifications">
         <i class="bi bi-bell" aria-hidden="true"></i>
+      </a>
+      <a class="site-search-link" href="{% url 'core:search' %}" aria-label="Search Campus Pulse" title="Search Campus Pulse">
+        <i class="bi bi-search" aria-hidden="true"></i>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open navigation">
         <i class="bi bi-list"></i>
@@ -104,8 +150,10 @@
           <h3>Family</h3>
           <a href="{% url 'core:leadership' %}">Leadership</a>
           <a href="{% url 'core:alumni' %}">Alumni</a>
+          <a href="{% url 'core:testimonies' %}">Testimonies</a>
           <a href="{% url 'core:join' %}">Join Us</a>
           <a href="{% url 'core:contact' %}">Contact</a>
+          <a href="{% url 'core:search' %}">Search Campus Pulse</a>
         </div>
         <div class="col-lg-4">
           <h3>Follow the Movement</h3>
@@ -154,7 +202,7 @@
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{% static 'js/site.js' %}?v=20260814birthday"></script>
+  <script src="{% static 'js/site.js' %}?v=20261226-dashboard-search"></script>
   <script src="{% static 'js/app-welcome.js' %}" defer></script>
   <script>
     (function () {

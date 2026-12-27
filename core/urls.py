@@ -33,6 +33,7 @@ urlpatterns = [
     path("games/rooms/<str:code>/action/", views.game_room_action, name="game_room_action"),
     path("cron/birthday-emails/", views.birthday_email_cron, name="birthday_email_cron"),
     path("gallery/", views.gallery, name="gallery"),
+    path("testimonies/", views.testimonies, name="testimonies"),
     path("leadership/", views.leadership, name="leadership"),
     path("ministry-leaders/", views.ministry_leaders, name="ministry_leaders"),
     path("leadership/<slug:slug>/", views.leader_profile, name="leader_profile"),

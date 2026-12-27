@@ -4,6 +4,61 @@ document.querySelectorAll('.nav-link').forEach((link) => {
   }
 });
 
+const dashboardToolSearch = document.querySelector('[data-dashboard-nav-search]');
+const dashboardToolSearchStatus = document.querySelector('[data-dashboard-nav-search-status]');
+const dashboardToolNoResults = document.querySelector('[data-dashboard-nav-no-results]');
+const dashboardToolNav = document.querySelector('.dashboard-nav');
+
+if (dashboardToolSearch && dashboardToolNav) {
+  const dashboardToolLinks = Array.from(dashboardToolNav.querySelectorAll('a'));
+  const dashboardToolGroups = Array.from(dashboardToolNav.querySelectorAll('.dashboard-nav-group'));
+
+  function filterDashboardTools() {
+    const query = dashboardToolSearch.value.trim().toLocaleLowerCase();
+    let visibleCount = 0;
+
+    dashboardToolLinks.forEach((link) => {
+      const searchableText = `${link.textContent} ${link.dataset.search || ''}`.toLocaleLowerCase();
+      const matches = !query || searchableText.includes(query);
+      link.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+
+    dashboardToolGroups.forEach((group) => {
+      const hasMatch = Array.from(group.querySelectorAll('.dashboard-nav-group-links a')).some((link) => !link.hidden);
+      group.hidden = Boolean(query) && !hasMatch;
+      group.open = query ? hasMatch : group.dataset.openByDefault === 'true';
+    });
+
+    const hasQuery = Boolean(query);
+    dashboardToolNav.querySelectorAll('.dashboard-nav-label').forEach((label) => {
+      label.hidden = hasQuery;
+    });
+    if (dashboardToolSearchStatus) {
+      dashboardToolSearchStatus.hidden = !hasQuery;
+      dashboardToolSearchStatus.textContent = `${visibleCount} ${visibleCount === 1 ? 'tool' : 'tools'} found`;
+    }
+    if (dashboardToolNoResults) dashboardToolNoResults.hidden = !hasQuery || visibleCount > 0;
+  }
+
+  dashboardToolSearch.addEventListener('input', filterDashboardTools);
+  document.addEventListener('keydown', (event) => {
+    const target = event.target;
+    const isTyping = target instanceof HTMLElement && (
+      target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+    );
+
+    if (event.key === '/' && !isTyping && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      dashboardToolSearch.focus();
+    } else if (event.key === 'Escape' && document.activeElement === dashboardToolSearch) {
+      dashboardToolSearch.value = '';
+      filterDashboardTools();
+      dashboardToolSearch.blur();
+    }
+  });
+}
+
 document.querySelectorAll('[data-save-devotion]').forEach((button) => {
   button.addEventListener('click', () => {
     try {
