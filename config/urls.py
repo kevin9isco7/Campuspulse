@@ -4,7 +4,6 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
-<<<<<<< HEAD
 from core.seo import robots_txt
 from core.sitemaps import CorePagesSitemap, DevotionSitemap, EventSitemap, MinistrySitemap
 from core.views import pwa_service_worker
