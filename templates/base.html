@@ -5,8 +5,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="E2yEClMv2ZwoLCuQeZlda_UHFwmEfU2WDl6xz1tx-8U">
-  <title>{% block title %}Campus Pulse Ministry{% endblock %}</title>
-  <meta name="description" content="{% block description %}Campus Pulse is a Christ-centered family raising students to encounter God, discover purpose, and impact their generation.{% endblock %}">
+  <title>{% block title %}Campus Pulse | Ndejje University Christian Union{% endblock %}</title>
+  <meta name="description" content="{% block description %}Campus Pulse is the Christian Union student family at Ndejje University in Uganda. Join worship, fellowship, ministries, events, and daily devotions.{% endblock %}">
+  <link rel="canonical" href="{{ public_site_url }}{{ request.path }}">
+  {% if request.path == '/' %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": "{{ public_site_url }}/#organization",
+      "name": "Campus Pulse",
+      "description": "Christian Union student family at Ndejje University, raising students to encounter God, discover purpose, and impact their generation.",
+      "url": "{{ public_site_url }}/",
+      "logo": "{{ public_site_url }}{% static 'img/campus-pulse-logo.png' %}",
+      "location": {
+        "@type": "Place",
+        "name": "Chapel Block 12, Lady Irene Campus, Ndejje University, Uganda"
+      },
+      "contactPoint": [{
+        "@type": "ContactPoint",
+        "contactType": "Campus Pulse contact",
+        "telephone": "{{ site_settings.phone|default:'+256752095390'|escapejs }}",
+        "email": "{{ site_settings.email|default:'campuspulseug@gmail.com'|escapejs }}"
+      }]
+    }
+  </script>
+  {% endif %}
   <meta property="og:title" content="Campus Pulse Ministry">
   <meta property="og:description" content="POTTER'S TIME - A generation set apart to make a difference.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
