@@ -810,7 +810,7 @@ def devotional_share(request, slug):
 
 
 def gallery(request):
-    gallery_items = GalleryItem.objects.exclude(photo_url="", photo="")[:12]
+    gallery_items = GalleryItem.objects.exclude(photo_url="", photo="")
     return render(request, "core/gallery.html", {"title": "Gallery", "gallery_items": gallery_items})
 
 

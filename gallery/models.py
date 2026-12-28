@@ -6,10 +6,13 @@ from events.models import Event
 
 class GalleryItem(TimeStampedModel):
     CATEGORY_CHOICES = [
-        ("bonfire", "Bonfire"),
-        ("colour_fest", "Colour Fest"),
-        ("ndejje_week", "Ndejje Week"),
+        ("night_encounter", "Night Encounter"),
+        ("outreach", "Outreach"),
+        ("colour_fest", "Colorfest"),
+        ("handover", "Handover"),
         ("mission_week", "Mission Week"),
+        ("bonfire", "Bonfire"),
+        ("ndejje_week", "Ndejje Week"),
         ("dance_outreach", "Dance Outreach"),
         ("sunday_services", "Sunday Services"),
         ("fellowships", "Fellowships"),
