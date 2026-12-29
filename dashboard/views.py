@@ -26,7 +26,7 @@ from core.birthday_emails import send_birthday_email
 from core.models import BirthdayCelebrant, BirthdayGift, ContentBlock, GameScore, MerchandiseItem, MerchandiseOrder, PulseItem, SiteSetting
 from devotions.models import Devotional, DevotionalComment
 from events.models import Event, EventRegistration
-from gallery.models import GalleryItem
+from gallery.models import GalleryAlbum, GalleryItem
 from leadership.models import Leader
 from members.models import JoinRequest
 from ministries.models import Ministry, MinistryInterest
@@ -381,10 +381,17 @@ SECTIONS = {
         "model": Testimony,
         "list_fields": ["name", "title", "category", "approved", "featured"],
     },
+    "gallery-albums": {
+        "title": "Gallery Categories",
+        "model": GalleryAlbum,
+        "list_fields": ["title", "slug", "description"],
+        "fields": ["title", "slug", "description"],
+    },
     "gallery": {
-        "title": "Gallery",
+        "title": "Gallery Photos",
         "model": GalleryItem,
-        "list_fields": ["caption", "event", "category", "date", "featured"],
+        "fields": ["caption", "album", "date", "photo", "photo_url", "event", "featured"],
+        "list_fields": ["caption", "album", "date", "featured"],
     },
     "leadership": {
         "title": "Stewards / Leaders",

@@ -15,39 +15,6 @@ document.querySelectorAll('[data-save-devotion]').forEach((button) => {
   });
 });
 
-const galleryButtons = document.querySelectorAll('[data-gallery-filter]');
-const galleryTiles = document.querySelectorAll('[data-gallery-category]');
-const galleryEmptyMessage = document.querySelector('[data-gallery-empty]');
-let galleryActiveFilter = 'all';
-
-function renderGallery() {
-  let visibleCount = 0;
-
-  galleryTiles.forEach((tile) => {
-    const categories = (tile.dataset.galleryCategory || '').split(' ');
-    const isVisible = galleryActiveFilter === 'all' || categories.includes(galleryActiveFilter);
-    tile.hidden = !isVisible;
-    tile.classList.toggle('is-hidden', !isVisible);
-    if (isVisible) visibleCount += 1;
-  });
-
-  if (galleryEmptyMessage) {
-    galleryEmptyMessage.hidden = visibleCount > 0;
-  }
-}
-
-galleryButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    galleryActiveFilter = button.dataset.galleryFilter;
-    galleryButtons.forEach((item) => item.classList.toggle('active', item === button));
-    renderGallery();
-  });
-});
-
-if (galleryButtons.length && galleryTiles.length) {
-  renderGallery();
-}
-
 const countdownBlocks = document.querySelectorAll('[data-countdown-target]');
 
 function updateCountdownBlock(block) {

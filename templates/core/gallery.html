@@ -10,31 +10,27 @@
     <p class="eyebrow">{% content_block "gallery.hero.eyebrow" "Life at Campus Pulse" %}</p>
     <h1>{% content_block "gallery.hero.title" "Moments of Impact" %}</h1>
     <p>{% content_block "gallery.hero.copy" "Choose a gathering to explore its photos and memories." %}</p>
-    <div class="content-tabs gallery-tabs">
-      <button type="button" class="active" data-gallery-filter="all">All</button>
-      <button type="button" data-gallery-filter="night_encounter">Night Encounter</button>
-      <button type="button" data-gallery-filter="outreach">Outreach</button>
-      <button type="button" data-gallery-filter="colour_fest">Colorfest</button>
-      <button type="button" data-gallery-filter="handover">Handover</button>
-      <button type="button" data-gallery-filter="mission_week">Mission Week</button>
-    </div>
   </div>
 </section>
 
 <section class="section-pad gallery-section">
   <div class="container-fluid px-lg-5">
-    <div class="impact-gallery">
-      {% for item in gallery_items %}
-        <article class="gallery-tile {% if forloop.first %}tile-large{% elif forloop.counter == 2 %}tile-tall{% elif forloop.counter == 4 %}tile-wide{% endif %}" data-gallery-category="{% if item.category == 'dance_outreach' %}outreach{% else %}{{ item.category }}{% endif %}">
-          <img src="{{ item.photo_src }}" alt="{{ item.caption }}">
-          <div>
-            <span>{{ item.get_category_display }} - {{ item.date }}</span>
-            <h2>{{ item.caption }}</h2>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-    <p class="gallery-empty-message" data-gallery-empty{% if gallery_items %} hidden{% endif %}>No photos have been added to this category yet.</p>
+    {% if gallery_albums %}
+      <div class="impact-gallery">
+        {% for entry in gallery_albums %}
+          <a class="gallery-tile gallery-album-card {% if forloop.first %}tile-large{% elif forloop.counter == 2 %}tile-tall{% elif forloop.counter == 4 %}tile-wide{% endif %}" href="{% url 'core:gallery_album' entry.album.slug %}" aria-label="Open {{ entry.album.title }} album, {{ entry.photo_count }} photos">
+            <img src="{{ entry.cover.photo_src }}" alt="Photos from {{ entry.album.title }}">
+            <div>
+              <span>{{ entry.photo_count }} photo{% if entry.photo_count != 1 %}s{% endif %}</span>
+              <h2>{{ entry.album.title }}</h2>
+              {% if entry.album.description %}<p>{{ entry.album.description }}</p>{% endif %}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="gallery-empty-message">No photo albums yet. Check back soon for Campus Pulse moments.</p>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

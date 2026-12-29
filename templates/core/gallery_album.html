@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ album.title }} - Campus Pulse Gallery{% endblock %}
+
+{% block content %}
+<section class="page-hero gallery-album-hero">
+  <div class="container-fluid px-lg-5">
+    <a class="gallery-back-link" href="{% url 'core:gallery' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> All albums</a>
+    <p class="eyebrow">Campus Pulse Gallery</p>
+    <h1>{{ album.title }}</h1>
+    {% if album.description %}<p>{{ album.description }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section-pad gallery-section">
+  <div class="container-fluid px-lg-5">
+    {% if gallery_items %}
+      <div class="impact-gallery gallery-photo-grid">
+        {% for item in gallery_items %}
+          <article class="gallery-tile {% if forloop.first %}tile-large{% elif forloop.counter == 2 %}tile-tall{% elif forloop.counter == 4 %}tile-wide{% endif %}">
+            <img src="{{ item.photo_src }}" alt="{{ item.caption }}">
+            <div>
+              <span>{{ item.date }}</span>
+              <h2>{{ item.caption }}</h2>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="gallery-empty-message">No photos have been added to this album yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

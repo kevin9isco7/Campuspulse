@@ -34,6 +34,16 @@
       </div>
     {% endif %}
 
+    {% if section.slug == "gallery-albums" %}
+      <div class="dashboard-info-note">
+        Create one category for each gathering, such as Handover or Mission Week. Then open Gallery Photos and choose that category for every picture you want inside its album.
+      </div>
+    {% elif section.slug == "gallery" %}
+      <div class="dashboard-info-note">
+        Add one photo at a time and select its Gallery Category. Visitors tap the category cover on the website to view every photo assigned to that album.
+      </div>
+    {% endif %}
+
     <div class="dashboard-table-wrap">
       <table class="dashboard-table">
         <thead>

@@ -25,6 +25,7 @@ urlpatterns = [
     path("games/score/", views.game_score_submit, name="game_score_submit"),
     path("cron/birthday-emails/", views.birthday_email_cron, name="birthday_email_cron"),
     path("gallery/", views.gallery, name="gallery"),
+    path("gallery/<slug:slug>/", views.gallery_album, name="gallery_album"),
     path("leadership/", views.leadership, name="leadership"),
     path("ministry-leaders/", views.ministry_leaders, name="ministry_leaders"),
     path("leadership/<slug:slug>/", views.leader_profile, name="leader_profile"),

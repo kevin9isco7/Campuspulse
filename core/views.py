@@ -22,7 +22,7 @@ from devotions.forms import DevotionalCommentForm
 from devotions.models import Devotional, DevotionalComment, DevotionalReaction
 from devotions.services import generate_daily_devotion, publish_due_devotions, send_daily_devotion_emails
 from events.models import Event
-from gallery.models import GalleryItem
+from gallery.models import GalleryAlbum, GalleryItem
 from leadership.models import Leader
 from members.models import JoinRequest, MemberLoginCode
 from ministries.models import Ministry
@@ -810,8 +810,29 @@ def devotional_share(request, slug):
 
 
 def gallery(request):
-    gallery_items = GalleryItem.objects.exclude(photo_url="", photo="")
-    return render(request, "core/gallery.html", {"title": "Gallery", "gallery_items": gallery_items})
+    albums = []
+    try:
+        for album in GalleryAlbum.objects.all():
+            photos = album.photos.exclude(photo_url="", photo="")
+            cover = photos.first()
+            if cover:
+                albums.append({"album": album, "cover": cover, "photo_count": photos.count()})
+    except DatabaseError:
+        albums = []
+    return render(request, "core/gallery.html", {"title": "Gallery", "gallery_albums": albums})
+
+
+def gallery_album(request, slug):
+    try:
+        album = get_object_or_404(GalleryAlbum, slug=slug)
+        gallery_items = album.photos.exclude(photo_url="", photo="")
+    except DatabaseError:
+        return redirect("core:gallery")
+    return render(
+        request,
+        "core/gallery_album.html",
+        {"title": album.title, "album": album, "gallery_items": gallery_items},
+    )
 
 
 def join(request):
